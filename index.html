@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Penteados">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <title>Driele Penteados — Agenda & Financeiro</title>
@@ -141,6 +142,19 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
 .lcard{width:100%;max-width:380px;background:#fff;border-radius:22px;padding:28px 24px;box-shadow:var(--sh);border:1px solid var(--line);text-align:center}
 .lcard form{text-align:left}
 .lerr{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
+.inst{position:fixed;inset:0;z-index:90;background:rgba(40,20,28,.45);display:none;align-items:center;justify-content:center;padding:20px}
+.inst.on{display:flex}
+.inst .box{background:#fff;border-radius:22px;padding:28px 22px 20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(60,20,35,.25);animation:pop .3s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.inst img.ic{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 22px rgba(181,98,122,.4);margin-bottom:12px}
+.inst h3{font-size:22px;margin-bottom:6px}
+.inst .perk{display:flex;gap:10px;text-align:left;font-size:14px;margin:8px 0;color:var(--ink)}
+.ios-steps{text-align:left;background:var(--rose-s);border-radius:14px;padding:12px 14px;margin:14px 0 4px;font-size:14px}
+.ios-steps div{display:flex;gap:10px;align-items:center;padding:5px 0}
+.ios-steps b.n{width:24px;height:24px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-size:12px;flex-shrink:0}
+.ibtn{display:none;margin-right:8px;white-space:nowrap}
+.datepill{white-space:nowrap}
+@media(max-width:480px){.ibtn .t{display:none}.ibtn{padding:7px 9px}}
 .spin{width:28px;height:28px;border:3px solid var(--rose-s);border-top-color:var(--rose);border-radius:50%;margin:18px auto;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -151,7 +165,7 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21c0-5 0-8 0-9"/><path d="M12 12c-3.5 0-6-2.2-6-5.5C9.5 6.5 12 8.7 12 12z"/><path d="M12 12c3.5 0 6-2.2 6-5.5-3.5 0-6 2.2-6 5.5z"/><path d="M12 9.5C10.5 7.6 10.6 5 12 3c1.4 2 1.5 4.6 0 6.5z"/></svg></div>
     <div><h1 class="serif" id="bizName">Penteados</h1><small>Agenda &amp; Financeiro</small></div>
   </div>
-  <div class="datepill" id="datePillBox"><span class="sdot" id="syncDot"></span><span id="datePill"></span></div>
+  <div style="display:flex;align-items:center"><button class="btn sm ibtn" id="btnInstHeader" onclick="abrirInstalar()">📲<span class="t">&nbsp;Instalar</span></button><div class="datepill" id="datePillBox"><span class="sdot" id="syncDot"></span><span id="datePill"></span></div></div>
 </div></header>
 
 <main id="main"></main>
@@ -186,6 +200,25 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
     <div class="row" style="margin-top:10px"><button type="button" class="btn ghost sm" onclick="doAuth('signup')">Criar conta</button><button type="button" class="btn ghost sm" onclick="doAuth('reset')">Esqueci a senha</button></div>
     <p class="hint" style="text-align:center;margin-top:14px">Use o mesmo e-mail em todos os celulares para ver a mesma agenda.</p>
   </form>
+</div></div>
+<div class="inst" id="inst" onclick="if(event.target===this)fecharInstalar()"><div class="box">
+  <img class="ic" src="icon-192.png" alt="">
+  <h3 class="serif" id="instNome">Instalar Driele Penteados</h3>
+  <p class="hint" style="font-size:14px;margin-bottom:10px">Tenha o app na tela inicial do celular, como um aplicativo de verdade.</p>
+  <div class="perk"><span>⚡</span><span>Abre direto, em tela cheia e mais rápido</span></div>
+  <div class="perk"><span>📶</span><span>Funciona mesmo sem internet</span></div>
+  <div class="perk"><span>🌸</span><span>Ícone próprio ao lado dos seus outros apps</span></div>
+  <div class="ios-steps" id="iosSteps" style="display:none">
+    <div><b class="n">1</b><span>Toque em <b>Compartilhar</b> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2b7bf2" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg> na barra do Safari</span></div>
+    <div><b class="n">2</b><span>Escolha <b>Adicionar à Tela de Início</b> ➕</span></div>
+    <div><b class="n">3</b><span>Toque em <b>Adicionar</b> no canto superior</span></div>
+  </div>
+  <div class="ios-steps" id="andSteps" style="display:none">
+    <div><b class="n">1</b><span>Toque no menu <b>⋮</b> do navegador (canto superior)</span></div>
+    <div><b class="n">2</b><span>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></span></div>
+  </div>
+  <button class="btn p full" id="btnInstAgora" style="margin-top:14px;padding:14px" onclick="instalarAgora()">Instalar agora</button>
+  <button class="btn ghost full" style="margin-top:8px" onclick="fecharInstalar()">Continuar no navegador</button>
 </div></div>
 <script src="firebase-config.js"></script>
 
@@ -525,7 +558,7 @@ function vAj(){const c=S.config;return `
     <button class="btn ghost full" style="margin-top:8px" onclick="calExportAll()">📅 Exportar agenda para o celular (.ics)</button>
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="demo()">Carregar exemplos</button><button class="btn danger sm" onclick="resetAll()">Apagar tudo</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:22px">📱 Para instalar como app: abra no navegador do celular → menu (⋮ ou compartilhar) → <b>Adicionar à tela inicial</b>.</p>`}
+  ${isStandalone()?'<p class="hint" style="text-align:center;margin-top:22px">✅ App instalado neste aparelho</p>':'<button class="btn ghost full" style="margin-top:22px" onclick="abrirInstalar()">📲 Instalar o app no celular</button>'}`}
 function procForm(id){
   const p=id?S.procedimentos.find(x=>x.id===id):{nome:'',preco:'',duracao:60,cor:'#b5627a'};
   sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">${id?'Editar':'Novo'} procedimento</h3><button class="x" onclick="closeSheet()">✕</button></div>
@@ -757,6 +790,32 @@ async function demo(){
   S.despesas.push({id:uid(),data:d(-4),descricao:'Grampos, elásticos e laquê',categoria:'Produtos',valor:85},{id:uid(),data:d(-1),descricao:'Combustível',categoria:'Transporte',valor:60});
   save();render();toast('Exemplos carregados ✓');
 }
+
+/* ===================== INSTALAR APP ===================== */
+let promptInst=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function abrirInstalar(){
+  document.getElementById('instNome').textContent='Instalar '+(S.config.nome||'o app');
+  const ios=isIOS&&!promptInst,manual=!ios&&!promptInst;
+  document.getElementById('iosSteps').style.display=ios?'block':'none';
+  document.getElementById('andSteps').style.display=manual?'block':'none';
+  document.getElementById('btnInstAgora').style.display=(ios||manual)?'none':'flex';
+  document.getElementById('inst').classList.add('on');
+}
+function fecharInstalar(){document.getElementById('inst').classList.remove('on');try{localStorage.setItem('inst_adiado',Date.now())}catch(e){}}
+async function instalarAgora(){
+  if(!promptInst){abrirInstalar();return}
+  promptInst.prompt();const r=await promptInst.userChoice;promptInst=null;
+  document.getElementById('inst').classList.remove('on');
+  if(r.outcome==='accepted'){toast('App instalado ✓');document.getElementById('btnInstHeader').style.display='none'}
+}
+function podeAvisar(){if(isStandalone())return false;let t=0;try{t=+localStorage.getItem('inst_adiado')||0}catch(e){}return Date.now()-t>3*864e5}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;
+  document.getElementById('btnInstHeader').style.display='inline-flex';
+  if(podeAvisar())setTimeout(abrirInstalar,1500)});
+window.addEventListener('appinstalled',()=>{promptInst=null;document.getElementById('btnInstHeader').style.display='none';document.getElementById('inst').classList.remove('on')});
+if(!isStandalone()&&(isIOS||isAndroid)){document.getElementById('btnInstHeader').style.display='inline-flex';
+  if(isIOS&&podeAvisar())setTimeout(abrirInstalar,2000)}
 
 /* ===================== início ===================== */
 load();render();
