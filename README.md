@@ -41,15 +41,38 @@ Funciona no celular como um app instalado, inclusive sem internet.
 4. Em 1–2 minutos o app estará em `https://SEU-USUARIO.github.io/agenda-penteados/`.
 5. No celular, abra esse link e toque em **Adicionar à tela inicial**.
 
-## Onde ficam os dados
+## Sincronização na nuvem (Firebase)
+
+Com o Firebase configurado, o app pede login (e-mail e senha) e salva tudo no Firestore:
+os dados aparecem em tempo real em todos os celulares que entrarem com a mesma conta,
+e continuam funcionando sem internet (sincroniza quando a conexão volta). O ponto colorido
+no topo mostra o estado: verde = sincronizado, amarelo = salvando, cinza = offline.
+
+### Como configurar
+1. Acesse https://console.firebase.google.com e crie um projeto (ex.: `driele-penteados`)
+   **ou use um projeto que você já tem** — os dados ficam na coleção `penteados`, separada de outros apps.
+   Nesse caso, NÃO substitua as regras existentes: acrescente o bloco `match /penteados/...` dentro delas.
+2. **Authentication → Começar → Método de login → E-mail/senha → Ativar**.
+3. **Firestore Database → Criar banco de dados** (modo produção, região `southamerica-east1`).
+4. Na aba **Regras** do Firestore, cole o conteúdo de `firestore.rules` e publique.
+5. **Authentication → Configurações → Domínios autorizados**: adicione `pb-app.github.io`.
+6. **⚙️ Configurações do projeto → Seus apps → Web (</>)**: registre o app e copie o `firebaseConfig`
+   para o arquivo `firebase-config.js`.
+7. Abra o app, toque em **Criar conta**. Na primeira vez, os dados que já estavam no aparelho são enviados para a nuvem.
+
+Estrutura no Firestore: `penteados/{uid}/agendamentos`, `penteados/{uid}/despesas`,
+`penteados/{uid}/procedimentos` e `penteados/{uid}/meta/config`.
+
+Sem o `firebase-config.js` preenchido, o app continua funcionando no modo local.
+
+## Onde ficam os dados (modo local)
 
 Os dados ficam salvos no próprio aparelho (localStorage do navegador). Por isso:
 - Faça **backup** em *Ajustes → Exportar backup* regularmente.
 - Para passar para outro celular, exporte em um e importe no outro.
 - Limpar os dados do navegador apaga as informações — tenha sempre um backup.
 
-> Próximo passo possível: sincronizar com Firebase para usar o mesmo app em vários aparelhos ao mesmo tempo.
 
 ## Tecnologias
 
-HTML, CSS e JavaScript puros, sem dependências. Um único `index.html` + service worker para uso offline.
+HTML, CSS e JavaScript puros + Firebase (Authentication e Firestore com cache offline). Um único `index.html` + service worker para uso offline.
