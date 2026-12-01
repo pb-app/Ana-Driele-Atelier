@@ -354,13 +354,14 @@ const subtotal=a=>sum(a.itens,i=>i.qtd*i.preco);
 const total=a=>Math.max(0,subtotal(a)+(+a.taxa||0)-(+a.desconto||0));
 const pago=a=>sum(a.pagamentos||[],p=>p.valor);
 const saldo=a=>a.status==='cancelado'?0:Math.max(0,total(a)-pago(a));
-const pessoas=a=>sum(a.itens,i=>i.qtd);
+const isAj=a=>a&&a.tipo==='ajudante';
+const pessoas=a=>isAj(a)?0:sum(a.itens,i=>i.qtd);
 const duracao=a=>sum(a.itens,i=>i.qtd*(i.duracao||0));
 const fim=a=>{const t=toMin(a.hora)+duracao(a);return pad(Math.floor(t/60)%24)+':'+pad(t%60)};
 const ativos=()=>S.agendamentos.filter(a=>a.status!=='cancelado');
 const byDT=(a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora);
-const corProc=id=>(S.procedimentos.find(p=>p.id===id)||{}).cor||'#b5627a';
-const corDe=a=>corProc(a.itens[0]&&a.itens[0].procId);
+const corProc=id=>id==='ajudante'?'#6a7fa8':(S.procedimentos.find(p=>p.id===id)||{}).cor||'#b5627a';
+const corDe=a=>isAj(a)?'#6a7fa8':corProc(a.itens[0]&&a.itens[0].procId);
 const CAB={tipo:['Liso','Ondulado','Cacheado','Crespo'],comp:['Curto','Médio','Longo','Extra longo'],vol:['Fino','Normal','Grosso / volumoso'],extras:['Química / alisado','Coloração / luzes','Mega hair / aplique','Franja','Couro sensível']};
 const cabTxt=c=>{if(!c)return'';return[c.tipo,c.comp,c.vol,...(c.extras||[])].filter(Boolean).join(' · ')};
 const resumoItens=a=>a.itens.map(i=>(i.qtd>1?i.qtd+'× ':'')+i.nome).join(', ');
@@ -386,10 +387,11 @@ function apItem(a,showDate){
   return `<div class="item ${a.status==='cancelado'?'cancel':''}" onclick="openDetail('${a.id}')">
     <div class="bar" style="background:${corDe(a)}"></div>
     <div class="time"><b>${a.hora}</b><small>${showDate?fmtShort(a.data):'até '+fim(a)}</small></div>
-    <div class="mid"><div class="n">${esc(a.cliente)}</div>
-      <div class="d">${esc(resumoItens(a))}</div>
+    <div class="mid">${isAj(a)?`<div class="n">🤝 Ajudante · ${esc(a.cliente)}</div>
+      <div class="d">${a.evento?esc(a.evento):'Trabalho como ajudante'}</div>`:`<div class="n">${esc(a.cliente)}</div>
+      <div class="d">${esc(resumoItens(a))}</div>`}
       ${a.cabelo&&cabTxt(a.cabelo)?`<div class="d">💇‍♀️ ${esc([a.cabelo.tipo,a.cabelo.comp].filter(Boolean).join(', ')||cabTxt(a.cabelo))}</div>`:''}
-      <div class="d">👥 ${pessoas(a)} pessoa${pessoas(a)!==1?'s':''}${a.local==='domicilio'?' · 🚗 domicílio':' · 🏠 estúdio'}</div></div>
+      <div class="d">${isAj(a)?'⏱ '+hm(duracao(a)):`👥 ${pessoas(a)} pessoa${pessoas(a)!==1?'s':''}`}${a.local==='domicilio'?' · 🚗 '+(isAj(a)?'fora':'domicílio'):' · 🏠 estúdio'}</div></div>
     <div class="r"><b>${money(total(a))}</b>${pill(a.status)}
       ${a.status==='cancelado'?'':s>0?`<span style="color:${late?'var(--red)':'var(--gold)'}">falta ${money(s)}</span>`:'<span style="color:var(--green)">pago ✓</span>'}</div>
   </div>`;
@@ -407,7 +409,7 @@ function vInicio(){
   const atras=A.filter(a=>a.data<t&&saldo(a)>0);
   const meta=+S.config.meta||0,pct=meta?Math.min(100,rec/meta*100):0;
   const h=new Date().getHours(),saud=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
-  const amanha=ymd(addDays(new Date(),1)),lemb=A.filter(a=>a.data===amanha).sort(byDT),faltam=lemb.filter(a=>a.telefone&&!a.lembrete).length;
+  const amanha=ymd(addDays(new Date(),1)),lemb=A.filter(a=>a.data===amanha&&!isAj(a)).sort(byDT),faltam=lemb.filter(a=>a.telefone&&!a.lembrete).length;
   return `
   ${S.agendamentos.length?'':`<div class="card welcome" style="margin-bottom:14px"><div class="serif" style="font-size:20px">Bem-vinda! 🌸</div>
     <p class="hint" style="font-size:14px">Cadastre seu primeiro atendimento no botão <b>+</b> ou veja como fica o app com dados de exemplo.</p>
@@ -540,7 +542,7 @@ async function delDesp(id){const ag=(S.despesas.find(x=>x.id===id)||{}).agId;if(
 let CL=[];
 function clientes(){
   const M={},t=today();
-  S.agendamentos.forEach(a=>{const k=(a.telefone||'').replace(/\D/g,'')||a.cliente.trim().toLowerCase();
+  S.agendamentos.filter(a=>!isAj(a)).forEach(a=>{const k=(a.telefone||'').replace(/\D/g,'')||a.cliente.trim().toLowerCase();
     const c=M[k]=M[k]||{nome:a.cliente,tel:a.telefone,ags:[]};c.ags.push(a);if(a.telefone)c.tel=a.telefone});
   return Object.values(M).map(c=>{const at=c.ags.filter(a=>a.status!=='cancelado');
     return{...c,n:at.length,gasto:sum(c.ags,pago),ult:at.filter(a=>a.data<=t).map(a=>a.data).sort().pop(),prox:at.filter(a=>a.data>t).map(a=>a.data).sort()[0]}
@@ -620,33 +622,53 @@ function openForm(id,pre={}){
   const a=id?JSON.parse(JSON.stringify(S.agendamentos.find(x=>x.id===id)))
     :{id:null,cliente:'',telefone:'',data:selDay>=today()?selDay:today(),hora:'09:00',local:'estudio',endereco:'',taxa:0,desconto:0,itens:[],pagamentos:[],status:'agendado',obs:'',...pre};
   if(!a.itens.length&&S.procedimentos[0])a.itens.push(itemFrom(S.procedimentos[0]));
-  F=a;
+  F=a;F.tipo=F.tipo||'proprio';
+  const aj=isAj(F),it0=aj&&F.itens[0]||{};
   sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">${id?'Editar':'Novo'} agendamento</h3><button class="x" onclick="closeSheet()">✕</button></div>
-  <label class="f">Cliente</label><input id="f_cli" list="dl_cli" value="${esc(a.cliente)}" placeholder="Nome da cliente" autocomplete="off" oninput="autoTel(this.value)">
+  <div class="seg" id="f_tipo" style="margin-top:10px"><button class="${aj?'':'on'}" onclick="setTipo('proprio')">💇‍♀️ Meu atendimento</button><button class="${aj?'on':''}" onclick="setTipo('ajudante')">🤝 Como ajudante</button></div>
+  <label class="f" id="lbl_cli">${aj?'Penteadista que te chamou':'Cliente'}</label><input id="f_cli" list="dl_cli" value="${esc(a.cliente)}" placeholder="Nome da cliente" autocomplete="off" oninput="autoTel(this.value)">
   <datalist id="dl_cli">${clientes().map(c=>`<option value="${esc(c.nome)}">`).join('')}</datalist>
-  <label class="f">WhatsApp</label><input id="f_tel" type="tel" inputmode="tel" value="${esc(a.telefone)}" placeholder="(19) 99999-9999">
+  <label class="f" id="lbl_tel">${aj?'WhatsApp dela':'WhatsApp'}</label><input id="f_tel" type="tel" inputmode="tel" value="${esc(a.telefone)}" placeholder="(19) 99999-9999">
   <div class="two"><div><label class="f">Data</label><input id="f_data" type="date" value="${a.data}" oninput="upSum()"></div><div><label class="f">Horário</label><input id="f_hora" type="time" value="${a.hora}" oninput="upSum()"></div></div>
+  <div id="f_ajud" style="display:${aj?'block':'none'}">
+    <div class="two"><div><label class="f">Termina às</label><input id="f_fim" type="time" value="${aj?fim(F):''}" oninput="upSum()"></div>
+    <div><label class="f">Valor combinado (R$)</label><input id="f_valor" type="number" step="0.01" inputmode="decimal" value="${aj?it0.preco||'':''}" oninput="upSum()"></div></div>
+    <label class="f">Evento / cliente final (opcional)</label><input id="f_evento" value="${esc(F.evento||'')}" placeholder="Ex.: casamento da Júlia, formatura">
+  </div>
+  <div id="f_prop" style="display:${aj?'none':'block'}">
   <label class="f">Procedimentos e quantidade de pessoas</label>
   <div class="ihead"><span>Procedimento</span><span>Pessoas</span><span>R$/pessoa</span><span></span></div>
   <div id="f_itens"></div>
   <button class="btn sm ghost" onclick="addItem()">+ Adicionar procedimento</button>
   <label class="f">Cabelo da cliente</label>
   <div class="card" style="padding:4px 14px 12px" id="f_cab"></div>
+  </div>
   <label class="f">Local do atendimento</label>
   <div class="seg" id="f_local"><button class="${a.local!=='domicilio'?'on':''}" onclick="setLocal('estudio')">🏠 Estúdio</button><button class="${a.local==='domicilio'?'on':''}" onclick="setLocal('domicilio')">🚗 Domicílio / evento</button></div>
   <div id="f_dom" style="display:${a.local==='domicilio'?'block':'none'}">
     <label class="f">Endereço</label><input id="f_end" value="${esc(a.endereco)}" placeholder="Rua, número, bairro">
     <label class="f">Taxa de deslocamento (R$)</label><input id="f_taxa" type="number" step="0.01" inputmode="decimal" value="${a.taxa||''}" oninput="upSum()">
   </div>
-  <div class="two"><div><label class="f">Desconto (R$)</label><input id="f_desc" type="number" step="0.01" inputmode="decimal" value="${a.desconto||''}" oninput="upSum()"></div>
+  <div class="two"><div id="f_descbox" style="display:${aj?'none':'block'}"><label class="f">Desconto (R$)</label><input id="f_desc" type="number" step="0.01" inputmode="decimal" value="${a.desconto||''}" oninput="upSum()"></div>
   <div><label class="f">Status</label><select id="f_st">${Object.keys(ST).map(k=>`<option value="${k}" ${k===a.status?'selected':''}>${ST[k]}</option>`).join('')}</select></div></div>
   ${!id?`<label class="f">Sinal / pagamento já recebido</label><div class="two"><input id="f_sinal" type="number" step="0.01" inputmode="decimal" placeholder="R$ 0,00"><select id="f_forma">${FORMAS.map(f=>`<option>${f}</option>`).join('')}</select></div>`:`<p class="hint">Pagamentos são registrados na tela de detalhes do agendamento.</p>`}
   <label class="f">Observações</label><textarea id="f_obs" rows="2" placeholder="Ex.: cabelo longo, levar flores, evento às 19h">${esc(a.obs)}</textarea>
   <div class="sum" id="f_sum"></div><div id="f_warn"></div>
   <button class="btn p full" style="margin-top:14px;padding:14px" onclick="saveForm()">Salvar agendamento</button>`);
-  if(!F.cabelo)cabDeCliente(F.cliente);
+  if(!aj){if(!F.cabelo)cabDeCliente(F.cliente);F._itensProp=F.itens}else F._itensProp=[itemFrom(S.procedimentos[0]||{id:'',nome:'Procedimento',preco:0,duracao:60})];
   drawItens();drawCab();upSum();
 }
+function setTipo(t){F.tipo=t;const aj=t==='ajudante';
+  document.querySelectorAll('#f_tipo button').forEach((b,i)=>b.classList.toggle('on',(i===1)===aj));
+  document.getElementById('f_ajud').style.display=aj?'block':'none';document.getElementById('f_prop').style.display=aj?'none':'block';
+  document.getElementById('f_descbox').style.display=aj?'none':'block';
+  document.getElementById('lbl_cli').textContent=aj?'Penteadista que te chamou':'Cliente';document.getElementById('lbl_tel').textContent=aj?'WhatsApp dela':'WhatsApp';
+  document.getElementById('f_cli').placeholder=aj?'Nome da penteadista':'Nome da cliente';
+  if(!aj&&F._itensProp){F.itens=F._itensProp;drawItens()}
+  if(aj&&!val('f_fim')){const t2=toMin(val('f_hora')||'09:00')+240;document.getElementById('f_fim').value=pad(Math.floor(t2/60)%24)+':'+pad(t2%60)}
+  upSum()}
+function itensAj(){let d=toMin(val('f_fim'))-toMin(val('f_hora'));if(!val('f_fim'))d=0;else if(d<=0)d+=1440;
+  return[{procId:'ajudante',nome:'Trabalho como ajudante',preco:+val('f_valor')||0,qtd:1,duracao:d}]}
 function drawCab(){const c=F.cabelo||{},g=(k,t,multi)=>`<div class="cabg">${t}${multi?' (pode marcar vários)':''}</div><div class="chips">${CAB[k].map(o=>{const on=multi?(c.extras||[]).includes(o):c[k]===o;return `<button type="button" class="chip ${on?'on':''}" onclick="togCab('${k}','${o}')">${o}</button>`}).join('')}</div>`;
   document.getElementById('f_cab').innerHTML=g('tipo','Tipo')+g('comp','Comprimento')+g('vol','Espessura / volume')+g('extras','Detalhes',1)+`<div class="cabg">Observação sobre o cabelo</div><input id="f_cabobs" value="${esc(c.obs||'')}" placeholder="Ex.: muito volume na nuca, fios danificados" oninput="F.cabelo=F.cabelo||{};F.cabelo.obs=this.value">`}
 function togCab(k,o){const c=F.cabelo=F.cabelo||{};if(k==='extras'){c.extras=c.extras||[];c.extras=c.extras.includes(o)?c.extras.filter(x=>x!==o):[...c.extras,o]}else c[k]=c[k]===o?'':o;drawCab()}
@@ -665,15 +687,17 @@ function addItem(){F.itens.push(itemFrom(S.procedimentos[0]||{id:'',nome:'Proced
 function setLocal(v){F.local=v;document.querySelectorAll('#f_local button').forEach((b,i)=>b.classList.toggle('on',(i===1)===(v==='domicilio')));document.getElementById('f_dom').style.display=v==='domicilio'?'block':'none';upSum()}
 function autoTel(n){if(!cabTxt(F.cabelo)&&cabDeCliente(n)){drawCab();toast('Cabelo preenchido com o último atendimento')}const t=document.getElementById('f_tel');if(t.value)return;const c=clientes().find(c=>c.nome.toLowerCase()===n.trim().toLowerCase());if(c&&c.tel)t.value=c.tel}
 function upSum(){
-  F.hora=val('f_hora')||F.hora;F.data=val('f_data')||F.data;F.taxa=F.local==='domicilio'?(+val('f_taxa')||0):0;F.desconto=+val('f_desc')||0;
+  F.hora=val('f_hora')||F.hora;F.data=val('f_data')||F.data;F.taxa=F.local==='domicilio'?(+val('f_taxa')||0):0;
+  const aj=isAj(F);if(aj){F.itens=itensAj();F.desconto=0}else{F.itens=F._itensProp||F.itens;F.desconto=+val('f_desc')||0}
   const tot=total(F),pct=+S.config.sinalPct||0;
-  document.getElementById('f_sum').innerHTML=`<div><span>👥 Pessoas</span><b>${pessoas(F)}</b></div>
+  document.getElementById('f_sum').innerHTML=(aj?`<div><span>🤝 Trabalho como ajudante</span><b>${hm(duracao(F))}${duracao(F)?' · até '+fim(F):''}</b></div><div><span>Valor combinado</span><span>${money(subtotal(F))}</span></div>`
+    :`<div><span>👥 Pessoas</span><b>${pessoas(F)}</b></div>
     <div><span>⏱ Duração estimada</span><b>${hm(duracao(F))} · termina ${fim(F)}</b></div>
-    <div><span>Subtotal</span><span>${money(subtotal(F))}</span></div>
+    <div><span>Subtotal</span><span>${money(subtotal(F))}</span></div>`)+`
     ${F.taxa?`<div><span>Deslocamento</span><span>+ ${money(F.taxa)}</span></div>`:''}
     ${F.desconto?`<div><span>Desconto</span><span>− ${money(F.desconto)}</span></div>`:''}
-    <div class="tot"><span>Total a cobrar</span><span>${money(tot)}</span></div>
-    ${pct&&!F.id?`<div style="color:var(--muted);font-size:13px"><span>Sinal sugerido (${pct}%)</span><span>${money(tot*pct/100)}</span></div>`:''}`;
+    <div class="tot"><span>${aj?'Total a receber':'Total a cobrar'}</span><span>${money(tot)}</span></div>
+    ${pct&&!F.id&&!aj?`<div style="color:var(--muted);font-size:13px"><span>Sinal sugerido (${pct}%)</span><span>${money(tot*pct/100)}</span></div>`:''}`;
   const c=conflito(F);
   document.getElementById('f_warn').innerHTML=c?`<div class="warn">⚠️ Conflito de horário com ${esc(c.cliente)} (${c.hora}–${fim(c)})</div>`:'';
 }
@@ -682,12 +706,15 @@ function conflito(a){const ini=toMin(a.hora),f=ini+Math.max(1,duracao(a));
 async function saveForm(){
   F.cliente=val('f_cli').trim();F.telefone=val('f_tel').trim();F.status=val('f_st');F.obs=val('f_obs');
   F.endereco=F.local==='domicilio'?val('f_end').trim():'';upSum();
+  const ajs=isAj(F);
+  if(ajs){F.evento=val('f_evento').trim();delete F.cabelo;if(!val('f_fim'))return toast('Informe o horário de término');if(!(F.itens[0].preco>0)&&!await ask('Salvar sem valor combinado?'))return}else delete F.evento;
   if(F.cabelo){F.cabelo.extras=F.cabelo.extras||[];if(!cabTxt(F.cabelo)&&!F.cabelo.obs)delete F.cabelo}
   F.itens=F.itens.filter(i=>i.qtd>0);
-  if(!F.cliente)return toast('Informe o nome da cliente');
+  if(!F.cliente)return toast(ajs?'Informe o nome da penteadista':'Informe o nome da cliente');
   if(!F.data||!F.hora)return toast('Informe data e horário');
   if(!F.itens.length){drawItens();return toast('Adicione ao menos um procedimento')}
   const c=conflito(F);if(c&&!await ask(`Já existe atendimento de ${c.cliente} das ${c.hora} às ${fim(c)}. Salvar mesmo assim?`))return;
+  delete F._itensProp;
   if(!F.id){F.id=uid();F.criado=new Date().toISOString();const s=+val('f_sinal')||0;
     if(s>0)F.pagamentos.push({id:uid(),data:today(),valor:s,forma:val('f_forma'),tipo:s>=total(F)?'Integral':'Sinal'});
     S.agendamentos.push(F)}
@@ -700,7 +727,7 @@ async function saveForm(){
 function openDetail(id){
   const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
   const t=total(a),p=pago(a),s=saldo(a);
-  sheet(`<div class="grab"></div><div class="shead"><div>${pill(a.status)}<h3 class="serif" style="margin-top:6px">${esc(a.cliente)}</h3></div><button class="x" onclick="closeSheet()">✕</button></div>
+  sheet(`<div class="grab"></div><div class="shead"><div>${pill(a.status)}${isAj(a)?' <span class="pill" style="background:#e8edf6;color:#4a6fa5">🤝 Ajudante</span>':''}<h3 class="serif" style="margin-top:6px">${esc(a.cliente)}</h3>${isAj(a)?`<div class="hint" style="margin:2px 0 0">${a.evento?esc(a.evento):'Trabalho como ajudante'}</div>`:''}</div><button class="x" onclick="closeSheet()">✕</button></div>
   <div class="card" style="margin-top:12px;padding:10px 14px">
     <div class="info-l"><span>📅</span><span>${capital(fmtLong(a.data))}<br><b>${a.hora} – ${fim(a)}</b> <small style="color:var(--muted)">(${hm(duracao(a))})</small></span></div>
     <div class="info-l"><span>${a.local==='domicilio'?'🚗':'🏠'}</span><span>${a.local==='domicilio'?'Domicílio / evento'+(a.endereco?`<br><a class="link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.endereco)}">${esc(a.endereco)}</a>`:''):'No estúdio'}</span></div>
@@ -709,10 +736,10 @@ function openDetail(id){
     ${a.obs?`<div class="info-l"><span>📝</span><span>${esc(a.obs)}</span></div>`:''}
   </div>
   <div class="sum">
-    ${a.itens.map(i=>`<div><span>${i.qtd}× ${esc(i.nome)}</span><span>${money(i.qtd*i.preco)}</span></div>`).join('')}
+    ${isAj(a)?`<div><span>🤝 Ajudante · ${hm(duracao(a))}</span><span>${money(subtotal(a))}</span></div>`:a.itens.map(i=>`<div><span>${i.qtd}× ${esc(i.nome)}</span><span>${money(i.qtd*i.preco)}</span></div>`).join('')}
     ${a.taxa?`<div><span>Deslocamento</span><span>+ ${money(a.taxa)}</span></div>`:''}
     ${a.desconto?`<div><span>Desconto</span><span>− ${money(a.desconto)}</span></div>`:''}
-    <div class="tot"><span>Total (${pessoas(a)} pessoa${pessoas(a)!==1?'s':''})</span><span>${money(t)}</span></div>
+    <div class="tot"><span>${isAj(a)?'Valor combinado':`Total (${pessoas(a)} pessoa${pessoas(a)!==1?'s':''})`}</span><span>${money(t)}</span></div>
     <div><span style="color:var(--green)">Pago</span><b style="color:var(--green)">${money(p)}</b></div>
     ${a.status!=='cancelado'?`<div><span style="color:${s>0?'var(--gold)':'var(--green)'}">Restante</span><b style="color:${s>0?'var(--gold)':'var(--green)'}">${s>0?money(s):'Quitado ✓'}</b></div>`:''}
   </div>
@@ -725,7 +752,7 @@ function openDetail(id){
   <div class="row" style="margin-top:16px">
     ${s>0?`<button class="btn g" onclick="payForm('${a.id}')">💰 Receber</button>`:''}
     ${a.telefone?`<button class="btn wa" onclick="waConfirm('${a.id}')">Confirmar</button>`:''}
-    ${a.telefone&&a.status!=='cancelado'&&a.data>=today()?`<button class="btn wa" onclick="waLembrete('${a.id}')">🔔 Lembrete${a.lembrete?' ✓':''}</button>`:''}
+    ${a.telefone&&!isAj(a)&&a.status!=='cancelado'&&a.data>=today()?`<button class="btn wa" onclick="waLembrete('${a.id}')">🔔 Lembrete${a.lembrete?' ✓':''}</button>`:''}
   </div>
   ${a.status!=='cancelado'?`<button class="btn ghost full" style="margin-top:8px" onclick="calBox('${a.id}')">📅 Adicionar à agenda do celular</button>`:''}
   <div class="row" style="margin-top:8px">
@@ -759,7 +786,7 @@ async function setStatus(id,st){
   a.status=st;save();render();openDetail(id);
   if(st==='concluido'&&saldo(a)>0){payForm(id);toast('Registre o pagamento restante')}else toast('Status: '+ST[st]);
 }
-function duplicar(id){const a=S.agendamentos.find(x=>x.id===id);openForm(null,{cliente:a.cliente,telefone:a.telefone,local:a.local,endereco:a.endereco,taxa:a.taxa,itens:JSON.parse(JSON.stringify(a.itens)),hora:a.hora,cabelo:a.cabelo?JSON.parse(JSON.stringify(a.cabelo)):undefined})}
+function duplicar(id){const a=S.agendamentos.find(x=>x.id===id);openForm(null,{cliente:a.cliente,telefone:a.telefone,local:a.local,endereco:a.endereco,taxa:a.taxa,itens:JSON.parse(JSON.stringify(a.itens)),hora:a.hora,cabelo:a.cabelo?JSON.parse(JSON.stringify(a.cabelo)):undefined,tipo:a.tipo,evento:a.evento})}
 async function delAg(id){const nd=despDe(id).length;if(!await ask('Excluir definitivamente este agendamento e seus pagamentos'+(nd?` e ${nd} despesa(s) ligada(s) a ele`:'')+'?'))return;S.agendamentos=S.agendamentos.filter(x=>x.id!==id);S.despesas=S.despesas.filter(d=>d.agId!==id);save();closeSheet();render();toast('Agendamento excluído')}
 function openWa(tel,msg){let d=(tel||'').replace(/\D/g,'');if(d&&d.length<=11)d='55'+d;window.open(`https://wa.me/${d}?text=${encodeURIComponent(msg)}`,'_blank')}
 const MSG_LEMBRETE='Oi, {nome}! 💖\nPassando para lembrar do seu horário {quando}:\n\n📅 {data}\n⏰ {hora}\n💇‍♀️ {procedimentos}\n📍 {local}\n\n{pagamento}\n\nQualquer imprevisto, me avisa por aqui. Até lá! ✨';
@@ -797,6 +824,8 @@ function msgSalvar(){const v=val('me_txt').trim();if(!v)return toast('A mensagem
   S.config.msgLembrete=v===MSG_LEMBRETE?'':v;save();closeSheet();render();toast('Mensagem salva ✓')}
 function waConfirm(id){
   const a=S.agendamentos.find(x=>x.id===id),c=S.config,s=saldo(a);
+  if(isAj(a)){let m=`Oi, ${a.cliente.split(' ')[0]}! 😊\nConfirmando que vou te ajudar${a.evento?' no '+a.evento:''}:\n\n📅 ${capital(fmtLong(a.data))}\n⏰ ${a.hora} às ${fim(a)}\n`;
+    if(a.local==='domicilio'&&a.endereco)m+=`📍 ${a.endereco}\n`;m+=`💰 Valor combinado: ${money(total(a))}`;if(s>0&&c.pix)m+=`\nPix: ${c.pix}`;m+=`\n\nQualquer mudança me avisa. Até lá! ✨`;openWa(a.telefone,m);return}
   let m=`Olá, ${a.cliente.split(' ')[0]}! 💖\nAqui é ${c.profissional||c.nome}. Confirmando seu horário:\n\n📅 ${capital(fmtLong(a.data))}\n⏰ ${a.hora}\n💇‍♀️ ${resumoItens(a)}\n👥 ${pessoas(a)} pessoa(s)\n`;
   if(a.local==='domicilio'&&a.endereco)m+=`📍 ${a.endereco}\n`;
   m+=`\n💰 Total: ${money(total(a))}`;if(pago(a)>0)m+=`\n✅ Já pago: ${money(pago(a))}`;if(s>0)m+=`\n🔸 Restante: ${money(s)}`;
@@ -811,7 +840,7 @@ const isAndroid=/Android/i.test(navigator.userAgent);
 const evIni=a=>{const[y,m,d]=a.data.split('-').map(Number);const[h,mi]=a.hora.split(':').map(Number);return new Date(y,m-1,d,h,mi)};
 const evFim=a=>new Date(evIni(a).getTime()+Math.max(30,duracao(a))*60000);
 const utc=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-function evTitulo(a){return `💇‍♀️ ${a.cliente} — ${a.itens.map(i=>i.nome).join(', ')} (${pessoas(a)} pessoa${pessoas(a)!==1?'s':''})`}
+function evTitulo(a){if(isAj(a))return `🤝 Ajudante — ${a.cliente}${a.evento?' ('+a.evento+')':''}`;return `💇‍♀️ ${a.cliente} — ${a.itens.map(i=>i.nome).join(', ')} (${pessoas(a)} pessoa${pessoas(a)!==1?'s':''})`}
 function evDesc(a){const s=saldo(a);let t=a.itens.map(i=>`${i.qtd}× ${i.nome} — ${money(i.qtd*i.preco)}`).join('\n');
   t+=`\n\nTotal: ${money(total(a))}\nPago: ${money(pago(a))}`+(s>0?`\nFalta receber: ${money(s)}`:'\nQuitado ✓');
   if(a.cabelo&&(cabTxt(a.cabelo)||a.cabelo.obs))t+=`\nCabelo: ${[cabTxt(a.cabelo),a.cabelo.obs].filter(Boolean).join(' — ')}`;
