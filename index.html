@@ -399,10 +399,11 @@ function calHTML(){
 }
 function listHTML(){
   const t=today();
+  const exp=agView==='lista'?`<button class="btn ghost full" style="margin-top:12px" onclick="calExportAll()">📅 Enviar todos os próximos para a agenda do celular</button>`:'';
   const L=agView==='lista'?S.agendamentos.filter(a=>a.data>=t&&a.status!=='cancelado').sort(byDT)
     :S.agendamentos.filter(a=>a.data<t||a.status==='cancelado').sort((a,b)=>byDT(b,a)).slice(0,200);
   if(!L.length)return '<div class="card empty" style="margin-top:14px">Nada por aqui ainda.</div>';
-  let out='',last='';
+  let out=exp,last='';
   L.forEach(a=>{if(a.data!==last){out+=`<h2 class="sec">${capital(fmtLong(a.data))}</h2>`;last=a.data}out+=apItem(a)});
   return out;
 }
@@ -512,6 +513,7 @@ function vAj(){const c=S.config;return `
   <h2 class="sec">Backup e dados</h2><div class="card">
     <p class="hint" style="margin:0;font-size:13px">${CLOUD?'Seus dados ficam salvos na nuvem (Firebase). O backup em arquivo é uma cópia extra de segurança.':'Os dados ficam salvos neste aparelho. Exporte um backup com frequência (ex.: toda semana) e guarde no Google Drive ou WhatsApp. Para usar em outro celular, importe o backup lá.'}</p>
     <div class="row" style="margin-top:12px"><button class="btn" onclick="exportar()">⬇ Exportar backup</button><label class="btn ghost">⬆ Importar backup<input type="file" accept=".json,application/json" hidden onchange="importar(this)"></label></div>
+    <button class="btn ghost full" style="margin-top:8px" onclick="calExportAll()">📅 Exportar agenda para o celular (.ics)</button>
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="demo()">Carregar exemplos</button><button class="btn danger sm" onclick="resetAll()">Apagar tudo</button></div>
   </div>
   <p class="hint" style="text-align:center;margin-top:22px">📱 Para instalar como app: abra no navegador do celular → menu (⋮ ou compartilhar) → <b>Adicionar à tela inicial</b>.</p>`}
@@ -640,6 +642,7 @@ function openDetail(id){
     ${s>0?`<button class="btn g" onclick="payForm('${a.id}')">💰 Receber</button>`:''}
     ${a.telefone?`<button class="btn wa" onclick="waConfirm('${a.id}')">WhatsApp</button>`:''}
   </div>
+  ${a.status!=='cancelado'?`<button class="btn ghost full" style="margin-top:8px" onclick="calBox('${a.id}')">📅 Adicionar à agenda do celular</button>`:''}
   <div class="row" style="margin-top:8px">
     ${a.status==='agendado'?`<button class="btn" onclick="setStatus('${a.id}','confirmado')">✓ Confirmar</button>`:''}
     ${a.status!=='concluido'&&a.status!=='cancelado'?`<button class="btn" onclick="setStatus('${a.id}','concluido')">★ Concluir</button>`:''}
@@ -683,6 +686,45 @@ function waConfirm(id){
   m+=`\n\nQualquer dúvida é só me chamar. Até lá! ✨`;
   openWa(a.telefone,m);
 }
+
+/* ===================== AGENDA DO CELULAR ===================== */
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/i.test(navigator.userAgent);
+const evIni=a=>{const[y,m,d]=a.data.split('-').map(Number);const[h,mi]=a.hora.split(':').map(Number);return new Date(y,m-1,d,h,mi)};
+const evFim=a=>new Date(evIni(a).getTime()+Math.max(30,duracao(a))*60000);
+const utc=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+function evTitulo(a){return `💇‍♀️ ${a.cliente} — ${a.itens.map(i=>i.nome).join(', ')} (${pessoas(a)} pessoa${pessoas(a)!==1?'s':''})`}
+function evDesc(a){const s=saldo(a);let t=a.itens.map(i=>`${i.qtd}× ${i.nome} — ${money(i.qtd*i.preco)}`).join('\n');
+  t+=`\n\nTotal: ${money(total(a))}\nPago: ${money(pago(a))}`+(s>0?`\nFalta receber: ${money(s)}`:'\nQuitado ✓');
+  if(a.telefone)t+=`\nWhatsApp: ${a.telefone}`;if(a.obs)t+=`\n\nObs.: ${a.obs}`;return t}
+const evLocal=a=>a.local==='domicilio'?(a.endereco||'Domicílio da cliente'):(S.config.nome||'Estúdio');
+function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+function icsFold(line){const enc=new TextEncoder();let out='',cur='',bytes=0;
+  for(const ch of line){const b=enc.encode(ch).length;if(bytes+b>73){out+=cur+'\r\n ';cur='';bytes=1}cur+=ch;bytes+=b}return out+cur}
+function icsDe(lista){const now=utc(new Date());
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Driele Penteados//Agenda//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEsc(S.config.nome||'Penteados')];
+  lista.forEach(a=>{L.push('BEGIN:VEVENT','UID:'+a.id+'@driele-penteados','DTSTAMP:'+now,'DTSTART:'+utc(evIni(a)),'DTEND:'+utc(evFim(a)),
+    'SUMMARY:'+icsEsc(evTitulo(a)),'DESCRIPTION:'+icsEsc(evDesc(a)),'LOCATION:'+icsEsc(evLocal(a)),
+    'STATUS:'+(a.status==='confirmado'?'CONFIRMED':'TENTATIVE'),
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Atendimento: '+a.cliente),'TRIGGER:-PT1H','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')}
+function abrirIcs(lista,nome){const ics=icsDe(lista);
+  if(isIOS){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);return}
+  download(nome,ics,'text/calendar;charset=utf-8')}
+function googleLink(a){const p=new URLSearchParams({action:'TEMPLATE',text:evTitulo(a),dates:utc(evIni(a))+'/'+utc(evFim(a)),details:evDesc(a),location:evLocal(a)});
+  return 'https://calendar.google.com/calendar/render?'+p.toString()}
+function calBox(id){const a=S.agendamentos.find(x=>x.id===id);
+  const apple=`<button class="btn ${isAndroid?'ghost':'p'}" onclick="abrirIcs([S.agendamentos.find(x=>x.id==='${id}')],'agendamento-${a.data}.ics')">iPhone / Apple</button>`;
+  const goo=`<a class="btn ${isAndroid?'p':'ghost'}" target="_blank" rel="noopener" href="${esc(googleLink(a))}">Android / Google Agenda</a>`;
+  document.getElementById('payBox').innerHTML=`<div class="card" style="margin-top:14px"><b>Adicionar à agenda do celular</b>
+    <p class="hint">Cria o evento com horário, local, valores e lembrete 1 hora antes.</p>
+    <div class="row" style="margin-top:10px">${isAndroid?goo+apple:apple+goo}</div>
+    <button class="btn ghost sm full" style="margin-top:8px" onclick="download('agendamento-${a.data}.ics',icsDe([S.agendamentos.find(x=>x.id==='${id}')]),'text/calendar;charset=utf-8')">Baixar arquivo .ics (outros apps)</button></div>`;
+  document.getElementById('payBox').scrollIntoView({behavior:'smooth',block:'center'})}
+async function calExportAll(){const L=ativos().filter(a=>a.data>=today()).sort(byDT);
+  if(!L.length)return toast('Nenhum atendimento futuro para exportar');
+  if(!await ask(`Enviar ${L.length} atendimento(s) futuro(s) para a agenda do celular?`+(isAndroid?' No Android, o arquivo .ics abre na agenda do celular (ex.: Samsung). Na Google Agenda, importe pelo computador em Configurações → Importar.':'')))return;
+  abrirIcs(L,`agenda-penteados-${today()}.ics`)}
 
 /* ===================== EXEMPLOS ===================== */
 async function demo(){
