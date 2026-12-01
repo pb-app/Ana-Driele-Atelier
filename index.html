@@ -134,6 +134,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 
 .info-l{display:flex;gap:10px;padding:7px 0;font-size:14px;align-items:flex-start}
 .info-l span:first-child{width:22px;text-align:center}
 a.link{color:var(--rose-d)}
+.sdot{display:none;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;background:#bbb}
+body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pend{background:var(--gold)}.sdot.off{background:#aaa}
+.login{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#fbeff3,#faf6f3);display:none;align-items:center;justify-content:center;padding:20px}
+.login.on{display:flex}
+.lcard{width:100%;max-width:380px;background:#fff;border-radius:22px;padding:28px 24px;box-shadow:var(--sh);border:1px solid var(--line);text-align:center}
+.lcard form{text-align:left}
+.lerr{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
+.spin{width:28px;height:28px;border:3px solid var(--rose-s);border-top-color:var(--rose);border-radius:50%;margin:18px auto;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -142,7 +151,7 @@ a.link{color:var(--rose-d)}
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21c0-5 0-8 0-9"/><path d="M12 12c-3.5 0-6-2.2-6-5.5C9.5 6.5 12 8.7 12 12z"/><path d="M12 12c3.5 0 6-2.2 6-5.5-3.5 0-6 2.2-6 5.5z"/><path d="M12 9.5C10.5 7.6 10.6 5 12 3c1.4 2 1.5 4.6 0 6.5z"/></svg></div>
     <div><h1 class="serif" id="bizName">Penteados</h1><small>Agenda &amp; Financeiro</small></div>
   </div>
-  <div class="datepill" id="datePill"></div>
+  <div class="datepill" id="datePillBox"><span class="sdot" id="syncDot"></span><span id="datePill"></span></div>
 </div></header>
 
 <main id="main"></main>
@@ -160,6 +169,21 @@ a.link{color:var(--rose-d)}
 <div class="ov" id="ov" onclick="if(event.target===this)closeSheet()"><div class="sheet"></div></div>
 <div class="ov" id="dlg" style="z-index:70;align-items:center"><div class="sheet" style="max-width:380px;border-radius:20px;margin:16px;padding:22px"><p id="dlgMsg" style="font-size:16px;margin-bottom:18px"></p><div class="row"><button class="btn ghost" id="dlgNo">Voltar</button><button class="btn p" id="dlgYes">Confirmar</button></div></div></div>
 <div class="toast" id="toast"></div>
+<div class="login" id="login"><div class="lcard">
+  <div class="logo" style="margin:0 auto 12px;width:56px;height:56px;border-radius:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:32px;height:32px"><path d="M12 21c0-5 0-8 0-9"/><path d="M12 12c-3.5 0-6-2.2-6-5.5C9.5 6.5 12 8.7 12 12z"/><path d="M12 12c3.5 0 6-2.2 6-5.5-3.5 0-6 2.2-6 5.5z"/><path d="M12 9.5C10.5 7.6 10.6 5 12 3c1.4 2 1.5 4.6 0 6.5z"/></svg></div>
+  <h2 class="serif" style="font-size:24px" id="lTitle">Penteados</h2>
+  <p class="hint" style="font-size:14px">Agenda &amp; Financeiro</p>
+  <div id="lLoad"><div class="spin"></div><p class="hint">Carregando seus dados…</p></div>
+  <form id="lForm" style="display:none" onsubmit="event.preventDefault();doAuth('login')">
+    <label class="f">E-mail</label><input id="l_e" type="email" autocomplete="username" inputmode="email">
+    <label class="f">Senha</label><input id="l_p" type="password" autocomplete="current-password">
+    <div class="lerr" id="lErr"></div>
+    <button class="btn p full" type="submit" style="margin-top:6px;padding:14px">Entrar</button>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn ghost sm" onclick="doAuth('signup')">Criar conta</button><button type="button" class="btn ghost sm" onclick="doAuth('reset')">Esqueci a senha</button></div>
+    <p class="hint" style="text-align:center;margin-top:14px">Use o mesmo e-mail em todos os celulares para ver a mesma agenda.</p>
+  </form>
+</div></div>
+<script src="firebase-config.js"></script>
 
 <script>
 /* ===================== utilidades ===================== */
@@ -200,12 +224,69 @@ const DEFAULT={
   ],
   agendamentos:[],despesas:[]
 };
+DEFAULT.procedimentos.forEach((p,i)=>p.ord=i);
 
 let S;
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!S.config)S=JSON.parse(JSON.stringify(DEFAULT));
   S.agendamentos=S.agendamentos||[];S.despesas=S.despesas||[];S.procedimentos=S.procedimentos||[];}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não foi possível salvar neste navegador')}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!CLOUD)toast('Não foi possível salvar neste navegador')}pushCloud()}
+
+/* ===================== nuvem (Firebase) ===================== */
+let CLOUD=null,unsubs=[],syncState='off',rT;
+const COLS=['agendamentos','despesas','procedimentos'],got=new Set();
+const last={agendamentos:new Map(),despesas:new Map(),procedimentos:new Map(),config:''};
+function pushCloud(){
+  if(!CLOUD||!CLOUD.ready)return;
+  const ops=[];
+  COLS.forEach(c=>{const cur=new Map(S[c].map(x=>[x.id,JSON.stringify(x)]));
+    cur.forEach((j,id)=>{if(last[c].get(id)!==j)ops.push(['set',c,id,JSON.parse(j)])});
+    last[c].forEach((j,id)=>{if(!cur.has(id))ops.push(['del',c,id])});
+    last[c]=cur});
+  const cj=JSON.stringify(S.config);if(cj!==last.config){ops.push(['set','meta','config',JSON.parse(cj)]);last.config=cj}
+  if(ops.length){setSync('pend');CLOUD.write(ops).catch(e=>{console.error(e);toast('Erro ao salvar na nuvem: '+(e.code||e.message))})}
+}
+function setSync(s){syncState=s;const d=document.getElementById('syncDot');if(d){d.className='sdot '+s;d.title={ok:'Sincronizado',pend:'Salvando…',off:'Offline — sincroniza quando voltar a internet'}[s]}}
+function scheduleRender(){clearTimeout(rT);rT=setTimeout(()=>{if(tab==='clientes'&&document.activeElement&&document.activeElement.id==='cq')renderCliList();else render()},60)}
+function showLogin(mode){document.getElementById('login').classList.add('on');document.getElementById('lTitle').textContent=S.config.nome||'Penteados';
+  document.getElementById('lLoad').style.display=mode==='loading'?'block':'none';document.getElementById('lForm').style.display=mode==='loading'?'none':'block'}
+function hideLogin(){document.getElementById('login').classList.remove('on')}
+async function cloudLogin(api){
+  CLOUD=api;CLOUD.ready=false;got.clear();showLogin('loading');
+  const has=await api.hasData();
+  if(has===false){ // conta nova: envia os dados deste aparelho
+    S.procedimentos.forEach((p,i)=>{if(p.ord==null)p.ord=i});
+    COLS.forEach(c=>last[c]=new Map());last.config='';
+    CLOUD.ready=true;pushCloud();CLOUD.ready=false;
+  }
+  unsubs=api.listen(onCloud);
+}
+function onCloud(col,data,meta,changed){
+  if(col==='erro'){setSync('off');toast(data&&data.code==='permission-denied'?'Sem permissão no Firebase — confira as regras do Firestore':'Erro de sincronização');return}
+  if(col==='agendamentos')setSync(meta.hasPendingWrites?'pend':meta.fromCache?'off':'ok');
+  if(!changed&&got.has(col))return;
+  if(col==='config'){S.config={...S.config,...data};last.config=JSON.stringify(S.config)}
+  else{if(col==='procedimentos')data.sort((a,b)=>(a.ord??0)-(b.ord??0));S[col]=data;last[col]=new Map(data.map(x=>[x.id,JSON.stringify(x)]))}
+  got.add(col);
+  if(!CLOUD.ready&&COLS.every(c=>got.has(c))){CLOUD.ready=true;hideLogin()}
+  saveLocal();scheduleRender();
+}
+function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;got.clear();setSync('off');showLogin('form')}
+const AERR={'auth/invalid-credential':'E-mail ou senha incorretos','auth/wrong-password':'E-mail ou senha incorretos','auth/user-not-found':'E-mail ou senha incorretos','auth/invalid-email':'E-mail inválido','auth/missing-email':'Informe o e-mail','auth/email-already-in-use':'Este e-mail já tem conta — toque em Entrar','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres','auth/network-request-failed':'Sem internet no momento','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos','auth/operation-not-allowed':'Ative o login por e-mail/senha no Firebase'};
+async function doAuth(kind){
+  const e=val('l_e').trim(),p=val('l_p'),err=document.getElementById('lErr');err.style.color='';err.textContent='';
+  if(!window.AUTH)return err.textContent='Conectando… tente de novo em instantes';
+  if(!e)return err.textContent='Informe o e-mail';
+  try{
+    if(kind==='reset'){await AUTH.reset(e);err.style.color='var(--green)';err.textContent='Enviamos um link para redefinir a senha no seu e-mail';return}
+    if(!p)return err.textContent='Informe a senha';
+    showLogin('loading');await AUTH[kind](e,p);
+  }catch(x){showLogin('form');err.textContent=AERR[x.code]||('Erro: '+(x.code||x.message))}
+}
+async function sair(){if(!await ask('Sair da conta neste aparelho? Os dados continuam salvos na nuvem.'))return;
+  try{await AUTH.logout()}catch(e){}try{localStorage.removeItem(KEY)}catch(e){}
+  S=JSON.parse(JSON.stringify(DEFAULT));render();}
 let tT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2300)}
 
 function ask(msg){return new Promise(res=>{const o=document.getElementById('dlg');document.getElementById('dlgMsg').textContent=msg;o.classList.add('on');
@@ -423,8 +504,10 @@ function vAj(){const c=S.config;return `
   </div>
   <h2 class="sec"><span>Procedimentos e preços</span><button class="btn sm" onclick="procForm()">+ Novo</button></h2>
   <div class="card" style="padding:4px 16px">${S.procedimentos.map(p=>`<div class="lanc" style="cursor:pointer" onclick="procForm('${p.id}')"><div><i class="dot" style="background:${p.cor}"></i>${esc(p.nome)}<br><small style="margin-left:18px">${hm(p.duracao)} por pessoa</small></div><b>${money(p.preco)}</b></div>`).join('')||'<div class="empty">Nenhum procedimento.</div>'}</div>
+  ${CLOUD?`<h2 class="sec">Conta na nuvem</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>☁️ ${esc(CLOUD.email)}<br><small>${{ok:'Sincronizado',pend:'Salvando…',off:'Offline — sincroniza quando a internet voltar'}[syncState]}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
+  <p class="hint" style="margin:8px 4px 0">Entre com este mesmo e-mail em outros celulares para ver e editar a mesma agenda em tempo real.</p>`:''}
   <h2 class="sec">Backup e dados</h2><div class="card">
-    <p class="hint" style="margin:0;font-size:13px">Os dados ficam salvos neste aparelho. Exporte um backup com frequência (ex.: toda semana) e guarde no Google Drive ou WhatsApp. Para usar em outro celular, importe o backup lá.</p>
+    <p class="hint" style="margin:0;font-size:13px">${CLOUD?'Seus dados ficam salvos na nuvem (Firebase). O backup em arquivo é uma cópia extra de segurança.':'Os dados ficam salvos neste aparelho. Exporte um backup com frequência (ex.: toda semana) e guarde no Google Drive ou WhatsApp. Para usar em outro celular, importe o backup lá.'}</p>
     <div class="row" style="margin-top:12px"><button class="btn" onclick="exportar()">⬇ Exportar backup</button><label class="btn ghost">⬆ Importar backup<input type="file" accept=".json,application/json" hidden onchange="importar(this)"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="demo()">Carregar exemplos</button><button class="btn danger sm" onclick="resetAll()">Apagar tudo</button></div>
   </div>
@@ -441,7 +524,7 @@ function procForm(id){
 function saveProc(id){
   const o={nome:val('pr_n').trim(),preco:+val('pr_p')||0,duracao:+val('pr_d')||0,cor:val('pr_c')};
   if(!o.nome)return toast('Informe o nome');
-  if(id)Object.assign(S.procedimentos.find(x=>x.id===id),o);else S.procedimentos.push({id:uid(),...o});
+  if(id)Object.assign(S.procedimentos.find(x=>x.id===id),o);else S.procedimentos.push({id:uid(),ord:Date.now(),...o});
   save();closeSheet();render();toast('Procedimento salvo ✓');
 }
 async function delProc(id){if(!await ask('Excluir este procedimento? Agendamentos antigos não são afetados.'))return;S.procedimentos=S.procedimentos.filter(x=>x.id!==id);save();closeSheet();render()}
@@ -624,6 +707,34 @@ async function demo(){
 /* ===================== início ===================== */
 load();render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+<script type="module">
+/* Conexão com o Firebase — só liga se firebase-config.js estiver preenchido */
+const cfg=window.FIREBASE_CONFIG;
+if(cfg&&cfg.apiKey){
+  document.body.classList.add('cloud');showLogin('loading');
+  const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  try{
+    const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    const app=initializeApp(cfg),auth=A.getAuth(app);
+    let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+    window.AUTH={login:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),signup:(e,p)=>A.createUserWithEmailAndPassword(auth,e,p),
+      reset:e=>A.sendPasswordResetEmail(auth,e),logout:()=>A.signOut(auth)};
+    A.onAuthStateChanged(auth,u=>{
+      if(!u){cloudLogout();return}
+      const base=['negocios',u.uid],cref=F.doc(db,...base,'meta','config');
+      cloudLogin({email:u.email,
+        async hasData(){try{return(await F.getDocFromServer(cref)).exists()}catch(e){try{return(await F.getDoc(cref)).exists()}catch(_){return null}}},
+        async write(ops){for(let i=0;i<ops.length;i+=450){const b=F.writeBatch(db);
+          ops.slice(i,i+450).forEach(([t,c,id,d])=>{const r=F.doc(db,...base,c,id);t==='del'?b.delete(r):b.set(r,d)});await b.commit()}},
+        listen(cb){const subs=['agendamentos','despesas','procedimentos'].map(c=>F.onSnapshot(F.collection(db,...base,c),{includeMetadataChanges:true},
+            s=>cb(c,s.docs.map(d=>d.data()),s.metadata,s.docChanges().length>0),e=>cb('erro',e)));
+          subs.push(F.onSnapshot(cref,{includeMetadataChanges:true},s=>{if(s.exists())cb("config",s.data(),s.metadata,true)},e=>cb('erro',e)));
+          return subs}
+      });
+    });
+  }catch(e){console.error(e);hideLogin();document.body.classList.remove('cloud');toast('Sem conexão com a nuvem agora — usando os dados deste aparelho')}
+}
 </script>
 </body>
 </html>
