@@ -155,6 +155,13 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
 .ibtn{display:none;margin-right:8px;white-space:nowrap}
 .datepill{white-space:nowrap}
 @media(max-width:480px){.ibtn .t{display:none}.ibtn{padding:7px 9px}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #ecd6de;background:#fff;color:var(--rose-d);border-radius:99px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.chip:active{background:var(--rose-s)}
+.chip.emo{font-size:17px;padding:4px 9px;color:inherit}
+.wa-bg{background:#efe7de;border-radius:14px;padding:14px 12px}
+.bolha{background:#dcf8c6;border-radius:12px 12px 12px 3px;padding:10px 12px;white-space:pre-wrap;font-size:14px;line-height:1.45;color:#1f2b1f;box-shadow:0 1px 1px rgba(0,0,0,.08);max-width:95%}
+.card .bolha{max-width:100%;margin-bottom:6px}
 .spin{width:28px;height:28px;border:3px solid var(--rose-s);border-top-color:var(--rose);border-radius:50%;margin:18px auto;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -400,7 +407,7 @@ function vInicio(){
     <div class="row" style="margin-top:12px"><button class="btn p" onclick="openForm()">+ Primeiro agendamento</button><button class="btn ghost" onclick="demo()">Ver exemplo</button></div></div>`}
   <div class="serif" style="font-size:26px;line-height:1.2">${saud}${S.config.profissional?', '+esc(S.config.profissional):''} ✨</div>
   <div style="color:var(--muted)">${capital(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))}</div>
-  ${lemb.length?`<h2 class="sec"><span>🔔 Lembretes para amanhã</span><span style="color:${faltam?'var(--gold)':'var(--green)'}">${faltam?faltam+' a enviar':'todos enviados ✓'}</span></h2>
+  ${lemb.length?`<h2 class="sec"><span>🔔 Lembretes para amanhã</span><span style="display:flex;gap:8px;align-items:center"><span style="color:${faltam?'var(--gold)':'var(--green)'}">${faltam?faltam+' a enviar':'todos enviados ✓'}</span><button class="btn sm ghost" style="padding:5px 9px" onclick="msgEditor()" title="Editar mensagem">✏️</button></span></h2>
   <div class="card" style="padding:4px 16px">${lemb.map(a=>`<div class="lanc"><div><b>${a.hora}</b> · ${esc(a.cliente)}<br><small>${esc(resumoItens(a))}</small></div>${!a.telefone?'<small>sem WhatsApp</small>':a.lembrete?`<button class="btn sm ghost" onclick="waLembrete('${a.id}')">✓ Enviado</button>`:`<button class="btn sm wa" onclick="waLembrete('${a.id}')">Enviar</button>`}</div>`).join('')}</div>`:''}
   <div class="card kpi rose" style="margin-top:14px">
     <div class="l">Recebido em ${MESES[+ym.slice(5)-1]}</div><div class="v" style="font-size:30px">${money(rec)}</div>
@@ -552,12 +559,8 @@ function vAj(){const c=S.config;return `
     <div class="two"><div><label class="f">Meta mensal (R$)</label><input type="number" value="${c.meta||''}" onchange="setCfg('meta',this.value)"></div>
     <div><label class="f">Sinal sugerido (%)</label><input type="number" value="${c.sinalPct||''}" onchange="setCfg('sinalPct',this.value)"></div></div>
   </div>
-  <h2 class="sec">Mensagem de lembrete (WhatsApp)</h2><div class="card">
-    <textarea id="cfgMsg" rows="9" oninput="testarMsg()" onchange="setCfg('msgLembrete',this.value)">${esc(c.msgLembrete||MSG_LEMBRETE)}</textarea>
-    <p class="hint">Campos automáticos: {nome} {quando} {data} {hora} {procedimentos} {pessoas} {local} {total} {restante} {pix} {pagamento} {profissional}</p>
-    <div class="sum" style="white-space:pre-wrap;font-size:13px;line-height:1.5" id="msgPrev">${esc(preencher(c.msgLembrete||MSG_LEMBRETE,ativos().filter(x=>x.data>=today()).sort(byDT)[0]||{cliente:'Maria Silva',data:ymd(addDays(new Date(),1)),hora:'09:00',itens:[{nome:'Penteado Madrinha',qtd:2,preco:180,duracao:60}],pagamentos:[],status:'agendado',local:'estudio'}))}</div>
-    <button class="btn ghost sm" style="margin-top:8px" onclick="setCfg('msgLembrete','')">Restaurar mensagem padrão</button>
-  </div>
+  <h2 class="sec"><span>Mensagem de lembrete (WhatsApp)</span><button class="btn sm" onclick="msgEditor()">✏️ Editar</button></h2>
+  <div class="card"><div class="bolha">${esc(preencher(c.msgLembrete||MSG_LEMBRETE,exemploMsg()))}</div><p class="hint" style="text-align:center">Prévia com ${exemploMsg().id?'o próximo atendimento':'um exemplo'}</p></div>
   <h2 class="sec"><span>Procedimentos e preços</span><button class="btn sm" onclick="procForm()">+ Novo</button></h2>
   <div class="card" style="padding:4px 16px">${S.procedimentos.map(p=>`<div class="lanc" style="cursor:pointer" onclick="procForm('${p.id}')"><div><i class="dot" style="background:${p.cor}"></i>${esc(p.nome)}<br><small style="margin-left:18px">${hm(p.duracao)} por pessoa</small></div><b>${money(p.preco)}</b></div>`).join('')||'<div class="empty">Nenhum procedimento.</div>'}</div>
   ${CLOUD?`<h2 class="sec">Conta na nuvem</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>☁️ ${esc(CLOUD.email)}<br><small>${{ok:'Sincronizado',pend:'Salvando…',off:'Offline — sincroniza quando a internet voltar'}[syncState]}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
@@ -740,8 +743,29 @@ function preencher(tpl,a){const c=S.config,s=saldo(a),dif=Math.round((parseD(a.d
 function waLembrete(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
   openWa(a.telefone,preencher(S.config.msgLembrete||MSG_LEMBRETE,a));
   a.lembrete=today();save();render();if(document.getElementById('ov').classList.contains('on'))openDetail(id);toast('Lembrete marcado como enviado ✓')}
-function testarMsg(){const a=ativos().filter(x=>x.data>=today()).sort(byDT)[0]||{cliente:'Maria Silva',data:ymd(addDays(new Date(),1)),hora:'09:00',itens:[{nome:'Penteado Madrinha',qtd:2,preco:180,duracao:60}],pagamentos:[],status:'agendado',local:'estudio'};
-  document.getElementById('msgPrev').textContent=preencher(val('cfgMsg')||MSG_LEMBRETE,a)}
+function exemploMsg(){const L=ativos().filter(x=>x.data>=today()&&x.telefone).sort(byDT),am=ymd(addDays(new Date(),1));return L.find(x=>x.data===am)||L[0]||{cliente:'Maria Silva',data:ymd(addDays(new Date(),1)),hora:'09:00',itens:[{nome:'Penteado Madrinha / Convidada',qtd:2,preco:180,duracao:60}],pagamentos:[{valor:100}],status:'agendado',local:'estudio'}}
+const CAMPOS=[['nome','Nome da cliente'],['quando','hoje / amanhã'],['data','Data'],['hora','Horário'],['procedimentos','Procedimentos'],['pessoas','Nº de pessoas'],['local','Local / endereço'],['total','Valor total'],['restante','Falta pagar'],['pix','Chave Pix'],['pagamento','Situação do pagamento'],['profissional','Seu nome']];
+const EMOJIS=['💖','✨','🌸','📅','⏰','💇‍♀️','📍','💰','✅','🙏','😊'];
+function msgEditor(){
+  sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">Mensagem de lembrete</h3><button class="x" onclick="closeSheet()">✕</button></div>
+  <p class="hint" style="font-size:13px">Escreva do seu jeito. Toque num campo para inserir: ele é trocado automaticamente pelos dados de cada cliente.</p>
+  <textarea id="me_txt" rows="10" style="margin-top:10px;font-size:15px;line-height:1.45" oninput="msgPrev()">${esc(S.config.msgLembrete||MSG_LEMBRETE)}</textarea>
+  <label class="f">Inserir campo</label>
+  <div class="chips">${CAMPOS.map(([k,l])=>`<button class="chip" onclick="msgIns('{${k}}')">${l}</button>`).join('')}</div>
+  <label class="f">Emojis</label>
+  <div class="chips">${EMOJIS.map(e=>`<button class="chip emo" onclick="msgIns('${e}')">${e}</button>`).join('')}</div>
+  <label class="f">Como a cliente vai receber</label>
+  <div class="wa-bg"><div class="bolha" id="me_prev"></div></div>
+  <button class="btn p full" style="margin-top:14px;padding:14px" onclick="msgSalvar()">Salvar mensagem</button>
+  <div class="row" style="margin-top:8px"><button class="btn ghost" onclick="msgPadrao()">Restaurar padrão</button><button class="btn ghost" onclick="closeSheet()">Cancelar</button></div>`);
+  msgPrev();
+}
+function msgPrev(){const p=document.getElementById('me_prev');if(p)p.textContent=preencher(val('me_txt'),exemploMsg())}
+function msgIns(t){const ta=document.getElementById('me_txt'),s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??s;
+  ta.value=ta.value.slice(0,s)+t+ta.value.slice(e);ta.focus();ta.selectionStart=ta.selectionEnd=s+t.length;msgPrev()}
+async function msgPadrao(){if(!await ask('Voltar para a mensagem padrão? O seu texto atual será substituído.'))return;document.getElementById('me_txt').value=MSG_LEMBRETE;msgPrev()}
+function msgSalvar(){const v=val('me_txt').trim();if(!v)return toast('A mensagem não pode ficar vazia');
+  S.config.msgLembrete=v===MSG_LEMBRETE?'':v;save();closeSheet();render();toast('Mensagem salva ✓')}
 function waConfirm(id){
   const a=S.agendamentos.find(x=>x.id===id),c=S.config,s=saldo(a);
   let m=`Olá, ${a.cliente.split(' ')[0]}! 💖\nAqui é ${c.profissional||c.nome}. Confirmando seu horário:\n\n📅 ${capital(fmtLong(a.data))}\n⏰ ${a.hora}\n💇‍♀️ ${resumoItens(a)}\n👥 ${pessoas(a)} pessoa(s)\n`;
