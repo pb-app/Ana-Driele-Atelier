@@ -49,7 +49,9 @@ e continuam funcionando sem internet (sincroniza quando a conexão volta). O pon
 no topo mostra o estado: verde = sincronizado, amarelo = salvando, cinza = offline.
 
 ### Como configurar
-1. Acesse https://console.firebase.google.com e crie um projeto (ex.: `driele-penteados`).
+1. Acesse https://console.firebase.google.com e crie um projeto (ex.: `driele-penteados`)
+   **ou use um projeto que você já tem** — os dados ficam na coleção `penteados`, separada de outros apps.
+   Nesse caso, NÃO substitua as regras existentes: acrescente o bloco `match /penteados/...` dentro delas.
 2. **Authentication → Começar → Método de login → E-mail/senha → Ativar**.
 3. **Firestore Database → Criar banco de dados** (modo produção, região `southamerica-east1`).
 4. Na aba **Regras** do Firestore, cole o conteúdo de `firestore.rules` e publique.
@@ -58,8 +60,8 @@ no topo mostra o estado: verde = sincronizado, amarelo = salvando, cinza = offli
    para o arquivo `firebase-config.js`.
 7. Abra o app, toque em **Criar conta**. Na primeira vez, os dados que já estavam no aparelho são enviados para a nuvem.
 
-Estrutura no Firestore: `negocios/{uid}/agendamentos`, `negocios/{uid}/despesas`,
-`negocios/{uid}/procedimentos` e `negocios/{uid}/meta/config`.
+Estrutura no Firestore: `penteados/{uid}/agendamentos`, `penteados/{uid}/despesas`,
+`penteados/{uid}/procedimentos` e `penteados/{uid}/meta/config`.
 
 Sem o `firebase-config.js` preenchido, o app continua funcionando no modo local.
 

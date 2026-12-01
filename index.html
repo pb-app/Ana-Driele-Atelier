@@ -722,7 +722,7 @@ if(cfg&&cfg.apiKey){
       reset:e=>A.sendPasswordResetEmail(auth,e),logout:()=>A.signOut(auth)};
     A.onAuthStateChanged(auth,u=>{
       if(!u){cloudLogout();return}
-      const base=['negocios',u.uid],cref=F.doc(db,...base,'meta','config');
+      const base=['penteados',u.uid],cref=F.doc(db,...base,'meta','config');
       cloudLogin({email:u.email,
         async hasData(){try{return(await F.getDocFromServer(cref)).exists()}catch(e){try{return(await F.getDoc(cref)).exists()}catch(_){return null}}},
         async write(ops){for(let i=0;i<ops.length;i+=450){const b=F.writeBatch(db);
