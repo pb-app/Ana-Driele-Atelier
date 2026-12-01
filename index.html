@@ -175,6 +175,8 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
   <p class="hint" style="font-size:14px">Agenda &amp; Financeiro</p>
   <div id="lLoad"><div class="spin"></div><p class="hint">Carregando seus dados…</p></div>
   <form id="lForm" style="display:none" onsubmit="event.preventDefault();doAuth('login')">
+    <button type="button" class="btn ghost full" style="margin-top:14px;padding:13px;gap:10px" onclick="doAuth('google')"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
+    <div style="display:flex;align-items:center;gap:10px;margin:16px 0 2px;color:var(--muted);font-size:12px"><span style="flex:1;height:1px;background:var(--line)"></span>ou com e-mail<span style="flex:1;height:1px;background:var(--line)"></span></div>
     <label class="f">E-mail</label><input id="l_e" type="email" autocomplete="username" inputmode="email">
     <label class="f">Senha</label><input id="l_p" type="password" autocomplete="current-password">
     <div class="lerr" id="lErr"></div>
@@ -273,10 +275,11 @@ function onCloud(col,data,meta,changed){
   saveLocal();scheduleRender();
 }
 function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;got.clear();setSync('off');showLogin('form')}
-const AERR={'auth/invalid-credential':'E-mail ou senha incorretos','auth/wrong-password':'E-mail ou senha incorretos','auth/user-not-found':'E-mail ou senha incorretos','auth/invalid-email':'E-mail inválido','auth/missing-email':'Informe o e-mail','auth/email-already-in-use':'Este e-mail já tem conta — toque em Entrar','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres','auth/network-request-failed':'Sem internet no momento','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos','auth/operation-not-allowed':'Ative o login por e-mail/senha no Firebase'};
+const AERR={'auth/invalid-credential':'E-mail ou senha incorretos','auth/wrong-password':'E-mail ou senha incorretos','auth/user-not-found':'E-mail ou senha incorretos','auth/invalid-email':'E-mail inválido','auth/missing-email':'Informe o e-mail','auth/email-already-in-use':'Este e-mail já tem conta — toque em Entrar','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres','auth/network-request-failed':'Sem internet no momento','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos','auth/operation-not-allowed':'Este tipo de login não está ativado no Firebase','auth/unauthorized-domain':'Domínio não autorizado no Firebase (adicione pb-app.github.io)','auth/account-exists-with-different-credential':'Este e-mail já usa outra forma de login — entre com e-mail e senha','auth/popup-blocked':'O navegador bloqueou a janela do Google — permita pop-ups e tente de novo'};
 async function doAuth(kind){
   const e=val('l_e').trim(),p=val('l_p'),err=document.getElementById('lErr');err.style.color='';err.textContent='';
   if(!window.AUTH)return err.textContent='Conectando… tente de novo em instantes';
+  if(kind==='google'){try{showLogin('loading');await AUTH.google()}catch(x){showLogin('form');if(!['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(x.code))err.textContent=AERR[x.code]||('Erro: '+(x.code||x.message))}return}
   if(!e)return err.textContent='Informe o e-mail';
   try{
     if(kind==='reset'){await AUTH.reset(e);err.style.color='var(--green)';err.textContent='Enviamos um link para redefinir a senha no seu e-mail';return}
@@ -719,7 +722,11 @@ if(cfg&&cfg.apiKey){
     const app=initializeApp(cfg),auth=A.getAuth(app);
     let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
     window.AUTH={login:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),signup:(e,p)=>A.createUserWithEmailAndPassword(auth,e,p),
-      reset:e=>A.sendPasswordResetEmail(auth,e),logout:()=>A.signOut(auth)};
+      reset:e=>A.sendPasswordResetEmail(auth,e),logout:()=>A.signOut(auth),
+      google:async()=>{const pv=new A.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+        try{return await A.signInWithPopup(auth,pv)}catch(e){
+          if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code))return A.signInWithRedirect(auth,pv);throw e}}};
+    A.getRedirectResult(auth).catch(e=>{showLogin('form');document.getElementById('lErr').textContent=AERR[e.code]||('Erro: '+e.code)});
     A.onAuthStateChanged(auth,u=>{
       if(!u){cloudLogout();return}
       const base=['penteados',u.uid],cref=F.doc(db,...base,'meta','config');
