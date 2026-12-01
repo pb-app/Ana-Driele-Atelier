@@ -1,5 +1,5 @@
 // Service worker: permite abrir o app sem internet
-const CACHE = 'penteados-v3';
+const CACHE = 'penteados-v4';
 const ARQUIVOS = ['./', './index.html', './manifest.json', './firebase-config.js', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
