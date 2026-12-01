@@ -158,6 +158,8 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid #ecd6de;background:#fff;color:var(--rose-d);border-radius:99px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
 .chip:active{background:var(--rose-s)}
+.chip.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.cabg{font-size:11px;color:var(--muted);font-weight:700;margin:10px 0 6px}
 .chip.emo{font-size:17px;padding:4px 9px;color:inherit}
 .wa-bg{background:#efe7de;border-radius:14px;padding:14px 12px}
 .bolha{background:#dcf8c6;border-radius:12px 12px 12px 3px;padding:10px 12px;white-space:pre-wrap;font-size:14px;line-height:1.45;color:#1f2b1f;box-shadow:0 1px 1px rgba(0,0,0,.08);max-width:95%}
@@ -357,6 +359,8 @@ const ativos=()=>S.agendamentos.filter(a=>a.status!=='cancelado');
 const byDT=(a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora);
 const corProc=id=>(S.procedimentos.find(p=>p.id===id)||{}).cor||'#b5627a';
 const corDe=a=>corProc(a.itens[0]&&a.itens[0].procId);
+const CAB={tipo:['Liso','Ondulado','Cacheado','Crespo'],comp:['Curto','Médio','Longo','Extra longo'],vol:['Fino','Normal','Grosso / volumoso'],extras:['Química / alisado','Coloração / luzes','Mega hair / aplique','Franja','Couro sensível']};
+const cabTxt=c=>{if(!c)return'';return[c.tipo,c.comp,c.vol,...(c.extras||[])].filter(Boolean).join(' · ')};
 const resumoItens=a=>a.itens.map(i=>(i.qtd>1?i.qtd+'× ':'')+i.nome).join(', ');
 const recebidoEm=ym=>{let s=0;S.agendamentos.forEach(a=>(a.pagamentos||[]).forEach(p=>{if(p.data.startsWith(ym))s+=+p.valor}));return s};
 const itemFrom=p=>({procId:p.id,nome:p.nome,preco:+p.preco,duracao:+p.duracao,qtd:1});
@@ -382,6 +386,7 @@ function apItem(a,showDate){
     <div class="time"><b>${a.hora}</b><small>${showDate?fmtShort(a.data):'até '+fim(a)}</small></div>
     <div class="mid"><div class="n">${esc(a.cliente)}</div>
       <div class="d">${esc(resumoItens(a))}</div>
+      ${a.cabelo&&cabTxt(a.cabelo)?`<div class="d">💇‍♀️ ${esc([a.cabelo.tipo,a.cabelo.comp].filter(Boolean).join(', ')||cabTxt(a.cabelo))}</div>`:''}
       <div class="d">👥 ${pessoas(a)} pessoa${pessoas(a)!==1?'s':''}${a.local==='domicilio'?' · 🚗 domicílio':' · 🏠 estúdio'}</div></div>
     <div class="r"><b>${money(total(a))}</b>${pill(a.status)}
       ${a.status==='cancelado'?'':s>0?`<span style="color:${late?'var(--red)':'var(--gold)'}">falta ${money(s)}</span>`:'<span style="color:var(--green)">pago ✓</span>'}</div>
@@ -541,6 +546,7 @@ function renderCliList(){
   document.getElementById('clist').innerHTML=`<h2 class="sec">${CL.length} cliente(s)</h2>`+(CL.length?CL.map((c,i)=>`
   <div class="card cli"><div class="av">${esc(ini(c.nome))}</div>
     <div class="info"><b>${esc(c.nome)}</b><small>${esc(c.tel||'sem telefone')}</small>
+    ${(()=>{const x=c.ags.filter(a=>a.cabelo&&cabTxt(a.cabelo)).sort((a,b)=>byDT(b,a))[0];return x?`<small>💇‍♀️ ${esc(cabTxt(x.cabelo))}</small>`:''})()}
     <small>${c.n} atendimento(s) · ${money(c.gasto)} pagos${c.prox?` · próximo ${fmtShort(c.prox)}`:c.ult?` · último ${fmtShort(c.ult)}`:''}</small></div>
     <div style="display:flex;flex-direction:column;gap:6px">
       ${c.tel?`<button class="btn wa sm" onclick="openWa(CL[${i}].tel,'Olá, '+CL[${i}].nome.split(' ')[0]+'! 💖')">WhatsApp</button>`:''}
@@ -616,6 +622,8 @@ function openForm(id,pre={}){
   <div class="ihead"><span>Procedimento</span><span>Pessoas</span><span>R$/pessoa</span><span></span></div>
   <div id="f_itens"></div>
   <button class="btn sm ghost" onclick="addItem()">+ Adicionar procedimento</button>
+  <label class="f">Cabelo da cliente</label>
+  <div class="card" style="padding:4px 14px 12px" id="f_cab"></div>
   <label class="f">Local do atendimento</label>
   <div class="seg" id="f_local"><button class="${a.local!=='domicilio'?'on':''}" onclick="setLocal('estudio')">🏠 Estúdio</button><button class="${a.local==='domicilio'?'on':''}" onclick="setLocal('domicilio')">🚗 Domicílio / evento</button></div>
   <div id="f_dom" style="display:${a.local==='domicilio'?'block':'none'}">
@@ -628,8 +636,15 @@ function openForm(id,pre={}){
   <label class="f">Observações</label><textarea id="f_obs" rows="2" placeholder="Ex.: cabelo longo, levar flores, evento às 19h">${esc(a.obs)}</textarea>
   <div class="sum" id="f_sum"></div><div id="f_warn"></div>
   <button class="btn p full" style="margin-top:14px;padding:14px" onclick="saveForm()">Salvar agendamento</button>`);
-  drawItens();upSum();
+  if(!F.cabelo)cabDeCliente(F.cliente);
+  drawItens();drawCab();upSum();
 }
+function drawCab(){const c=F.cabelo||{},g=(k,t,multi)=>`<div class="cabg">${t}${multi?' (pode marcar vários)':''}</div><div class="chips">${CAB[k].map(o=>{const on=multi?(c.extras||[]).includes(o):c[k]===o;return `<button type="button" class="chip ${on?'on':''}" onclick="togCab('${k}','${o}')">${o}</button>`}).join('')}</div>`;
+  document.getElementById('f_cab').innerHTML=g('tipo','Tipo')+g('comp','Comprimento')+g('vol','Espessura / volume')+g('extras','Detalhes',1)+`<div class="cabg">Observação sobre o cabelo</div><input id="f_cabobs" value="${esc(c.obs||'')}" placeholder="Ex.: muito volume na nuca, fios danificados" oninput="F.cabelo=F.cabelo||{};F.cabelo.obs=this.value">`}
+function togCab(k,o){const c=F.cabelo=F.cabelo||{};if(k==='extras'){c.extras=c.extras||[];c.extras=c.extras.includes(o)?c.extras.filter(x=>x!==o):[...c.extras,o]}else c[k]=c[k]===o?'':o;drawCab()}
+function cabDeCliente(nome){const n=(nome||'').trim().toLowerCase();if(!n)return false;
+  const ant=S.agendamentos.filter(a=>a.id!==F.id&&a.cabelo&&cabTxt(a.cabelo)&&a.cliente.trim().toLowerCase()===n).sort((a,b)=>byDT(b,a))[0];
+  if(ant){F.cabelo=JSON.parse(JSON.stringify(ant.cabelo));return true}return false}
 function drawItens(){
   document.getElementById('f_itens').innerHTML=F.itens.map((i,k)=>`<div class="itemrow">
     <select onchange="setItemProc(${k},this.value)">${S.procedimentos.some(p=>p.id===i.procId)?'':`<option selected>${esc(i.nome)}</option>`}${S.procedimentos.map(p=>`<option value="${p.id}" ${p.id===i.procId?'selected':''}>${esc(p.nome)}</option>`).join('')}</select>
@@ -640,7 +655,7 @@ function drawItens(){
 function setItemProc(k,id){const p=S.procedimentos.find(x=>x.id===id);if(p)F.itens[k]={...itemFrom(p),qtd:F.itens[k].qtd};drawItens();upSum()}
 function addItem(){F.itens.push(itemFrom(S.procedimentos[0]||{id:'',nome:'Procedimento',preco:0,duracao:60}));drawItens();upSum()}
 function setLocal(v){F.local=v;document.querySelectorAll('#f_local button').forEach((b,i)=>b.classList.toggle('on',(i===1)===(v==='domicilio')));document.getElementById('f_dom').style.display=v==='domicilio'?'block':'none';upSum()}
-function autoTel(n){const t=document.getElementById('f_tel');if(t.value)return;const c=clientes().find(c=>c.nome.toLowerCase()===n.trim().toLowerCase());if(c&&c.tel)t.value=c.tel}
+function autoTel(n){if(!cabTxt(F.cabelo)&&cabDeCliente(n)){drawCab();toast('Cabelo preenchido com o último atendimento')}const t=document.getElementById('f_tel');if(t.value)return;const c=clientes().find(c=>c.nome.toLowerCase()===n.trim().toLowerCase());if(c&&c.tel)t.value=c.tel}
 function upSum(){
   F.hora=val('f_hora')||F.hora;F.data=val('f_data')||F.data;F.taxa=F.local==='domicilio'?(+val('f_taxa')||0):0;F.desconto=+val('f_desc')||0;
   const tot=total(F),pct=+S.config.sinalPct||0;
@@ -659,6 +674,7 @@ function conflito(a){const ini=toMin(a.hora),f=ini+Math.max(1,duracao(a));
 async function saveForm(){
   F.cliente=val('f_cli').trim();F.telefone=val('f_tel').trim();F.status=val('f_st');F.obs=val('f_obs');
   F.endereco=F.local==='domicilio'?val('f_end').trim():'';upSum();
+  if(F.cabelo){F.cabelo.extras=F.cabelo.extras||[];if(!cabTxt(F.cabelo)&&!F.cabelo.obs)delete F.cabelo}
   F.itens=F.itens.filter(i=>i.qtd>0);
   if(!F.cliente)return toast('Informe o nome da cliente');
   if(!F.data||!F.hora)return toast('Informe data e horário');
@@ -681,6 +697,7 @@ function openDetail(id){
     <div class="info-l"><span>📅</span><span>${capital(fmtLong(a.data))}<br><b>${a.hora} – ${fim(a)}</b> <small style="color:var(--muted)">(${hm(duracao(a))})</small></span></div>
     <div class="info-l"><span>${a.local==='domicilio'?'🚗':'🏠'}</span><span>${a.local==='domicilio'?'Domicílio / evento'+(a.endereco?`<br><a class="link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.endereco)}">${esc(a.endereco)}</a>`:''):'No estúdio'}</span></div>
     ${a.telefone?`<div class="info-l"><span>📞</span><span><a class="link" href="tel:${esc(a.telefone.replace(/[^\d+]/g,''))}">${esc(a.telefone)}</a></span></div>`:''}
+    ${a.cabelo&&(cabTxt(a.cabelo)||a.cabelo.obs)?`<div class="info-l"><span>💇‍♀️</span><span>${esc(cabTxt(a.cabelo))}${a.cabelo.obs?`<br><small style="color:var(--muted)">${esc(a.cabelo.obs)}</small>`:''}</span></div>`:''}
     ${a.obs?`<div class="info-l"><span>📝</span><span>${esc(a.obs)}</span></div>`:''}
   </div>
   <div class="sum">
@@ -730,7 +747,7 @@ async function setStatus(id,st){
   a.status=st;save();render();openDetail(id);
   if(st==='concluido'&&saldo(a)>0){payForm(id);toast('Registre o pagamento restante')}else toast('Status: '+ST[st]);
 }
-function duplicar(id){const a=S.agendamentos.find(x=>x.id===id);openForm(null,{cliente:a.cliente,telefone:a.telefone,local:a.local,endereco:a.endereco,taxa:a.taxa,itens:JSON.parse(JSON.stringify(a.itens)),hora:a.hora})}
+function duplicar(id){const a=S.agendamentos.find(x=>x.id===id);openForm(null,{cliente:a.cliente,telefone:a.telefone,local:a.local,endereco:a.endereco,taxa:a.taxa,itens:JSON.parse(JSON.stringify(a.itens)),hora:a.hora,cabelo:a.cabelo?JSON.parse(JSON.stringify(a.cabelo)):undefined})}
 async function delAg(id){if(!await ask('Excluir definitivamente este agendamento e seus pagamentos?'))return;S.agendamentos=S.agendamentos.filter(x=>x.id!==id);save();closeSheet();render();toast('Agendamento excluído')}
 function openWa(tel,msg){let d=(tel||'').replace(/\D/g,'');if(d&&d.length<=11)d='55'+d;window.open(`https://wa.me/${d}?text=${encodeURIComponent(msg)}`,'_blank')}
 const MSG_LEMBRETE='Oi, {nome}! 💖\nPassando para lembrar do seu horário {quando}:\n\n📅 {data}\n⏰ {hora}\n💇‍♀️ {procedimentos}\n📍 {local}\n\n{pagamento}\n\nQualquer imprevisto, me avisa por aqui. Até lá! ✨';
@@ -785,6 +802,7 @@ const utc=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
 function evTitulo(a){return `💇‍♀️ ${a.cliente} — ${a.itens.map(i=>i.nome).join(', ')} (${pessoas(a)} pessoa${pessoas(a)!==1?'s':''})`}
 function evDesc(a){const s=saldo(a);let t=a.itens.map(i=>`${i.qtd}× ${i.nome} — ${money(i.qtd*i.preco)}`).join('\n');
   t+=`\n\nTotal: ${money(total(a))}\nPago: ${money(pago(a))}`+(s>0?`\nFalta receber: ${money(s)}`:'\nQuitado ✓');
+  if(a.cabelo&&(cabTxt(a.cabelo)||a.cabelo.obs))t+=`\nCabelo: ${[cabTxt(a.cabelo),a.cabelo.obs].filter(Boolean).join(' — ')}`;
   if(a.telefone)t+=`\nWhatsApp: ${a.telefone}`;if(a.obs)t+=`\n\nObs.: ${a.obs}`;return t}
 const evLocal=a=>a.local==='domicilio'?(a.endereco||'Domicílio da cliente'):(S.config.endereco||S.config.nome||'Estúdio');
 function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
