@@ -252,7 +252,9 @@ const sum=(arr,fn)=>arr.reduce((s,x)=>s+(+fn(x)||0),0);
 const val=id=>{const e=document.getElementById(id);return e?e.value:''};
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const FORMAS=['Pix','Dinheiro','Cartão de crédito','Cartão de débito','Transferência'];
-const CATS=['Produtos','Acessórios / grampos','Transporte','Equipamentos','Cursos','Marketing','Aluguel','Outros'];
+const SUG_DESP=[['🍱 Marmita / lanche','Alimentação'],['🅿️ Estacionamento','Transporte'],['🚗 Uber / combustível','Transporte'],['🧴 Produto extra','Produtos'],['📌 Grampos / acessórios','Acessórios / grampos']];
+const despDe=id=>S.despesas.filter(d=>d.agId===id);
+const CATS=['Alimentação','Produtos','Acessórios / grampos','Transporte','Equipamentos','Cursos','Marketing','Aluguel','Outros'];
 const ST={agendado:'Agendado',confirmado:'Confirmado',concluido:'Concluído',cancelado:'Cancelado'};
 
 const DEFAULT={
@@ -481,7 +483,7 @@ function vFin(){
   const FF=Object.entries(porF).sort((a,b)=>b[1]-a[1]);
   const pend=ativos().filter(a=>saldo(a)>0).sort(byDT);
   const lanc=[...pays.map(p=>({data:p.data,desc:p.ag.cliente,sub:`${p.tipo||'Pagamento'} · ${p.forma}`,v:+p.valor,click:`openDetail('${p.ag.id}')`})),
-    ...D.map(d=>({data:d.data,desc:d.descricao,sub:d.categoria,v:-d.valor,click:`despForm('${d.id}')`}))].sort((a,b)=>b.data.localeCompare(a.data));
+    ...D.map(d=>{const ag=d.agId&&S.agendamentos.find(x=>x.id===d.agId);return{data:d.data,desc:d.descricao+(ag?' · '+ag.cliente:''),sub:d.categoria,v:-d.valor,click:`despForm('${d.id}')`}})].sort((a,b)=>b.data.localeCompare(a.data));
   const FCOR=['#3d8b67','#b5627a','#4a6fa5','#c9a227','#8e6bbf'];
   return `<div class="monthnav"><button onclick="mvFin(-1)">‹</button><div class="serif" style="font-size:20px">${MESES[m-1]} ${y}</div><button onclick="mvFin(1)">›</button></div>
   <div class="grid g4">
@@ -511,22 +513,28 @@ function exportCSV(){
   S.despesas.forEach(d=>{if(d.data.startsWith(ym))rows.push([fmtShort(d.data),'Saída',d.descricao,d.categoria,(-d.valor).toFixed(2).replace('.',',')])});
   download(`financeiro-${ym}.csv`,'﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n'),'text/csv');
 }
-function despForm(id){
-  const d=id?S.despesas.find(x=>x.id===id):{data:today(),descricao:'',categoria:CATS[0],valor:''};
-  sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">${id?'Editar':'Nova'} despesa</h3><button class="x" onclick="closeSheet()">✕</button></div>
-  <label class="f">Descrição</label><input id="d_desc" value="${esc(d.descricao)}" placeholder="Ex.: grampos, laquê, gasolina">
+function despForm(id,agId){
+  const d=id?S.despesas.find(x=>x.id===id):{data:today(),descricao:'',categoria:CATS[0],valor:'',agId:agId||''};
+  const ag=S.agendamentos.find(x=>x.id===(d.agId||agId));
+  if(!id&&ag)d.data=ag.data<=today()?ag.data:today();
+  sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">${id?'Editar':'Nova'} despesa</h3><button class="x" onclick="${ag?`openDetail('${ag.id}')`:'closeSheet()'}">✕</button></div>
+  ${ag?`<div class="warn" style="background:var(--rose-s);color:var(--rose-d)">💇‍♀️ Atendimento de ${esc(ag.cliente)} · ${fmtShort(ag.data)} ${ag.hora}</div>`:''}
+  ${!id?`<label class="f">Atalhos</label><div class="chips">${SUG_DESP.map(([t,c])=>`<button type="button" class="chip" onclick="document.getElementById('d_desc').value='${t.slice(t.indexOf(' ')+1)}';document.getElementById('d_cat').value='${c}';document.getElementById('d_val').focus()">${t}</button>`).join('')}</div>`:''}
+  <label class="f">Descrição</label><input id="d_desc" value="${esc(d.descricao)}" placeholder="Ex.: marmita, grampos, gasolina">
   <div class="two"><div><label class="f">Valor (R$)</label><input id="d_val" type="number" step="0.01" inputmode="decimal" value="${d.valor}"></div><div><label class="f">Data</label><input id="d_data" type="date" value="${d.data}"></div></div>
   <label class="f">Categoria</label><select id="d_cat">${CATS.map(c=>`<option ${c===d.categoria?'selected':''}>${c}</option>`).join('')}</select>
+  <input type="hidden" id="d_ag" value="${esc(d.agId||'')}">
   <button class="btn p full" style="margin-top:16px" onclick="saveDesp('${id||''}')">Salvar despesa</button>
   ${id?`<button class="btn danger full" style="margin-top:8px" onclick="delDesp('${id}')">Excluir despesa</button>`:''}`);
 }
 async function saveDesp(id){
-  const o={descricao:val('d_desc').trim(),valor:+val('d_val'),data:val('d_data'),categoria:val('d_cat')};
+  const o={descricao:val('d_desc').trim(),valor:+val('d_val'),data:val('d_data'),categoria:val('d_cat')},ag=val('d_ag');
+  if(ag)o.agId=ag;
   if(!o.descricao||!(o.valor>0)||!o.data)return toast('Preencha descrição, valor e data');
   if(id)Object.assign(S.despesas.find(x=>x.id===id),o);else S.despesas.push({id:uid(),...o});
-  save();closeSheet();render();toast('Despesa salva ✓');
+  save();render();toast('Despesa salva ✓');if(ag)openDetail(ag);else closeSheet();
 }
-async function delDesp(id){if(!await ask('Excluir esta despesa?'))return;S.despesas=S.despesas.filter(x=>x.id!==id);save();closeSheet();render()}
+async function delDesp(id){const ag=(S.despesas.find(x=>x.id===id)||{}).agId;if(!await ask('Excluir esta despesa?'))return;S.despesas=S.despesas.filter(x=>x.id!==id);save();render();if(ag)openDetail(ag);else closeSheet()}
 
 /* ===================== CLIENTES ===================== */
 let CL=[];
@@ -709,6 +717,10 @@ function openDetail(id){
     ${a.status!=='cancelado'?`<div><span style="color:${s>0?'var(--gold)':'var(--green)'}">Restante</span><b style="color:${s>0?'var(--gold)':'var(--green)'}">${s>0?money(s):'Quitado ✓'}</b></div>`:''}
   </div>
   ${(a.pagamentos||[]).length?`<h2 class="sec">Pagamentos</h2><div class="card" style="padding:2px 14px">${a.pagamentos.map(pg=>`<div class="lanc"><div>${esc(pg.tipo||'Pagamento')} · ${esc(pg.forma)}<br><small>${fmtShort(pg.data)}</small></div><span class="row" style="align-items:center;flex-wrap:nowrap"><span class="pos">${money(pg.valor)}</span><button class="x" style="font-size:15px" onclick="delPay('${a.id}','${pg.id}')">🗑</button></span></div>`).join('')}</div>`:''}
+  <h2 class="sec"><span>Despesas do atendimento</span><button class="btn sm" onclick="despForm(null,'${a.id}')">+ Despesa</button></h2>
+  ${despDe(a.id).length?`<div class="card" style="padding:2px 14px">${despDe(a.id).map(d=>`<div class="lanc" style="cursor:pointer" onclick="despForm('${d.id}')"><div>${esc(d.descricao)}<br><small>${fmtShort(d.data)} · ${esc(d.categoria)}</small></div><span class="neg">− ${money(d.valor)}</span></div>`).join('')}</div>
+  <div class="sum" style="margin-top:8px"><div><span>Total do atendimento</span><span>${money(t)}</span></div><div><span>Despesas</span><span class="neg">− ${money(sum(despDe(a.id),d=>d.valor))}</span></div><div class="tot"><span>Lucro do atendimento</span><span style="color:var(--green)">${money(t-sum(despDe(a.id),d=>d.valor))}</span></div></div>`
+  :'<p class="hint" style="margin:0 4px">Ex.: marmita, estacionamento, Uber. Entra no financeiro do mês e mostra o lucro real deste atendimento.</p>'}
   <div id="payBox"></div>
   <div class="row" style="margin-top:16px">
     ${s>0?`<button class="btn g" onclick="payForm('${a.id}')">💰 Receber</button>`:''}
@@ -748,7 +760,7 @@ async function setStatus(id,st){
   if(st==='concluido'&&saldo(a)>0){payForm(id);toast('Registre o pagamento restante')}else toast('Status: '+ST[st]);
 }
 function duplicar(id){const a=S.agendamentos.find(x=>x.id===id);openForm(null,{cliente:a.cliente,telefone:a.telefone,local:a.local,endereco:a.endereco,taxa:a.taxa,itens:JSON.parse(JSON.stringify(a.itens)),hora:a.hora,cabelo:a.cabelo?JSON.parse(JSON.stringify(a.cabelo)):undefined})}
-async function delAg(id){if(!await ask('Excluir definitivamente este agendamento e seus pagamentos?'))return;S.agendamentos=S.agendamentos.filter(x=>x.id!==id);save();closeSheet();render();toast('Agendamento excluído')}
+async function delAg(id){const nd=despDe(id).length;if(!await ask('Excluir definitivamente este agendamento e seus pagamentos'+(nd?` e ${nd} despesa(s) ligada(s) a ele`:'')+'?'))return;S.agendamentos=S.agendamentos.filter(x=>x.id!==id);S.despesas=S.despesas.filter(d=>d.agId!==id);save();closeSheet();render();toast('Agendamento excluído')}
 function openWa(tel,msg){let d=(tel||'').replace(/\D/g,'');if(d&&d.length<=11)d='55'+d;window.open(`https://wa.me/${d}?text=${encodeURIComponent(msg)}`,'_blank')}
 const MSG_LEMBRETE='Oi, {nome}! 💖\nPassando para lembrar do seu horário {quando}:\n\n📅 {data}\n⏰ {hora}\n💇‍♀️ {procedimentos}\n📍 {local}\n\n{pagamento}\n\nQualquer imprevisto, me avisa por aqui. Até lá! ✨';
 function preencher(tpl,a){const c=S.config,s=saldo(a),dif=Math.round((parseD(a.data)-parseD(today()))/864e5);
