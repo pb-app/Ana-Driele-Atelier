@@ -207,13 +207,13 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
       <div class="row" style="margin-top:10px"><button type="button" class="btn sm" onclick="location.reload()">Tentar de novo</button><button type="button" class="btn ghost sm" onclick="sairForcado()">Sair da conta</button></div></div></div>
   <form id="lForm" style="display:none" onsubmit="event.preventDefault();doAuth('login')">
     <button type="button" class="btn ghost full" style="margin-top:14px;padding:13px;gap:10px" onclick="doAuth('google')"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
-    <div style="display:flex;align-items:center;gap:10px;margin:16px 0 2px;color:var(--muted);font-size:12px"><span style="flex:1;height:1px;background:var(--line)"></span>ou com e-mail<span style="flex:1;height:1px;background:var(--line)"></span></div>
-    <label class="f">E-mail</label><input id="l_e" type="email" autocomplete="username" inputmode="email">
+    <p class="hint" style="text-align:center;margin-top:6px">Acesso completo da dona do negócio</p>
+    <div style="display:flex;align-items:center;gap:10px;margin:18px 0 2px;color:var(--muted);font-size:12px"><span style="flex:1;height:1px;background:var(--line)"></span>Secretária / equipe<span style="flex:1;height:1px;background:var(--line)"></span></div>
+    <label class="f">Usuário</label><input id="l_e" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Usuário criado pela Driele">
     <label class="f">Senha</label><input id="l_p" type="password" autocomplete="current-password">
     <div class="lerr" id="lErr"></div>
     <button class="btn p full" type="submit" style="margin-top:6px;padding:14px">Entrar</button>
-    <div class="row" style="margin-top:10px"><button type="button" class="btn ghost sm" onclick="doAuth('signup')">Criar conta</button><button type="button" class="btn ghost sm" onclick="doAuth('reset')">Esqueci a senha</button></div>
-    <p class="hint" style="text-align:center;margin-top:14px">Use o mesmo e-mail em todos os celulares para ver a mesma agenda.</p>
+    <p class="hint" style="text-align:center;margin-top:12px">Esqueceu a senha? Peça para a Driele criar um novo acesso.</p>
   </form>
 </div></div>
 <div class="inst" id="inst" onclick="if(event.target===this)fecharInstalar()"><div class="box">
@@ -340,16 +340,17 @@ function onCloud(col,data,meta,changed){
   saveLocal();scheduleRender();
 }
 function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;EQUIPE=[];seenPend=null;document.body.classList.remove('sec');got.clear();setSync('off');showLogin('form')}
-const AERR={'auth/invalid-credential':'E-mail ou senha incorretos','auth/wrong-password':'E-mail ou senha incorretos','auth/user-not-found':'E-mail ou senha incorretos','auth/invalid-email':'E-mail inválido','auth/missing-email':'Informe o e-mail','auth/email-already-in-use':'Este e-mail já tem conta — toque em Entrar','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres','auth/network-request-failed':'Sem internet no momento','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos','auth/operation-not-allowed':'Este tipo de login não está ativado no Firebase','auth/unauthorized-domain':'Domínio não autorizado no Firebase (adicione pb-app.github.io)','auth/account-exists-with-different-credential':'Este e-mail já usa outra forma de login — entre com e-mail e senha','auth/popup-blocked':'O navegador bloqueou a janela do Google — permita pop-ups e tente de novo'};
+const EQ_DOM='equipe.penteados.app';
+const userEmail=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u+'@'+EQ_DOM};
+const AERR={'auth/invalid-credential':'Usuário ou senha incorretos','auth/wrong-password':'Usuário ou senha incorretos','auth/user-not-found':'Usuário ou senha incorretos','auth/invalid-email':'Usuário inválido','auth/missing-email':'Informe o e-mail','auth/email-already-in-use':'Este e-mail já tem conta — toque em Entrar','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres','auth/network-request-failed':'Sem internet no momento','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos','auth/operation-not-allowed':'Este tipo de login não está ativado no Firebase','auth/unauthorized-domain':'Domínio não autorizado no Firebase (adicione pb-app.github.io)','auth/account-exists-with-different-credential':'Este e-mail já usa outra forma de login — entre com e-mail e senha','auth/popup-blocked':'O navegador bloqueou a janela do Google — permita pop-ups e tente de novo'};
 async function doAuth(kind){
   const e=val('l_e').trim(),p=val('l_p'),err=document.getElementById('lErr');err.style.color='';err.textContent='';
   if(!window.AUTH)return err.textContent='Conectando… tente de novo em instantes';
   if(kind==='google'){try{showLogin('loading');await AUTH.google()}catch(x){showLogin('form');if(!['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(x.code))err.textContent=AERR[x.code]||('Erro: '+(x.code||x.message))}return}
-  if(!e)return err.textContent='Informe o e-mail';
+  if(!e)return err.textContent='Informe o usuário';
   try{
-    if(kind==='reset'){await AUTH.reset(e);err.style.color='var(--green)';err.textContent='Enviamos um link para redefinir a senha no seu e-mail';return}
     if(!p)return err.textContent='Informe a senha';
-    showLogin('loading');await AUTH[kind](e,p);
+    showLogin('loading');await AUTH.login(userEmail(e),p);
   }catch(x){showLogin('form');err.textContent=AERR[x.code]||('Erro: '+(x.code||x.message))}
 }
 async function sair(){if(!await ask('Sair da conta neste aparelho? Os dados continuam salvos na nuvem.'))return;
@@ -585,12 +586,24 @@ function renderCliList(){
 
 /* ===================== AJUSTES ===================== */
 function setCfg(k,v){S.config[k]=['meta','sinalPct'].includes(k)?(+v||0):v;save();render();toast('Salvo ✓')}
-function addMembro(){const e=val('eq_e').trim().toLowerCase(),n=val('eq_n').trim();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast('Informe um e-mail válido');
-  if(CLOUD&&e===(CLOUD.email||'').toLowerCase())return toast('Esse é o seu próprio e-mail');
-  CLOUD.addMembro(e,n||e).then(()=>toast('Acesso liberado ✓')).catch(x=>toast('Erro: '+(x.code||x.message)))}
-async function remMembro(e){if(!await ask(`Remover o acesso de ${e}?`))return;CLOUD.remMembro(e).then(()=>toast('Acesso removido')).catch(x=>toast('Erro: '+(x.code||x.message)))}
-function vAjSec(){return `<h2 class="sec">Sua conta</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>👩‍💼 ${esc(CLOUD.email)}<br><small>Secretária de ${esc(S.config.nome||CLOUD.negocio||'')}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
+async function addMembro(){const u=val('eq_u').trim().toLowerCase(),n=val('eq_n').trim(),p=val('eq_p');
+  if(!n)return toast('Informe o nome');
+  if(!/^[a-z0-9._-]{3,20}$/.test(u))return toast('Usuário: 3 a 20 letras minúsculas, números, ponto ou traço, sem espaço');
+  if(p.length<6)return toast('A senha precisa ter pelo menos 6 caracteres');
+  const b=document.getElementById('eq_btn');b.disabled=true;b.textContent='Criando…';
+  try{await CLOUD.addMembro(u,n,p);toast('Acesso criado ✓');
+    sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">Acesso criado ✓</h3><button class="x" onclick="closeSheet()">✕</button></div>
+      <p class="hint" style="font-size:14px">Passe estes dados para ${esc(n)}. Ela entra pela parte <b>Secretária / equipe</b> da tela de entrada.</p>
+      <div class="sum" style="font-size:16px"><div><span>Endereço</span><b>${esc(location.origin+location.pathname)}</b></div><div><span>Usuário</span><b>${esc(u)}</b></div><div><span>Senha</span><b>${esc(p)}</b></div></div>
+      <button class="btn wa full" style="margin-top:12px" onclick="openWa('',${esc(JSON.stringify(`Oi, ${n}! Seu acesso à agenda da ${S.config.nome||'Driele'}:\n\n🔗 ${location.origin+location.pathname}\n👤 Usuário: ${u}\n🔑 Senha: ${p}\n\nNa tela de entrada, use a parte "Secretária / equipe".`))})">Enviar pelo WhatsApp</button>
+      <p class="hint">A senha não fica guardada no app. Se ela esquecer, remova este acesso e crie outro.</p>`)}
+  catch(x){toast(x.code==='auth/email-already-in-use'?'Esse usuário já existe — escolha outro nome de usuário':'Erro: '+(x.code||x.message))}
+  finally{b.disabled=false;b.textContent='+ Criar acesso'}}
+async function remMembro(uid,nome){if(!await ask(`Remover o acesso de ${nome}? Ela não conseguirá mais entrar na agenda.`))return;CLOUD.remMembro(uid).then(()=>toast('Acesso removido')).catch(x=>toast('Erro: '+(x.code||x.message)))}
+async function trocarSenha(){const p=val('ts_p');if(p.length<6)return toast('A senha precisa ter pelo menos 6 caracteres');
+  try{await AUTH.trocarSenha(p);document.getElementById('ts_p').value='';toast('Senha alterada ✓')}catch(x){toast(x.code==='auth/requires-recent-login'?'Por segurança, saia e entre de novo antes de trocar a senha':'Erro: '+(x.code||x.message))}}
+function vAjSec(){return `<h2 class="sec">Sua conta</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>👩‍💼 ${esc(CLOUD.nome||'')}<br><small>Usuário: ${esc((CLOUD.email||'').replace('@'+EQ_DOM,''))} · secretária de ${esc(S.config.nome||CLOUD.negocio||'')}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
+  <h2 class="sec">Trocar minha senha</h2><div class="card"><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>
   <p class="hint" style="margin:10px 4px">Você pode ver a agenda e criar agendamentos. Cada agendamento novo vai para a aprovação de ${esc(S.config.profissional||'Driele')}.</p>`}
 function vAj(){const c=S.config;if(SEC())return vAjSec();return `
   <h2 class="sec">Seu negócio</h2><div class="card">
@@ -607,10 +620,11 @@ function vAj(){const c=S.config;if(SEC())return vAjSec();return `
   <h2 class="sec"><span>Procedimentos e preços</span><button class="btn sm" onclick="procForm()">+ Novo</button></h2>
   <div class="card" style="padding:4px 16px">${S.procedimentos.map(p=>`<div class="lanc" style="cursor:pointer" onclick="procForm('${p.id}')"><div><i class="dot" style="background:${p.cor}"></i>${esc(p.nome)}<br><small style="margin-left:18px">${hm(p.duracao)} por pessoa</small></div><b>${money(p.preco)}</b></div>`).join('')||'<div class="empty">Nenhum procedimento.</div>'}</div>
   <h2 class="sec">Equipe (secretária)</h2><div class="card">
-    ${CLOUD?`<p class="hint" style="margin:0 0 4px;font-size:13px">Libere o acesso pelo e-mail Google da secretária. Ela verá só a agenda e poderá criar agendamentos, que chegam para você aprovar.</p>
-    ${EQUIPE.map(m=>`<div class="lanc"><div>👩‍💼 ${esc(m.nome||m.email)}<br><small>${esc(m.email)}</small></div><button class="btn ghost sm" onclick="remMembro('${esc(m.email)}')">Remover</button></div>`).join('')}
-    <div class="two"><div><label class="f">Nome</label><input id="eq_n" placeholder="Ex.: Paula"></div><div><label class="f">E-mail (Google)</label><input id="eq_e" type="email" inputmode="email" placeholder="nome@gmail.com"></div></div>
-    <button class="btn full" style="margin-top:10px" onclick="addMembro()">+ Liberar acesso</button>`:'<p class="hint" style="margin:0">Disponível quando você está conectada à nuvem.</p>'}
+    ${CLOUD?`<p class="hint" style="margin:0 0 4px;font-size:13px">Crie um usuário e senha para a secretária. Ela verá só a agenda e poderá criar agendamentos, que chegam para você aprovar. Só você entra pelo Google com acesso completo.</p>
+    ${EQUIPE.map(m=>`<div class="lanc"><div>👩‍💼 ${esc(m.nome)}<br><small>Usuário: ${esc(m.usuario)}</small></div><button class="btn ghost sm" onclick="remMembro('${esc(m.uid)}','${esc(m.nome).replace(/'/g,'')}')">Remover</button></div>`).join('')}
+    <label class="f">Nome</label><input id="eq_n" placeholder="Ex.: Paula">
+    <div class="two"><div><label class="f">Usuário</label><input id="eq_u" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ex.: paula"></div><div><label class="f">Senha</label><input id="eq_p" placeholder="mín. 6 caracteres" autocomplete="off"></div></div>
+    <button class="btn full" id="eq_btn" style="margin-top:10px" onclick="addMembro()">+ Criar acesso</button>`:'<p class="hint" style="margin:0">Disponível quando você está conectada à nuvem.</p>'}
   </div>
   ${CLOUD?`<h2 class="sec">Conta na nuvem</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>☁️ ${esc(CLOUD.email)}<br><small>${{ok:'Sincronizado',pend:'Salvando…',off:'Offline — sincroniza quando a internet voltar'}[syncState]}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
   <p class="hint" style="margin:8px 4px 0">Entre com este mesmo e-mail em outros celulares para ver e editar a mesma agenda em tempo real.</p>`:''}
@@ -749,7 +763,7 @@ async function saveForm(){
   if(!F.itens.length){drawItens();return toast('Adicione ao menos um procedimento')}
   const c=conflito(F);if(c&&!await ask(`Já existe atendimento de ${c.cliente} das ${c.hora} às ${fim(c)}. Salvar mesmo assim?`))return;
   delete F._itensProp;
-  if(SEC()){F.status='pendente';F.pagamentos=[];F.tipo='proprio';F.criadoPorEmail=(CLOUD.email||'').toLowerCase();F.criadoPorNome=CLOUD.nome||CLOUD.email||'Secretária'}
+  if(SEC()){F.status='pendente';F.pagamentos=[];F.tipo='proprio';F.criadoPorUid=CLOUD.uid;F.criadoPorNome=CLOUD.nome||'Secretária';delete F.criadoPorEmail}
   if(!F.id){F.id=uid();F.criado=new Date().toISOString();const s=+val('f_sinal')||0;
     if(s>0)F.pagamentos.push({id:uid(),data:today(),valor:s,forma:val('f_forma'),tipo:s>=total(F)?'Integral':'Sinal'});
     S.agendamentos.push(F)}
@@ -813,7 +827,7 @@ async function aprovar(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)retur
 async function recusar(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
   if(!await ask(`Recusar o agendamento de ${a.cliente} (${fmtShort(a.data)} às ${a.hora})? A secretária verá como recusado.`))return;
   a.status='cancelado';a.recusado=true;save();render();if(document.getElementById('ov').classList.contains('on'))openDetail(id);toast('Agendamento recusado')}
-const meuPedido=a=>a.status==='pendente'&&CLOUD&&a.criadoPorEmail===(CLOUD.email||'').toLowerCase();
+const meuPedido=a=>a.status==='pendente'&&CLOUD&&a.criadoPorUid===CLOUD.uid;
 function detalheSec(a){
   sheet(`<div class="grab"></div><div class="shead"><div>${pill(a.status,a)}<h3 class="serif" style="margin-top:6px">${esc(a.cliente)}</h3></div><button class="x" onclick="closeSheet()">✕</button></div>
   <div class="card" style="margin-top:12px;padding:10px 14px">
@@ -1002,6 +1016,7 @@ if(cfg&&cfg.apiKey){
     let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
     window.AUTH={login:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),signup:(e,p)=>A.createUserWithEmailAndPassword(auth,e,p),
       reset:e=>A.sendPasswordResetEmail(auth,e),logout:()=>A.signOut(auth),
+      trocarSenha:p=>A.updatePassword(auth.currentUser,p),
       google:async()=>{const pv=new A.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
         try{return await A.signInWithPopup(auth,pv)}catch(e){
           if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code))return A.signInWithRedirect(auth,pv);throw e}}};
@@ -1009,16 +1024,22 @@ if(cfg&&cfg.apiKey){
     A.onAuthStateChanged(auth,async u=>{
       if(!u){cloudLogout();return}
       showLogin('loading');
-      const email=(u.email||'').toLowerCase();let owner=u.uid,papel='dona',negocio='';
-      if(email){try{const cr=F.doc(db,'convites',email);let s;try{s=await F.getDocFromServer(cr)}catch(e){s=await F.getDoc(cr)}
-        if(s.exists()&&s.data().owner&&s.data().owner!==u.uid){owner=s.data().owner;papel='secretaria';negocio=s.data().negocio||''}}catch(e){}}
+      const email=(u.email||'').toLowerCase(),ehEquipe=email.endsWith('@equipe.penteados.app');let owner=u.uid,papel='dona',negocio='',nomeConv='';
+      try{const cr=F.doc(db,'convites',u.uid);let s;try{s=await F.getDocFromServer(cr)}catch(e){s=await F.getDoc(cr)}
+        if(s.exists()&&s.data().owner&&s.data().owner!==u.uid){owner=s.data().owner;papel='secretaria';negocio=s.data().negocio||'';nomeConv=s.data().nome||''}}catch(e){}
+      if(ehEquipe&&papel!=='secretaria'){await A.signOut(auth);showLogin('form');document.getElementById('lErr').textContent='Este acesso foi removido. Fale com a Driele.';return}
       const base=['penteados',owner],cref=F.doc(db,...base,'meta','config');
       const cols=papel==='dona'?['agendamentos','despesas','procedimentos']:['agendamentos','procedimentos'];
-      cloudLogin({email:u.email,nome:u.displayName||'',papel,negocio,cols,
-        async addMembro(em,nome){const e=em.trim().toLowerCase();const b=F.writeBatch(db);
-          b.set(F.doc(db,...base,'equipe',e),{email:e,nome,papel:'secretaria',criado:Date.now()});
-          b.set(F.doc(db,'convites',e),{owner:u.uid,negocio:S.config.nome||'',nome});await b.commit()},
-        async remMembro(e){const b=F.writeBatch(db);b.delete(F.doc(db,...base,'equipe',e));b.delete(F.doc(db,'convites',e));await b.commit()},
+      cloudLogin({email:u.email,uid:u.uid,nome:u.displayName||nomeConv||'',papel,negocio,cols,
+        async addMembro(usuario,nome,senha){
+          const app2=initializeApp(cfg,'cadastro-'+Date.now()),auth2=A.initializeAuth(app2,{persistence:A.inMemoryPersistence});
+          const cred=await A.createUserWithEmailAndPassword(auth2,usuario+'@equipe.penteados.app',senha);
+          try{await A.updateProfile(cred.user,{displayName:nome})}catch(e){}
+          const nu=cred.user.uid;await A.signOut(auth2);
+          const b=F.writeBatch(db);
+          b.set(F.doc(db,...base,'equipe',nu),{uid:nu,usuario,nome,papel:'secretaria',criado:Date.now()});
+          b.set(F.doc(db,'convites',nu),{owner:u.uid,negocio:S.config.nome||'',nome});await b.commit()},
+        async remMembro(id){const b=F.writeBatch(db);b.delete(F.doc(db,...base,'equipe',id));b.delete(F.doc(db,'convites',id));await b.commit()},
         async hasData(){if(papel!=='dona')return true;try{return(await F.getDocFromServer(cref)).exists()}catch(e){try{return(await F.getDoc(cref)).exists()}catch(_){return null}}},
         async write(ops){for(let i=0;i<ops.length;i+=450){const b=F.writeBatch(db);
           ops.slice(i,i+450).forEach(([t,c,id,d])=>{const r=F.doc(db,...base,c,id);t==='del'?b.delete(r):b.set(r,d)});await b.commit()}},
