@@ -1,9 +1,49 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada conta só lê e grava os próprios dados
+
+    // Dona do negócio: acesso total aos próprios dados
     match /penteados/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Secretária: e-mail liberado em penteados/{dona}/equipe/{email}
+    match /penteados/{owner} {
+      function meuEmail() { return request.auth.token.email.lower(); }
+      function isSec() {
+        return request.auth != null
+          && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/penteados/$(owner)/equipe/$(meuEmail()));
+      }
+      // Vê a agenda; cria pedidos "pendente" sem pagamentos; edita/exclui só os próprios pedidos pendentes
+      match /agendamentos/{id} {
+        allow read: if isSec();
+        allow create: if isSec()
+          && request.resource.data.status == 'pendente'
+          && request.resource.data.criadoPorEmail == meuEmail()
+          && request.resource.data.pagamentos.size() == 0;
+        allow update: if isSec()
+          && resource.data.status == 'pendente'
+          && resource.data.criadoPorEmail == meuEmail()
+          && request.resource.data.status == 'pendente'
+          && request.resource.data.criadoPorEmail == meuEmail()
+          && request.resource.data.pagamentos.size() == 0;
+        allow delete: if isSec()
+          && resource.data.status == 'pendente'
+          && resource.data.criadoPorEmail == meuEmail();
+      }
+      match /procedimentos/{id} { allow read: if isSec(); }
+      match /meta/config { allow read: if isSec(); }
+    }
+
+    // Convites: a secretária lê o próprio; a dona cria e remove
+    match /convites/{email} {
+      allow read: if request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == email;
+      allow read, delete: if request.auth != null && resource.data.owner == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
+      allow update: if request.auth != null && resource.data.owner == request.auth.uid
+        && request.resource.data.owner == request.auth.uid;
     }
   }
 }

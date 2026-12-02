@@ -65,6 +65,16 @@ Estrutura no Firestore: `penteados/{uid}/agendamentos`, `penteados/{uid}/despesa
 
 Sem o `firebase-config.js` preenchido, o app continua funcionando no modo local.
 
+## Secretária (acesso com aprovação)
+
+Em **Ajustes → Equipe**, a dona libera o acesso pelo e-mail Google da secretária.
+A secretária entra com **Entrar com Google** e vê apenas a **Agenda** e **Clientes** (sem valores recebidos,
+financeiro ou ajustes). Os agendamentos que ela cria ficam como **Aguardando aprovação**; a dona recebe um aviso
+no app (selo no Início) e toca em **Aprovar** ou **Recusar**. A secretária também pode avisar a dona pelo WhatsApp.
+
+> Depois de atualizar o app, publique o conteúdo atual de `firestore.rules` no Firebase
+> (Firestore → Regras). Sem isso a secretária não consegue acessar.
+
 ## Onde ficam os dados (modo local)
 
 Os dados ficam salvos no próprio aparelho (localStorage do navegador). Por isso:
