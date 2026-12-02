@@ -63,6 +63,12 @@ h2.sec{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--
 .st-confirmado{background:var(--gold-s);color:var(--gold)}
 .st-concluido{background:var(--green-s);color:var(--green)}
 .st-cancelado{background:#eee;color:#888}
+.st-pendente{background:#fdebd3;color:#b36a0b}
+.item.pend{border:1.5px dashed #e5a54b}
+body.sec nav.tabs button[data-t=inicio],body.sec nav.tabs button[data-t=financeiro]{display:none}
+.nbadge{position:absolute;top:2px;margin-left:16px;background:var(--red);color:#fff;border-radius:99px;font-size:10px;min-width:17px;height:17px;line-height:17px;padding:0 4px;font-weight:700}
+nav.tabs button{position:relative}
+.aprov{border:1.5px solid #f0c68a;background:#fffaf2}
 .tag-late{background:var(--red-s);color:var(--red)}
 .btn{border:0;border-radius:12px;padding:11px 16px;font-weight:600;font-size:14px;cursor:pointer;background:var(--rose-s);color:var(--rose-d);display:inline-flex;align-items:center;gap:6px;justify-content:center;text-decoration:none;font-family:inherit;white-space:nowrap}
 .btn.p{background:var(--rose);color:#fff}
@@ -255,7 +261,7 @@ const FORMAS=['Pix','Dinheiro','Cartão de crédito','Cartão de débito','Trans
 const SUG_DESP=[['🍱 Marmita / lanche','Alimentação'],['🅿️ Estacionamento','Transporte'],['🚗 Uber / combustível','Transporte'],['🧴 Produto extra','Produtos'],['📌 Grampos / acessórios','Acessórios / grampos']];
 const despDe=id=>S.despesas.filter(d=>d.agId===id);
 const CATS=['Alimentação','Produtos','Acessórios / grampos','Transporte','Equipamentos','Cursos','Marketing','Aluguel','Outros'];
-const ST={agendado:'Agendado',confirmado:'Confirmado',concluido:'Concluído',cancelado:'Cancelado'};
+const ST={pendente:'Aguardando aprovação',agendado:'Agendado',confirmado:'Confirmado',concluido:'Concluído',cancelado:'Cancelado'};
 
 const DEFAULT={
   config:{nome:'Driele Penteados',profissional:'Driele',pix:'',meta:5000,sinalPct:30},
@@ -282,17 +288,18 @@ function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!CLOUD)toast('Não foi possível salvar neste navegador')}pushCloud()}
 
 /* ===================== nuvem (Firebase) ===================== */
-let CLOUD=null,unsubs=[],syncState='off',rT;
+let CLOUD=null,unsubs=[],syncState='off',rT,EQUIPE=[],seenPend=null;
+const SEC=()=>!!(CLOUD&&CLOUD.papel==='secretaria');
 const COLS=['agendamentos','despesas','procedimentos'],got=new Set();
 const last={agendamentos:new Map(),despesas:new Map(),procedimentos:new Map(),config:''};
 function pushCloud(){
   if(!CLOUD||!CLOUD.ready)return;
-  const ops=[];
-  COLS.forEach(c=>{const cur=new Map(S[c].map(x=>[x.id,JSON.stringify(x)]));
+  const ops=[],sec=SEC();
+  (sec?['agendamentos']:COLS).forEach(c=>{const cur=new Map(S[c].map(x=>[x.id,JSON.stringify(x)]));
     cur.forEach((j,id)=>{if(last[c].get(id)!==j)ops.push(['set',c,id,JSON.parse(j)])});
     last[c].forEach((j,id)=>{if(!cur.has(id))ops.push(['del',c,id])});
     last[c]=cur});
-  const cj=JSON.stringify(S.config);if(cj!==last.config){ops.push(['set','meta','config',JSON.parse(cj)]);last.config=cj}
+  const cj=JSON.stringify(S.config);if(!sec&&cj!==last.config){ops.push(['set','meta','config',JSON.parse(cj)]);last.config=cj}
   if(ops.length){setSync('pend');CLOUD.write(ops).catch(e=>{console.error(e);toast('Erro ao salvar na nuvem: '+(e.code||e.message))})}
 }
 function setSync(s){syncState=s;const d=document.getElementById('syncDot');if(d){d.className='sdot '+s;d.title={ok:'Sincronizado',pend:'Salvando…',off:'Offline — sincroniza quando voltar a internet'}[s]}}
@@ -308,7 +315,8 @@ async function cloudLogin(api){
   clearTimeout(slowT);slowT=setTimeout(()=>{if(CLOUD&&!CLOUD.ready)loginSlow('Está demorando para carregar. Conta: '+(api.email||'?')+'. Verifique a internet e as regras do Firestore.')},15000);
   try{
   const has=await api.hasData();console.log('[penteados] login',api.email,'dados na nuvem:',has);
-  if(has===false){ // conta nova: envia os dados deste aparelho
+  if(api.papel==='secretaria'){S=JSON.parse(JSON.stringify(DEFAULT));S.despesas=[];COLS.forEach(c=>last[c]=new Map());last.config='';tab='agenda'}
+  else if(has===false){ // conta nova: envia os dados deste aparelho
     S.procedimentos.forEach((p,i)=>{if(p.ord==null)p.ord=i});
     COLS.forEach(c=>last[c]=new Map());last.config='';
     CLOUD.ready=true;pushCloud();CLOUD.ready=false;
@@ -319,15 +327,19 @@ async function cloudLogin(api){
 function onCloud(col,data,meta,changed){
   if(col==='erro'){console.error('Firestore',data);setSync('off');const msg=data&&data.code==='permission-denied'?'Sem permissão no Firestore (permission-denied). Confira as regras publicadas no Firebase.':'Erro de sincronização: '+((data&&(data.code||data.message))||'desconhecido');
     if(CLOUD&&!CLOUD.ready){showLogin('loading');loginSlow(msg)}else toast(msg);return}
+  if(col==='equipe'){EQUIPE=data;scheduleRender();return}
   if(col==='agendamentos')setSync(meta.hasPendingWrites?'pend':meta.fromCache?'off':'ok');
   if(!changed&&got.has(col))return;
   if(col==='config'){S.config={...S.config,...data};last.config=JSON.stringify(S.config)}
   else{if(col==='procedimentos')data.sort((a,b)=>(a.ord??0)-(b.ord??0));S[col]=data;last[col]=new Map(data.map(x=>[x.id,JSON.stringify(x)]))}
   got.add(col);
-  if(!CLOUD.ready&&COLS.every(c=>got.has(c))){CLOUD.ready=true;hideLogin()}
+  if(col==='agendamentos'&&!SEC()){const pend=S.agendamentos.filter(a=>a.status==='pendente');
+    if(seenPend){const novos=pend.filter(a=>!seenPend.has(a.id));if(novos.length)toast(`📩 ${novos.length===1?'Novo agendamento de '+(novos[0].criadoPorNome||'secretária'):novos.length+' novos agendamentos'} aguardando sua aprovação`)}
+    seenPend=new Set(pend.map(a=>a.id))}
+  if(!CLOUD.ready&&(CLOUD.cols||COLS).every(c=>got.has(c))){CLOUD.ready=true;hideLogin()}
   saveLocal();scheduleRender();
 }
-function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;got.clear();setSync('off');showLogin('form')}
+function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;EQUIPE=[];seenPend=null;document.body.classList.remove('sec');got.clear();setSync('off');showLogin('form')}
 const AERR={'auth/invalid-credential':'E-mail ou senha incorretos','auth/wrong-password':'E-mail ou senha incorretos','auth/user-not-found':'E-mail ou senha incorretos','auth/invalid-email':'E-mail inválido','auth/missing-email':'Informe o e-mail','auth/email-already-in-use':'Este e-mail já tem conta — toque em Entrar','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres','auth/network-request-failed':'Sem internet no momento','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos','auth/operation-not-allowed':'Este tipo de login não está ativado no Firebase','auth/unauthorized-domain':'Domínio não autorizado no Firebase (adicione pb-app.github.io)','auth/account-exists-with-different-credential':'Este e-mail já usa outra forma de login — entre com e-mail e senha','auth/popup-blocked':'O navegador bloqueou a janela do Google — permita pop-ups e tente de novo'};
 async function doAuth(kind){
   const e=val('l_e').trim(),p=val('l_p'),err=document.getElementById('lErr');err.style.color='';err.textContent='';
@@ -358,7 +370,8 @@ const isAj=a=>a&&a.tipo==='ajudante';
 const pessoas=a=>isAj(a)?0:sum(a.itens,i=>i.qtd);
 const duracao=a=>sum(a.itens,i=>i.qtd*(i.duracao||0));
 const fim=a=>{const t=toMin(a.hora)+duracao(a);return pad(Math.floor(t/60)%24)+':'+pad(t%60)};
-const ativos=()=>S.agendamentos.filter(a=>a.status!=='cancelado');
+const ativos=()=>S.agendamentos.filter(a=>a.status!=='cancelado'&&a.status!=='pendente');
+const pendentes=()=>S.agendamentos.filter(a=>a.status==='pendente').sort(byDT);
 const byDT=(a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora);
 const corProc=id=>id==='ajudante'?'#6a7fa8':(S.procedimentos.find(p=>p.id===id)||{}).cor||'#b5627a';
 const corDe=a=>isAj(a)?'#6a7fa8':corProc(a.itens[0]&&a.itens[0].procId);
@@ -367,13 +380,16 @@ const cabTxt=c=>{if(!c)return'';return[c.tipo,c.comp,c.vol,...(c.extras||[])].fi
 const resumoItens=a=>a.itens.map(i=>(i.qtd>1?i.qtd+'× ':'')+i.nome).join(', ');
 const recebidoEm=ym=>{let s=0;S.agendamentos.forEach(a=>(a.pagamentos||[]).forEach(p=>{if(p.data.startsWith(ym))s+=+p.valor}));return s};
 const itemFrom=p=>({procId:p.id,nome:p.nome,preco:+p.preco,duracao:+p.duracao,qtd:1});
-const pill=s=>`<span class="pill st-${s}">${ST[s]}</span>`;
+const pill=(s,a)=>`<span class="pill st-${s}">${a&&a.recusado?'Recusado':ST[s]}</span>`;
 
 /* ===================== navegação ===================== */
 let tab='inicio',agView='cal',calM=new Date(),selDay=today(),finM=today().slice(0,7);
 calM.setDate(1);
 function go(t){tab=t;render();window.scrollTo(0,0)}
 function render(){
+  document.body.classList.toggle('sec',SEC());if(SEC()&&(tab==='inicio'||tab==='financeiro'))tab='agenda';
+  const np=SEC()?0:pendentes().length,bi=document.querySelector('nav.tabs button[data-t=inicio]');
+  if(bi){let bd=bi.querySelector('.nbadge');if(np){if(!bd){bd=document.createElement('span');bd.className='nbadge';bi.appendChild(bd)}bd.textContent=np}else if(bd)bd.remove()}
   document.getElementById('bizName').textContent=S.config.nome||'Penteados';
   document.getElementById('datePill').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
   const V={inicio:vInicio,agenda:vAgenda,financeiro:vFin,clientes:vCli,ajustes:vAj};
@@ -384,7 +400,7 @@ function render(){
 
 function apItem(a,showDate){
   const s=saldo(a),late=a.data<today()&&s>0;
-  return `<div class="item ${a.status==='cancelado'?'cancel':''}" onclick="openDetail('${a.id}')">
+  return `<div class="item ${a.status==='cancelado'?'cancel':''} ${a.status==='pendente'?'pend':''}" onclick="openDetail('${a.id}')">
     <div class="bar" style="background:${corDe(a)}"></div>
     <div class="time"><b>${a.hora}</b><small>${showDate?fmtShort(a.data):'até '+fim(a)}</small></div>
     <div class="mid">${isAj(a)?`<div class="n">🤝 Ajudante · ${esc(a.cliente)}</div>
@@ -392,8 +408,8 @@ function apItem(a,showDate){
       <div class="d">${esc(resumoItens(a))}</div>`}
       ${a.cabelo&&cabTxt(a.cabelo)?`<div class="d">💇‍♀️ ${esc([a.cabelo.tipo,a.cabelo.comp].filter(Boolean).join(', ')||cabTxt(a.cabelo))}</div>`:''}
       <div class="d">${isAj(a)?'⏱ '+hm(duracao(a)):`👥 ${pessoas(a)} pessoa${pessoas(a)!==1?'s':''}`}${a.local==='domicilio'?' · 🚗 '+(isAj(a)?'fora':'domicílio'):' · 🏠 estúdio'}</div></div>
-    <div class="r"><b>${money(total(a))}</b>${pill(a.status)}
-      ${a.status==='cancelado'?'':s>0?`<span style="color:${late?'var(--red)':'var(--gold)'}">falta ${money(s)}</span>`:'<span style="color:var(--green)">pago ✓</span>'}</div>
+    <div class="r">${SEC()?pill(a.status,a):`<b>${money(total(a))}</b>${pill(a.status,a)}`}
+      ${a.status==='cancelado'||a.status==='pendente'||SEC()?'':s>0?`<span style="color:${late?'var(--red)':'var(--gold)'}">falta ${money(s)}</span>`:'<span style="color:var(--green)">pago ✓</span>'}</div>
   </div>`;
 }
 
@@ -414,6 +430,9 @@ function vInicio(){
   ${S.agendamentos.length?'':`<div class="card welcome" style="margin-bottom:14px"><div class="serif" style="font-size:20px">Bem-vinda! 🌸</div>
     <p class="hint" style="font-size:14px">Cadastre seu primeiro atendimento no botão <b>+</b> ou veja como fica o app com dados de exemplo.</p>
     <div class="row" style="margin-top:12px"><button class="btn p" onclick="openForm()">+ Primeiro agendamento</button><button class="btn ghost" onclick="demo()">Ver exemplo</button></div></div>`}
+  ${pendentes().length?`<div class="card aprov" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b>⏳ Aguardando sua aprovação</b><span class="pill st-pendente">${pendentes().length}</span></div>
+    ${pendentes().map(a=>`<div class="lanc"><div style="cursor:pointer" onclick="openDetail('${a.id}')"><b>${esc(a.cliente)}</b><br><small>${fmtShort(a.data)} · ${a.hora} · ${esc(resumoItens(a))}<br>por ${esc(a.criadoPorNome||'secretária')} · ${money(total(a))}</small></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm g" onclick="aprovar('${a.id}')">✓ Aprovar</button><button class="btn sm ghost" onclick="recusar('${a.id}')">Recusar</button></div></div>`).join('')}</div>`:''}
   <div class="serif" style="font-size:26px;line-height:1.2">${saud}${S.config.profissional?', '+esc(S.config.profissional):''} ✨</div>
   <div style="color:var(--muted)">${capital(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))}</div>
   ${lemb.length?`<h2 class="sec"><span>🔔 Lembretes para amanhã</span><span style="display:flex;gap:8px;align-items:center"><span style="color:${faltam?'var(--gold)':'var(--green)'}">${faltam?faltam+' a enviar':'todos enviados ✓'}</span><button class="btn sm ghost" style="padding:5px 9px" onclick="msgEditor()" title="Editar mensagem">✏️</button></span></h2>
@@ -446,7 +465,7 @@ function vAgenda(){
 function mvCal(n){calM=new Date(calM.getFullYear(),calM.getMonth()+n,1);render()}
 function calHTML(){
   const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),start=addDays(first,-first.getDay()),t=today();
-  const byDay={};ativos().forEach(a=>(byDay[a.data]=byDay[a.data]||[]).push(a));
+  const byDay={};S.agendamentos.filter(a=>a.status!=='cancelado').forEach(a=>(byDay[a.data]=byDay[a.data]||[]).push(a));
   let cells='';
   for(let i=0;i<42;i++){const d=addDays(start,i);if(i%7===0&&i>=28&&d.getMonth()!==m)break;
     const k=ymd(d),L=byDay[k]||[];
@@ -455,7 +474,7 @@ function calHTML(){
   return `<div class="monthnav"><button onclick="mvCal(-1)">‹</button><div class="serif" style="font-size:20px">${MESES[m]} ${y}</div><button onclick="mvCal(1)">›</button></div>
   <div class="card" style="padding:10px"><div class="cal">${['D','S','T','Q','Q','S','S'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div></div>
   <h2 class="sec"><span>${capital(fmtLong(selDay))}</span><button class="btn sm" onclick="openForm(null,{data:'${selDay}'})">+ Novo</button></h2>
-  ${at.length?`<div class="dayinfo">${at.length} atendimento(s) · ${sum(at,pessoas)} pessoas · ${money(sum(at,total))}</div>`:''}
+  ${at.length?`<div class="dayinfo">${at.length} atendimento(s) · ${sum(at,pessoas)} pessoas${SEC()?'':' · '+money(sum(at,total))}</div>`:''}
   ${L.length?L.map(a=>apItem(a)).join(''):'<div class="card empty">Dia livre 🌸</div>'}`;
 }
 function listHTML(){
@@ -557,7 +576,7 @@ function renderCliList(){
   <div class="card cli"><div class="av">${esc(ini(c.nome))}</div>
     <div class="info"><b>${esc(c.nome)}</b><small>${esc(c.tel||'sem telefone')}</small>
     ${(()=>{const x=c.ags.filter(a=>a.cabelo&&cabTxt(a.cabelo)).sort((a,b)=>byDT(b,a))[0];return x?`<small>💇‍♀️ ${esc(cabTxt(x.cabelo))}</small>`:''})()}
-    <small>${c.n} atendimento(s) · ${money(c.gasto)} pagos${c.prox?` · próximo ${fmtShort(c.prox)}`:c.ult?` · último ${fmtShort(c.ult)}`:''}</small></div>
+    <small>${c.n} atendimento(s)${SEC()?'':' · '+money(c.gasto)+' pagos'}${c.prox?` · próximo ${fmtShort(c.prox)}`:c.ult?` · último ${fmtShort(c.ult)}`:''}</small></div>
     <div style="display:flex;flex-direction:column;gap:6px">
       ${c.tel?`<button class="btn wa sm" onclick="openWa(CL[${i}].tel,'Olá, '+CL[${i}].nome.split(' ')[0]+'! 💖')">WhatsApp</button>`:''}
       <button class="btn sm" onclick="openForm(null,{cliente:CL[${i}].nome,telefone:CL[${i}].tel||''})">Agendar</button></div>
@@ -566,10 +585,18 @@ function renderCliList(){
 
 /* ===================== AJUSTES ===================== */
 function setCfg(k,v){S.config[k]=['meta','sinalPct'].includes(k)?(+v||0):v;save();render();toast('Salvo ✓')}
-function vAj(){const c=S.config;return `
+function addMembro(){const e=val('eq_e').trim().toLowerCase(),n=val('eq_n').trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast('Informe um e-mail válido');
+  if(CLOUD&&e===(CLOUD.email||'').toLowerCase())return toast('Esse é o seu próprio e-mail');
+  CLOUD.addMembro(e,n||e).then(()=>toast('Acesso liberado ✓')).catch(x=>toast('Erro: '+(x.code||x.message)))}
+async function remMembro(e){if(!await ask(`Remover o acesso de ${e}?`))return;CLOUD.remMembro(e).then(()=>toast('Acesso removido')).catch(x=>toast('Erro: '+(x.code||x.message)))}
+function vAjSec(){return `<h2 class="sec">Sua conta</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>👩‍💼 ${esc(CLOUD.email)}<br><small>Secretária de ${esc(S.config.nome||CLOUD.negocio||'')}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
+  <p class="hint" style="margin:10px 4px">Você pode ver a agenda e criar agendamentos. Cada agendamento novo vai para a aprovação de ${esc(S.config.profissional||'Driele')}.</p>`}
+function vAj(){const c=S.config;if(SEC())return vAjSec();return `
   <h2 class="sec">Seu negócio</h2><div class="card">
     <label class="f" style="margin-top:0">Nome do negócio</label><input value="${esc(c.nome)}" onchange="setCfg('nome',this.value)">
     <label class="f">Seu nome (usado nas mensagens de WhatsApp)</label><input value="${esc(c.profissional)}" onchange="setCfg('profissional',this.value)">
+    <label class="f">Seu WhatsApp (para a secretária te avisar)</label><input type="tel" value="${esc(c.telefone||'')}" placeholder="(19) 99999-9999" onchange="setCfg('telefone',this.value)">
     <label class="f">Endereço do estúdio (vai nos lembretes)</label><input value="${esc(c.endereco||'')}" placeholder="Rua, número, bairro" onchange="setCfg('endereco',this.value)">
     <label class="f">Chave Pix (enviada nas cobranças)</label><input value="${esc(c.pix)}" placeholder="CPF, e-mail, celular ou chave aleatória" onchange="setCfg('pix',this.value)">
     <div class="two"><div><label class="f">Meta mensal (R$)</label><input type="number" value="${c.meta||''}" onchange="setCfg('meta',this.value)"></div>
@@ -579,6 +606,12 @@ function vAj(){const c=S.config;return `
   <div class="card"><div class="bolha">${esc(preencher(c.msgLembrete||MSG_LEMBRETE,exemploMsg()))}</div><p class="hint" style="text-align:center">Prévia com ${exemploMsg().id?'o próximo atendimento':'um exemplo'}</p></div>
   <h2 class="sec"><span>Procedimentos e preços</span><button class="btn sm" onclick="procForm()">+ Novo</button></h2>
   <div class="card" style="padding:4px 16px">${S.procedimentos.map(p=>`<div class="lanc" style="cursor:pointer" onclick="procForm('${p.id}')"><div><i class="dot" style="background:${p.cor}"></i>${esc(p.nome)}<br><small style="margin-left:18px">${hm(p.duracao)} por pessoa</small></div><b>${money(p.preco)}</b></div>`).join('')||'<div class="empty">Nenhum procedimento.</div>'}</div>
+  <h2 class="sec">Equipe (secretária)</h2><div class="card">
+    ${CLOUD?`<p class="hint" style="margin:0 0 4px;font-size:13px">Libere o acesso pelo e-mail Google da secretária. Ela verá só a agenda e poderá criar agendamentos, que chegam para você aprovar.</p>
+    ${EQUIPE.map(m=>`<div class="lanc"><div>👩‍💼 ${esc(m.nome||m.email)}<br><small>${esc(m.email)}</small></div><button class="btn ghost sm" onclick="remMembro('${esc(m.email)}')">Remover</button></div>`).join('')}
+    <div class="two"><div><label class="f">Nome</label><input id="eq_n" placeholder="Ex.: Paula"></div><div><label class="f">E-mail (Google)</label><input id="eq_e" type="email" inputmode="email" placeholder="nome@gmail.com"></div></div>
+    <button class="btn full" style="margin-top:10px" onclick="addMembro()">+ Liberar acesso</button>`:'<p class="hint" style="margin:0">Disponível quando você está conectada à nuvem.</p>'}
+  </div>
   ${CLOUD?`<h2 class="sec">Conta na nuvem</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>☁️ ${esc(CLOUD.email)}<br><small>${{ok:'Sincronizado',pend:'Salvando…',off:'Offline — sincroniza quando a internet voltar'}[syncState]}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
   <p class="hint" style="margin:8px 4px 0">Entre com este mesmo e-mail em outros celulares para ver e editar a mesma agenda em tempo real.</p>`:''}
   <h2 class="sec">Backup e dados</h2><div class="card">
@@ -625,7 +658,8 @@ function openForm(id,pre={}){
   F=a;F.tipo=F.tipo||'proprio';
   const aj=isAj(F),it0=aj&&F.itens[0]||{};
   sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">${id?'Editar':'Novo'} agendamento</h3><button class="x" onclick="closeSheet()">✕</button></div>
-  <div class="seg" id="f_tipo" style="margin-top:10px"><button class="${aj?'':'on'}" onclick="setTipo('proprio')">💇‍♀️ Meu atendimento</button><button class="${aj?'on':''}" onclick="setTipo('ajudante')">🤝 Como ajudante</button></div>
+  ${SEC()?`<div class="warn" style="margin-top:10px">⏳ Este agendamento vai para a aprovação de ${esc(S.config.profissional||'Driele')}.</div>`:''}
+  <div class="seg" id="f_tipo" style="margin-top:10px;${SEC()?'display:none':''}"><button class="${aj?'':'on'}" onclick="setTipo('proprio')">💇‍♀️ Meu atendimento</button><button class="${aj?'on':''}" onclick="setTipo('ajudante')">🤝 Como ajudante</button></div>
   <label class="f" id="lbl_cli">${aj?'Penteadista que te chamou':'Cliente'}</label><input id="f_cli" list="dl_cli" value="${esc(a.cliente)}" placeholder="Nome da cliente" autocomplete="off" oninput="autoTel(this.value)">
   <datalist id="dl_cli">${clientes().map(c=>`<option value="${esc(c.nome)}">`).join('')}</datalist>
   <label class="f" id="lbl_tel">${aj?'WhatsApp dela':'WhatsApp'}</label><input id="f_tel" type="tel" inputmode="tel" value="${esc(a.telefone)}" placeholder="(19) 99999-9999">
@@ -650,8 +684,8 @@ function openForm(id,pre={}){
     <label class="f">Taxa de deslocamento (R$)</label><input id="f_taxa" type="number" step="0.01" inputmode="decimal" value="${a.taxa||''}" oninput="upSum()">
   </div>
   <div class="two"><div id="f_descbox" style="display:${aj?'none':'block'}"><label class="f">Desconto (R$)</label><input id="f_desc" type="number" step="0.01" inputmode="decimal" value="${a.desconto||''}" oninput="upSum()"></div>
-  <div><label class="f">Status</label><select id="f_st">${Object.keys(ST).map(k=>`<option value="${k}" ${k===a.status?'selected':''}>${ST[k]}</option>`).join('')}</select></div></div>
-  ${!id?`<label class="f">Sinal / pagamento já recebido</label><div class="two"><input id="f_sinal" type="number" step="0.01" inputmode="decimal" placeholder="R$ 0,00"><select id="f_forma">${FORMAS.map(f=>`<option>${f}</option>`).join('')}</select></div>`:`<p class="hint">Pagamentos são registrados na tela de detalhes do agendamento.</p>`}
+  <div style="${SEC()?'display:none':''}"><label class="f">Status</label><select id="f_st">${Object.keys(ST).map(k=>`<option value="${k}" ${k===a.status?'selected':''}>${ST[k]}</option>`).join('')}</select></div></div>
+  ${SEC()?'':!id?`<label class="f">Sinal / pagamento já recebido</label><div class="two"><input id="f_sinal" type="number" step="0.01" inputmode="decimal" placeholder="R$ 0,00"><select id="f_forma">${FORMAS.map(f=>`<option>${f}</option>`).join('')}</select></div>`:`<p class="hint">Pagamentos são registrados na tela de detalhes do agendamento.</p>`}
   <label class="f">Observações</label><textarea id="f_obs" rows="2" placeholder="Ex.: cabelo longo, levar flores, evento às 19h">${esc(a.obs)}</textarea>
   <div class="sum" id="f_sum"></div><div id="f_warn"></div>
   <button class="btn p full" style="margin-top:14px;padding:14px" onclick="saveForm()">Salvar agendamento</button>`);
@@ -715,19 +749,23 @@ async function saveForm(){
   if(!F.itens.length){drawItens();return toast('Adicione ao menos um procedimento')}
   const c=conflito(F);if(c&&!await ask(`Já existe atendimento de ${c.cliente} das ${c.hora} às ${fim(c)}. Salvar mesmo assim?`))return;
   delete F._itensProp;
+  if(SEC()){F.status='pendente';F.pagamentos=[];F.tipo='proprio';F.criadoPorEmail=(CLOUD.email||'').toLowerCase();F.criadoPorNome=CLOUD.nome||CLOUD.email||'Secretária'}
   if(!F.id){F.id=uid();F.criado=new Date().toISOString();const s=+val('f_sinal')||0;
     if(s>0)F.pagamentos.push({id:uid(),data:today(),valor:s,forma:val('f_forma'),tipo:s>=total(F)?'Integral':'Sinal'});
     S.agendamentos.push(F)}
   else{const i=S.agendamentos.findIndex(x=>x.id===F.id);const old=S.agendamentos[i];if(old&&(old.data!==F.data||old.hora!==F.hora))delete F.lembrete;S.agendamentos[i]=F}
   save();selDay=F.data;const d=parseD(F.data);calM=new Date(d.getFullYear(),d.getMonth(),1);
-  const id=F.id;closeSheet();render();toast('Agendamento salvo ✓');setTimeout(()=>openDetail(id),250);
+  const id=F.id;closeSheet();render();
+  if(SEC()){toast('Enviado para aprovação ✓');setTimeout(()=>openDetail(id),250);return}
+  toast('Agendamento salvo ✓');setTimeout(()=>openDetail(id),250);
 }
 
 /* ===================== DETALHE ===================== */
 function openDetail(id){
   const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
+  if(SEC())return detalheSec(a);
   const t=total(a),p=pago(a),s=saldo(a);
-  sheet(`<div class="grab"></div><div class="shead"><div>${pill(a.status)}${isAj(a)?' <span class="pill" style="background:#e8edf6;color:#4a6fa5">🤝 Ajudante</span>':''}<h3 class="serif" style="margin-top:6px">${esc(a.cliente)}</h3>${isAj(a)?`<div class="hint" style="margin:2px 0 0">${a.evento?esc(a.evento):'Trabalho como ajudante'}</div>`:''}</div><button class="x" onclick="closeSheet()">✕</button></div>
+  sheet(`<div class="grab"></div><div class="shead"><div>${pill(a.status,a)}${isAj(a)?' <span class="pill" style="background:#e8edf6;color:#4a6fa5">🤝 Ajudante</span>':''}<h3 class="serif" style="margin-top:6px">${esc(a.cliente)}</h3>${isAj(a)?`<div class="hint" style="margin:2px 0 0">${a.evento?esc(a.evento):'Trabalho como ajudante'}</div>`:''}</div><button class="x" onclick="closeSheet()">✕</button></div>
   <div class="card" style="margin-top:12px;padding:10px 14px">
     <div class="info-l"><span>📅</span><span>${capital(fmtLong(a.data))}<br><b>${a.hora} – ${fim(a)}</b> <small style="color:var(--muted)">(${hm(duracao(a))})</small></span></div>
     <div class="info-l"><span>${a.local==='domicilio'?'🚗':'🏠'}</span><span>${a.local==='domicilio'?'Domicílio / evento'+(a.endereco?`<br><a class="link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.endereco)}">${esc(a.endereco)}</a>`:''):'No estúdio'}</span></div>
@@ -749,6 +787,8 @@ function openDetail(id){
   <div class="sum" style="margin-top:8px"><div><span>Total do atendimento</span><span>${money(t)}</span></div><div><span>Despesas</span><span class="neg">− ${money(sum(despDe(a.id),d=>d.valor))}</span></div><div class="tot"><span>Lucro do atendimento</span><span style="color:var(--green)">${money(t-sum(despDe(a.id),d=>d.valor))}</span></div></div>`
   :'<p class="hint" style="margin:0 4px">Ex.: marmita, estacionamento, Uber. Entra no financeiro do mês e mostra o lucro real deste atendimento.</p>'}
   <div id="payBox"></div>
+  ${a.status==='pendente'?`<div class="card aprov" style="margin-top:14px"><b>⏳ Agendamento feito por ${esc(a.criadoPorNome||'secretária')}</b><p class="hint">Confira os dados e aprove para entrar na sua agenda.</p>
+    <div class="row" style="margin-top:10px"><button class="btn g" onclick="aprovar('${a.id}')">✓ Aprovar</button><button class="btn ghost" onclick="recusar('${a.id}')">✕ Recusar</button></div></div>`:''}
   <div class="row" style="margin-top:16px">
     ${s>0?`<button class="btn g" onclick="payForm('${a.id}')">💰 Receber</button>`:''}
     ${a.telefone?`<button class="btn wa" onclick="waConfirm('${a.id}')">Confirmar</button>`:''}
@@ -766,6 +806,29 @@ function openDetail(id){
     <button class="btn danger" onclick="delAg('${a.id}')">Excluir</button>
   </div>`);
 }
+async function aprovar(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
+  const c=conflito(a);if(c&&!await ask(`Atenção: conflita com ${c.cliente} (${c.hora}–${fim(c)}). Aprovar mesmo assim?`))return;
+  a.status='agendado';a.aprovadoEm=new Date().toISOString();save();render();
+  if(document.getElementById('ov').classList.contains('on'))openDetail(id);toast('Agendamento aprovado ✓')}
+async function recusar(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
+  if(!await ask(`Recusar o agendamento de ${a.cliente} (${fmtShort(a.data)} às ${a.hora})? A secretária verá como recusado.`))return;
+  a.status='cancelado';a.recusado=true;save();render();if(document.getElementById('ov').classList.contains('on'))openDetail(id);toast('Agendamento recusado')}
+const meuPedido=a=>a.status==='pendente'&&CLOUD&&a.criadoPorEmail===(CLOUD.email||'').toLowerCase();
+function detalheSec(a){
+  sheet(`<div class="grab"></div><div class="shead"><div>${pill(a.status,a)}<h3 class="serif" style="margin-top:6px">${esc(a.cliente)}</h3></div><button class="x" onclick="closeSheet()">✕</button></div>
+  <div class="card" style="margin-top:12px;padding:10px 14px">
+    <div class="info-l"><span>📅</span><span>${capital(fmtLong(a.data))}<br><b>${a.hora} – ${fim(a)}</b></span></div>
+    <div class="info-l"><span>💇‍♀️</span><span>${isAj(a)?'Trabalho como ajudante':esc(resumoItens(a))}</span></div>
+    <div class="info-l"><span>${a.local==='domicilio'?'🚗':'🏠'}</span><span>${a.local==='domicilio'?esc(a.endereco||'Domicílio'):'No estúdio'}</span></div>
+    ${a.telefone&&meuPedido(a)?`<div class="info-l"><span>📞</span><span>${esc(a.telefone)}</span></div>`:''}
+    ${a.obs&&meuPedido(a)?`<div class="info-l"><span>📝</span><span>${esc(a.obs)}</span></div>`:''}
+  </div>
+  ${a.status==='pendente'?`<p class="hint" style="margin:12px 4px">⏳ Aguardando a aprovação de ${esc(S.config.profissional||'Driele')}.</p>`:''}
+  ${meuPedido(a)?`<div class="row" style="margin-top:10px">${S.config.telefone?`<button class="btn wa" onclick="avisarDona('${a.id}')">Avisar ${esc(S.config.profissional||'')} no WhatsApp</button>`:''}</div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" onclick="openForm('${a.id}')">✎ Editar</button><button class="btn danger" onclick="delAg('${a.id}')">Excluir pedido</button></div>`:''}`);
+}
+function avisarDona(id){const a=S.agendamentos.find(x=>x.id===id),c=S.config;
+  openWa(c.telefone,`Oi, ${c.profissional||''}! 😊\nFiz um agendamento para você aprovar no app:\n\n👩 ${a.cliente}${a.telefone?' ('+a.telefone+')':''}\n📅 ${capital(fmtLong(a.data))} às ${a.hora}\n💇‍♀️ ${resumoItens(a)}\n${a.local==='domicilio'?'📍 '+(a.endereco||'Domicílio')+'\n':''}\nÉ só abrir o app e tocar em Aprovar ✅`)}
 function payForm(id){
   const a=S.agendamentos.find(x=>x.id===id),s=saldo(a);
   document.getElementById('payBox').innerHTML=`<div class="card" style="margin-top:14px;border-color:#cfe6da"><b>Registrar pagamento</b>
@@ -943,16 +1006,26 @@ if(cfg&&cfg.apiKey){
         try{return await A.signInWithPopup(auth,pv)}catch(e){
           if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code))return A.signInWithRedirect(auth,pv);throw e}}};
     A.getRedirectResult(auth).catch(e=>{showLogin('form');document.getElementById('lErr').textContent=AERR[e.code]||('Erro: '+e.code)});
-    A.onAuthStateChanged(auth,u=>{
+    A.onAuthStateChanged(auth,async u=>{
       if(!u){cloudLogout();return}
-      const base=['penteados',u.uid],cref=F.doc(db,...base,'meta','config');
-      cloudLogin({email:u.email,
-        async hasData(){try{return(await F.getDocFromServer(cref)).exists()}catch(e){try{return(await F.getDoc(cref)).exists()}catch(_){return null}}},
+      showLogin('loading');
+      const email=(u.email||'').toLowerCase();let owner=u.uid,papel='dona',negocio='';
+      if(email){try{const cr=F.doc(db,'convites',email);let s;try{s=await F.getDocFromServer(cr)}catch(e){s=await F.getDoc(cr)}
+        if(s.exists()&&s.data().owner&&s.data().owner!==u.uid){owner=s.data().owner;papel='secretaria';negocio=s.data().negocio||''}}catch(e){}}
+      const base=['penteados',owner],cref=F.doc(db,...base,'meta','config');
+      const cols=papel==='dona'?['agendamentos','despesas','procedimentos']:['agendamentos','procedimentos'];
+      cloudLogin({email:u.email,nome:u.displayName||'',papel,negocio,cols,
+        async addMembro(em,nome){const e=em.trim().toLowerCase();const b=F.writeBatch(db);
+          b.set(F.doc(db,...base,'equipe',e),{email:e,nome,papel:'secretaria',criado:Date.now()});
+          b.set(F.doc(db,'convites',e),{owner:u.uid,negocio:S.config.nome||'',nome});await b.commit()},
+        async remMembro(e){const b=F.writeBatch(db);b.delete(F.doc(db,...base,'equipe',e));b.delete(F.doc(db,'convites',e));await b.commit()},
+        async hasData(){if(papel!=='dona')return true;try{return(await F.getDocFromServer(cref)).exists()}catch(e){try{return(await F.getDoc(cref)).exists()}catch(_){return null}}},
         async write(ops){for(let i=0;i<ops.length;i+=450){const b=F.writeBatch(db);
           ops.slice(i,i+450).forEach(([t,c,id,d])=>{const r=F.doc(db,...base,c,id);t==='del'?b.delete(r):b.set(r,d)});await b.commit()}},
-        listen(cb){const subs=['agendamentos','despesas','procedimentos'].map(c=>F.onSnapshot(F.collection(db,...base,c),{includeMetadataChanges:true},
+        listen(cb){const subs=cols.map(c=>F.onSnapshot(F.collection(db,...base,c),{includeMetadataChanges:true},
             s=>cb(c,s.docs.map(d=>d.data()),s.metadata,s.docChanges().length>0),e=>cb('erro',e)));
           subs.push(F.onSnapshot(cref,{includeMetadataChanges:true},s=>{if(s.exists())cb("config",s.data(),s.metadata,true)},e=>cb('erro',e)));
+          if(papel==='dona')subs.push(F.onSnapshot(F.collection(db,...base,'equipe'),s=>cb('equipe',s.docs.map(d=>d.data())),e=>console.warn('equipe',e)));
           return subs}
       });
     });
