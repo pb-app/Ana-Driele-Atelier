@@ -67,10 +67,12 @@ Sem o `firebase-config.js` preenchido, o app continua funcionando no modo local.
 
 ## Secretária (acesso com aprovação)
 
-Em **Ajustes → Equipe**, a dona libera o acesso pelo e-mail Google da secretária.
-A secretária entra com **Entrar com Google** e vê apenas a **Agenda** e **Clientes** (sem valores recebidos,
-financeiro ou ajustes). Os agendamentos que ela cria ficam como **Aguardando aprovação**; a dona recebe um aviso
-no app (selo no Início) e toca em **Aprovar** ou **Recusar**. A secretária também pode avisar a dona pelo WhatsApp.
+- A **dona** entra com **Entrar com Google** e tem acesso a tudo.
+- Em **Ajustes → Equipe**, a dona cria um **usuário e senha** para a secretária (não precisa de conta Google).
+- A secretária entra pela parte **Secretária / equipe** da tela de entrada e vê só **Agenda** e **Clientes**
+  (sem valores recebidos, financeiro ou ajustes). Ela pode trocar a própria senha.
+- Os agendamentos dela ficam **Aguardando aprovação**; a dona toca em **Aprovar** ou **Recusar**.
+- Esqueceu a senha? A dona remove o acesso e cria outro (com outro nome de usuário).
 
 > Depois de atualizar o app, publique o conteúdo atual de `firestore.rules` no Firebase
 > (Firestore → Regras). Sem isso a secretária não consegue acessar.
