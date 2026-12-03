@@ -69,7 +69,7 @@ Sem o `firebase-config.js` preenchido, o app continua funcionando no modo local.
 
 - A **dona** entra com **Entrar com Google** e tem acesso a tudo.
 - Em **Ajustes → Equipe**, a dona cria um **usuário e senha** para a secretária (não precisa de conta Google).
-- A secretária entra pela parte **Secretária / equipe** da tela de entrada e vê só **Agenda** e **Clientes**
+- A secretária entra pela parte **Agenda / agendamento** da tela de entrada e vê só **Agenda** e **Clientes**
   (sem valores recebidos, financeiro ou ajustes). Ela pode trocar a própria senha.
 - Os agendamentos dela ficam **Aguardando aprovação**; a dona toca em **Aprovar** ou **Recusar**.
 - Esqueceu a senha? A dona remove o acesso e cria outro (com outro nome de usuário).
