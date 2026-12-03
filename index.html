@@ -439,8 +439,8 @@ function vInicio(){
   const amanha=ymd(addDays(new Date(),1)),lemb=A.filter(a=>a.data===amanha&&!isAj(a)).sort(byDT),faltam=lemb.filter(a=>a.telefone&&!a.lembrete).length;
   return `
   ${S.agendamentos.length?'':`<div class="card welcome" style="margin-bottom:14px"><div class="serif" style="font-size:20px">Bem-vinda! 🌸</div>
-    <p class="hint" style="font-size:14px">Cadastre seu primeiro atendimento no botão <b>+</b> ou veja como fica o app com dados de exemplo.</p>
-    <div class="row" style="margin-top:12px"><button class="btn p" onclick="openForm()">+ Primeiro agendamento</button><button class="btn ghost" onclick="demo()">Ver exemplo</button></div></div>`}
+    <p class="hint" style="font-size:14px">Cadastre seu primeiro atendimento no botão <b>+</b>.</p>
+    <div class="row" style="margin-top:12px"><button class="btn p" onclick="openForm()">+ Primeiro agendamento</button></div></div>`}
   ${pendentes().length?`<div class="card aprov" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b>⏳ Aguardando sua aprovação</b><span class="pill st-pendente">${pendentes().length}</span></div>
     ${pendentes().map(a=>`<div class="lanc"><div style="cursor:pointer" onclick="openDetail('${a.id}')"><b>${esc(a.cliente)}</b><br><small>${fmtShort(a.data)} · ${a.hora} · ${esc(resumoItens(a))}<br>por ${esc(a.criadoPorNome||'secretária')} · ${money(total(a))}</small></div>
       <div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm g" onclick="aprovar('${a.id}')">✓ Aprovar</button><button class="btn sm ghost" onclick="recusar('${a.id}')">Recusar</button></div></div>`).join('')}</div>`:''}
@@ -642,7 +642,7 @@ function vAj(){const c=S.config;if(SEC())return vAjSec();return `
     <p class="hint" style="margin:0;font-size:13px">${CLOUD?'Seus dados ficam salvos na nuvem (Firebase). O backup em arquivo é uma cópia extra de segurança.':'Os dados ficam salvos neste aparelho. Exporte um backup com frequência (ex.: toda semana) e guarde no Google Drive ou WhatsApp. Para usar em outro celular, importe o backup lá.'}</p>
     <div class="row" style="margin-top:12px"><button class="btn" onclick="exportar()">⬇ Exportar backup</button><label class="btn ghost">⬆ Importar backup<input type="file" accept=".json,application/json" hidden onchange="importar(this)"></label></div>
     <button class="btn ghost full" style="margin-top:8px" onclick="calExportAll()">📅 Exportar agenda para o celular (.ics)</button>
-    <div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="demo()">Carregar exemplos</button><button class="btn danger sm" onclick="resetAll()">Apagar tudo</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn danger sm" onclick="resetAll()">Apagar tudo</button></div>
   </div>
   ${isStandalone()?'<p class="hint" style="text-align:center;margin-top:22px">✅ App instalado neste aparelho</p>':'<button class="btn ghost full" style="margin-top:22px" onclick="abrirInstalar()">📲 Instalar o app no celular</button>'}`}
 function procForm(id){
@@ -995,29 +995,6 @@ async function calExportAll(){const L=ativos().filter(a=>a.data>=today()).sort(b
   if(!L.length)return toast('Nenhum atendimento futuro para exportar');
   if(!await ask(`Enviar ${L.length} atendimento(s) futuro(s) para a agenda do celular?`+(isAndroid?' No Android, o arquivo .ics abre na agenda do celular (ex.: Samsung). Na Google Agenda, importe pelo computador em Configurações → Importar.':'')))return;
   abrirIcs(L,`agenda-penteados-${today()}.ics`)}
-
-/* ===================== EXEMPLOS ===================== */
-async function demo(){
-  if(S.agendamentos.length&&!await ask('Adicionar dados de exemplo aos seus dados atuais?'))return;
-  const d=n=>ymd(addDays(new Date(),n)),P=id=>S.procedimentos.find(p=>p.id===id)||S.procedimentos[0];
-  if(!S.procedimentos.length)S.procedimentos=JSON.parse(JSON.stringify(DEFAULT.procedimentos));
-  const mk=(cliente,tel,dd,hora,its,extra={})=>({id:uid(),cliente,telefone:tel,data:d(dd),hora,local:'estudio',endereco:'',taxa:0,desconto:0,
-    itens:its.map(([pid,q])=>({...itemFrom(P(pid)),qtd:q})),pagamentos:[],status:dd<0?'concluido':'agendado',obs:'',criado:new Date().toISOString(),...extra});
-  const L=[mk('Mariana Costa','(19) 99812-3344',0,'09:00',[['p3',3]],{status:'confirmado',obs:'Madrinhas do casamento da irmã'}),
-    mk('Juliana Alves','(19) 99755-1020',0,'14:00',[['p4',1],['p9',1]]),
-    mk('Camila Rocha','(19) 99633-8877',3,'07:00',[['p1',1],['p3',2],['p5',1]],{local:'domicilio',endereco:'Rua das Flores, 120 - Centro',taxa:40,obs:'Noiva + 2 madrinhas + daminha'}),
-    mk('Beatriz Lima','(19) 99120-4455',5,'16:30',[['p2',1]]),
-    mk('Fernanda Souza','(19) 99444-2211',-2,'10:00',[['p6',2]]),
-    mk('Larissa Melo','(19) 99321-6677',-6,'15:00',[['p4',1]]),
-    mk('Aline Prado','(19) 99777-0909',-1,'18:00',[['p7',1]]),
-    mk('Patrícia Nunes','(19) 99888-1212',12,'08:00',[['p1',1],['p9',1]])];
-  const pay=(a,v,f,dd,tipo)=>a.pagamentos.push({id:uid(),data:d(dd),valor:v,forma:f,tipo});
-  pay(L[0],162,'Pix',-5,'Sinal');pay(L[2],300,'Pix',-10,'Sinal');pay(L[3],60,'Pix',-1,'Sinal');pay(L[4],300,'Pix',-2,'Integral');
-  pay(L[5],66,'Pix',-12,'Sinal');pay(L[5],154,'Dinheiro',-6,'Restante');pay(L[7],200,'Cartão de crédito',-3,'Sinal');
-  S.agendamentos.push(...L);
-  S.despesas.push({id:uid(),data:d(-4),descricao:'Grampos, elásticos e laquê',categoria:'Produtos',valor:85},{id:uid(),data:d(-1),descricao:'Combustível',categoria:'Transporte',valor:60});
-  save();render();toast('Exemplos carregados ✓');
-}
 
 /* ===================== INSTALAR APP ===================== */
 let promptInst=null;
