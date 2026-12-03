@@ -77,6 +77,12 @@ Sem o `firebase-config.js` preenchido, o app continua funcionando no modo local.
 > Depois de atualizar o app, publique o conteúdo atual de `firestore.rules` no Firebase
 > (Firestore → Regras). Sem isso a secretária não consegue acessar.
 
+## Fotos do atendimento
+
+Cada agendamento tem 2 fotos do **cabelo atual** e 2 de **referência**. As fotos são reduzidas
+(até 1080 px, ~100–400 KB) e salvas no Firestore (`penteados/{uid}/fotos`), sem precisar do Firebase Storage
+(plano pago). Só funcionam conectado à nuvem. A secretária pode adicionar fotos nos próprios pedidos pendentes.
+
 ## Onde ficam os dados (modo local)
 
 Os dados ficam salvos no próprio aparelho (localStorage do navegador). Por isso:
