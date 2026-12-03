@@ -597,7 +597,7 @@ async function addMembro(){const u=val('eq_u').trim().toLowerCase(),n=val('eq_n'
       <div class="sum" style="font-size:16px"><div><span>Endereço</span><b>${esc(location.origin+location.pathname)}</b></div><div><span>Usuário</span><b>${esc(u)}</b></div><div><span>Senha</span><b>${esc(p)}</b></div></div>
       <button class="btn wa full" style="margin-top:12px" onclick="openWa('',${esc(JSON.stringify(`Oi, ${n}! Seu acesso à agenda da ${S.config.nome||'Driele'}:\n\n🔗 ${location.origin+location.pathname}\n👤 Usuário: ${u}\n🔑 Senha: ${p}\n\nNa tela de entrada, use a parte "Agenda / agendamento".`))})">Enviar pelo WhatsApp</button>
       <p class="hint">A senha não fica guardada no app. Se ela esquecer, remova este acesso e crie outro.</p>`)}
-  catch(x){toast(x.code==='auth/email-already-in-use'?'Esse usuário já existe — escolha outro nome de usuário':'Erro: '+(x.code||x.message))}
+  catch(x){toast(x.code==='auth/email-already-in-use'?'Esse usuário já existe — escolha outro nome de usuário':x.code==='permission-denied'?'Sem permissão no Firebase: publique as regras novas (firestore.rules) em Firestore → Regras e tente de novo com o mesmo usuário e senha':'Erro: '+(x.code||x.message))}
   finally{b.disabled=false;b.textContent='+ Criar acesso'}}
 async function remMembro(uid,nome){if(!await ask(`Remover o acesso de ${nome}? Ela não conseguirá mais entrar na agenda.`))return;CLOUD.remMembro(uid).then(()=>toast('Acesso removido')).catch(x=>toast('Erro: '+(x.code||x.message)))}
 async function trocarSenha(){const p=val('ts_p');if(p.length<6)return toast('A senha precisa ter pelo menos 6 caracteres');
@@ -1033,7 +1033,11 @@ if(cfg&&cfg.apiKey){
       cloudLogin({email:u.email,uid:u.uid,nome:u.displayName||nomeConv||'',papel,negocio,cols,
         async addMembro(usuario,nome,senha){
           const app2=initializeApp(cfg,'cadastro-'+Date.now()),auth2=A.initializeAuth(app2,{persistence:A.inMemoryPersistence});
-          const cred=await A.createUserWithEmailAndPassword(auth2,usuario+'@equipe.penteados.app',senha);
+          const em=usuario+'@equipe.penteados.app';let cred;
+          try{cred=await A.createUserWithEmailAndPassword(auth2,em,senha)}
+          catch(e){if(e.code!=='auth/email-already-in-use')throw e;
+            // usuário já criado numa tentativa anterior: com a mesma senha, reaproveita
+            try{cred=await A.signInWithEmailAndPassword(auth2,em,senha)}catch(_){throw e}}
           try{await A.updateProfile(cred.user,{displayName:nome})}catch(e){}
           const nu=cred.user.uid;await A.signOut(auth2);
           const b=F.writeBatch(db);
