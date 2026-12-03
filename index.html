@@ -170,6 +170,15 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
 .wa-bg{background:#efe7de;border-radius:14px;padding:14px 12px}
 .bolha{background:#dcf8c6;border-radius:12px 12px 12px 3px;padding:10px 12px;white-space:pre-wrap;font-size:14px;line-height:1.45;color:#1f2b1f;box-shadow:0 1px 1px rgba(0,0,0,.08);max-width:95%}
 .card .bolha{max-width:100%;margin-bottom:6px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fslot{aspect-ratio:1/1;border-radius:14px;border:1.5px dashed #e2c9d1;background:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--rose-d);font-size:13px;font-weight:600;cursor:pointer;overflow:hidden;position:relative}
+.fslot img{width:100%;height:100%;object-fit:cover}
+.fslot .pl{font-size:26px;line-height:1}
+.fslot.load{border-style:solid;color:var(--muted)}
+.flabel{font-size:12px;color:var(--muted);font-weight:700;margin:10px 2px 6px}
+.fview{position:fixed;inset:0;z-index:75;background:rgba(15,8,12,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.fview.on{display:flex}
+.fview img{max-width:100%;max-height:76vh;border-radius:12px}
 .spin{width:28px;height:28px;border:3px solid var(--rose-s);border-top-color:var(--rose);border-radius:50%;margin:18px auto;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -196,7 +205,8 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
 </div></nav>
 
 <div class="ov" id="ov" onclick="if(event.target===this)closeSheet()"><div class="sheet"></div></div>
-<div class="ov" id="dlg" style="z-index:70;align-items:center"><div class="sheet" style="max-width:380px;border-radius:20px;margin:16px;padding:22px"><p id="dlgMsg" style="font-size:16px;margin-bottom:18px"></p><div class="row"><button class="btn ghost" id="dlgNo">Voltar</button><button class="btn p" id="dlgYes">Confirmar</button></div></div></div>
+<div class="ov" id="dlg" style="z-index:95;align-items:center"><div class="sheet" style="max-width:380px;border-radius:20px;margin:16px;padding:22px"><p id="dlgMsg" style="font-size:16px;margin-bottom:18px"></p><div class="row"><button class="btn ghost" id="dlgNo">Voltar</button><button class="btn p" id="dlgYes">Confirmar</button></div></div></div>
+<div class="fview" id="fview"><img id="fvImg" alt=""><div class="row" style="margin-top:14px;width:100%;max-width:420px"><button class="btn ghost" id="fvTrocar">Trocar</button><button class="btn danger" id="fvExcluir">Excluir</button><button class="btn p" onclick="document.getElementById('fview').classList.remove('on')">Fechar</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="login" id="login"><div class="lcard">
   <div class="logo" style="margin:0 auto 12px;width:56px;height:56px;border-radius:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:32px;height:32px"><path d="M12 21c0-5 0-8 0-9"/><path d="M12 12c-3.5 0-6-2.2-6-5.5C9.5 6.5 12 8.7 12 12z"/><path d="M12 12c3.5 0 6-2.2 6-5.5-3.5 0-6 2.2-6 5.5z"/><path d="M12 9.5C10.5 7.6 10.6 5 12 3c1.4 2 1.5 4.6 0 6.5z"/></svg></div>
@@ -407,7 +417,7 @@ function apItem(a,showDate){
     <div class="mid">${isAj(a)?`<div class="n">🤝 Ajudante · ${esc(a.cliente)}</div>
       <div class="d">${a.evento?esc(a.evento):'Trabalho como ajudante'}</div>`:`<div class="n">${esc(a.cliente)}</div>
       <div class="d">${esc(resumoItens(a))}</div>`}
-      ${a.cabelo&&cabTxt(a.cabelo)?`<div class="d">💇‍♀️ ${esc([a.cabelo.tipo,a.cabelo.comp].filter(Boolean).join(', ')||cabTxt(a.cabelo))}</div>`:''}
+      ${a.cabelo&&cabTxt(a.cabelo)?`<div class="d">💇‍♀️ ${esc([a.cabelo.tipo,a.cabelo.comp].filter(Boolean).join(', ')||cabTxt(a.cabelo))}${(a.fotos||[]).length?' · 📷 '+a.fotos.length:''}</div>`:(a.fotos||[]).length?`<div class="d">📷 ${a.fotos.length} foto(s)</div>`:''}
       <div class="d">${isAj(a)?'⏱ '+hm(duracao(a)):`👥 ${pessoas(a)} pessoa${pessoas(a)!==1?'s':''}`}${a.local==='domicilio'?' · 🚗 '+(isAj(a)?'fora':'domicílio'):' · 🏠 estúdio'}</div></div>
     <div class="r">${SEC()?pill(a.status,a):`<b>${money(total(a))}</b>${pill(a.status,a)}`}
       ${a.status==='cancelado'||a.status==='pendente'||SEC()?'':s>0?`<span style="color:${late?'var(--red)':'var(--gold)'}">falta ${money(s)}</span>`:'<span style="color:var(--green)">pago ✓</span>'}</div>
@@ -660,7 +670,7 @@ function importar(inp){const f=inp.files[0];if(!f)return;const r=new FileReader(
 async function resetAll(){if(!await ask('Apagar TODOS os agendamentos, despesas e configurações? Isso não pode ser desfeito.'))return;S=JSON.parse(JSON.stringify(DEFAULT));save();go('inicio');toast('Dados apagados')}
 
 /* ===================== SHEET ===================== */
-function sheet(h){const o=document.getElementById('ov'),s=o.querySelector('.sheet');s.innerHTML=h;s.scrollTop=0;o.classList.add('on');document.body.style.overflow='hidden'}
+function sheet(h){setTimeout(()=>{const b=document.getElementById('fotosBox');if(b&&b.dataset.ok!=='1'&&FOTO_AG)drawFotos(FOTO_AG)},0);const o=document.getElementById('ov'),s=o.querySelector('.sheet');s.innerHTML=h;s.scrollTop=0;o.classList.add('on');document.body.style.overflow='hidden'}
 function closeSheet(){document.getElementById('ov').classList.remove('on');document.body.style.overflow=''}
 
 /* ===================== FORMULÁRIO DE AGENDAMENTO ===================== */
@@ -776,7 +786,7 @@ async function saveForm(){
 
 /* ===================== DETALHE ===================== */
 function openDetail(id){
-  const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
+  const a=S.agendamentos.find(x=>x.id===id);if(!a)return;FOTO_AG=id;
   if(SEC())return detalheSec(a);
   const t=total(a),p=pago(a),s=saldo(a);
   sheet(`<div class="grab"></div><div class="shead"><div>${pill(a.status,a)}${isAj(a)?' <span class="pill" style="background:#e8edf6;color:#4a6fa5">🤝 Ajudante</span>':''}<h3 class="serif" style="margin-top:6px">${esc(a.cliente)}</h3>${isAj(a)?`<div class="hint" style="margin:2px 0 0">${a.evento?esc(a.evento):'Trabalho como ajudante'}</div>`:''}</div><button class="x" onclick="closeSheet()">✕</button></div>
@@ -800,6 +810,7 @@ function openDetail(id){
   ${despDe(a.id).length?`<div class="card" style="padding:2px 14px">${despDe(a.id).map(d=>`<div class="lanc" style="cursor:pointer" onclick="despForm('${d.id}')"><div>${esc(d.descricao)}<br><small>${fmtShort(d.data)} · ${esc(d.categoria)}</small></div><span class="neg">− ${money(d.valor)}</span></div>`).join('')}</div>
   <div class="sum" style="margin-top:8px"><div><span>Total do atendimento</span><span>${money(t)}</span></div><div><span>Despesas</span><span class="neg">− ${money(sum(despDe(a.id),d=>d.valor))}</span></div><div class="tot"><span>Lucro do atendimento</span><span style="color:var(--green)">${money(t-sum(despDe(a.id),d=>d.valor))}</span></div></div>`
   :'<p class="hint" style="margin:0 4px">Ex.: marmita, estacionamento, Uber. Entra no financeiro do mês e mostra o lucro real deste atendimento.</p>'}
+  <h2 class="sec">📷 Fotos</h2><div id="fotosBox"></div>
   <div id="payBox"></div>
   ${a.status==='pendente'?`<div class="card aprov" style="margin-top:14px"><b>⏳ Agendamento feito por ${esc(a.criadoPorNome||'secretária')}</b><p class="hint">Confira os dados e aprove para entrar na sua agenda.</p>
     <div class="row" style="margin-top:10px"><button class="btn g" onclick="aprovar('${a.id}')">✓ Aprovar</button><button class="btn ghost" onclick="recusar('${a.id}')">✕ Recusar</button></div></div>`:''}
@@ -820,6 +831,39 @@ function openDetail(id){
     <button class="btn danger" onclick="delAg('${a.id}')">Excluir</button>
   </div>`);
 }
+/* ---------- fotos ---------- */
+let FOTO_AG=null;const FCACHE={};
+const SLOTS=[['atual1','atual'],['atual2','atual'],['ref1','ref'],['ref2','ref']];
+function drawFotos(id){const box=document.getElementById('fotosBox');if(!box)return;box.dataset.ok='1';
+  const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
+  if(!CLOUD||!CLOUD.fotoGet){box.innerHTML='<p class="hint" style="margin:0 4px">As fotos ficam disponíveis quando você está conectada à nuvem.</p>';return}
+  const tem=a.fotos||[],slot=(s)=>{const k=id+'_'+s;
+    if(!tem.includes(s))return `<div class="fslot" onclick="pickFoto('${id}','${s}')"><span class="pl">＋</span><span>Adicionar</span></div>`;
+    if(FCACHE[k])return `<div class="fslot" onclick="verFoto('${id}','${s}')"><img src="${FCACHE[k]}" alt=""></div>`;
+    return `<div class="fslot load" id="fs_${s}"><div class="spin" style="margin:0;width:22px;height:22px"></div></div>`};
+  box.innerHTML=`<div class="flabel">Cabelo atual</div><div class="fgrid">${slot('atual1')}${slot('atual2')}</div>
+    <div class="flabel">Referência (como a cliente quer)</div><div class="fgrid">${slot('ref1')}${slot('ref2')}</div>`;
+  tem.forEach(s=>{const k=id+'_'+s;if(FCACHE[k])return;
+    CLOUD.fotoGet(id,s).then(img=>{if(img){FCACHE[k]=img}const el=document.getElementById('fs_'+s);if(el&&FOTO_AG===id){el.outerHTML=img?`<div class="fslot" onclick="verFoto('${id}','${s}')"><img src="${img}" alt=""></div>`:`<div class="fslot" onclick="pickFoto('${id}','${s}')"><span class="pl">＋</span><span>Adicionar</span></div>`}})
+      .catch(e=>{const el=document.getElementById('fs_'+s);if(el)el.innerHTML='<small>Sem conexão</small>'})});
+}
+function comprimir(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('Imagem inválida'));
+  im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const M=1080,r=Math.min(1,M/Math.max(w,h));w=Math.round(w*r);h=Math.round(h*r);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+    let q=.72,d=c.toDataURL('image/jpeg',q);while(d.length>450000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};im.src=fr.result};fr.readAsDataURL(file)})}
+function pickFoto(id,s){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const el=document.querySelectorAll('#fotosBox .fslot');
+    toast('Enviando foto…');
+    try{const img=await comprimir(f);await CLOUD.fotoPut(id,s,img);FCACHE[id+'_'+s]=img;
+      const a=S.agendamentos.find(x=>x.id===id);a.fotos=[...new Set([...(a.fotos||[]),s])];save();toast('Foto salva ✓');
+      const b=document.getElementById('fotosBox');if(b&&FOTO_AG===id)drawFotos(id);render()}
+    catch(e){console.error(e);toast('Não foi possível salvar a foto: '+(e.code||e.message))}};
+  inp.click()}
+function verFoto(id,s){const v=document.getElementById('fview');document.getElementById('fvImg').src=FCACHE[id+'_'+s];v.classList.add('on');
+  document.getElementById('fvTrocar').onclick=()=>{v.classList.remove('on');pickFoto(id,s)};
+  document.getElementById('fvExcluir').onclick=async()=>{if(!await ask('Excluir esta foto?'))return;v.classList.remove('on');
+    try{await CLOUD.fotoDel(id,s);delete FCACHE[id+'_'+s];const a=S.agendamentos.find(x=>x.id===id);a.fotos=(a.fotos||[]).filter(x=>x!==s);save();drawFotos(id);render();toast('Foto excluída')}
+    catch(e){toast('Erro: '+(e.code||e.message))}}}
 async function aprovar(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
   const c=conflito(a);if(c&&!await ask(`Atenção: conflita com ${c.cliente} (${c.hora}–${fim(c)}). Aprovar mesmo assim?`))return;
   a.status='agendado';a.aprovadoEm=new Date().toISOString();save();render();
@@ -828,7 +872,7 @@ async function recusar(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)retur
   if(!await ask(`Recusar o agendamento de ${a.cliente} (${fmtShort(a.data)} às ${a.hora})? A secretária verá como recusado.`))return;
   a.status='cancelado';a.recusado=true;save();render();if(document.getElementById('ov').classList.contains('on'))openDetail(id);toast('Agendamento recusado')}
 const meuPedido=a=>a.status==='pendente'&&CLOUD&&a.criadoPorUid===CLOUD.uid;
-function detalheSec(a){
+function detalheSec(a){FOTO_AG=a.id;
   sheet(`<div class="grab"></div><div class="shead"><div>${pill(a.status,a)}<h3 class="serif" style="margin-top:6px">${esc(a.cliente)}</h3></div><button class="x" onclick="closeSheet()">✕</button></div>
   <div class="card" style="margin-top:12px;padding:10px 14px">
     <div class="info-l"><span>📅</span><span>${capital(fmtLong(a.data))}<br><b>${a.hora} – ${fim(a)}</b></span></div>
@@ -837,6 +881,7 @@ function detalheSec(a){
     ${a.telefone&&meuPedido(a)?`<div class="info-l"><span>📞</span><span>${esc(a.telefone)}</span></div>`:''}
     ${a.obs&&meuPedido(a)?`<div class="info-l"><span>📝</span><span>${esc(a.obs)}</span></div>`:''}
   </div>
+  ${meuPedido(a)?'<h2 class="sec">📷 Fotos</h2><div id="fotosBox"></div>':''}
   ${a.status==='pendente'?`<p class="hint" style="margin:12px 4px">⏳ Aguardando a aprovação de ${esc(S.config.profissional||'Driele')}.</p>`:''}
   ${meuPedido(a)?`<div class="row" style="margin-top:10px">${S.config.telefone?`<button class="btn wa" onclick="avisarDona('${a.id}')">Avisar ${esc(S.config.profissional||'')} no WhatsApp</button>`:''}</div>
     <div class="row" style="margin-top:8px"><button class="btn ghost" onclick="openForm('${a.id}')">✎ Editar</button><button class="btn danger" onclick="delAg('${a.id}')">Excluir pedido</button></div>`:''}`);
@@ -864,7 +909,7 @@ async function setStatus(id,st){
   if(st==='concluido'&&saldo(a)>0){payForm(id);toast('Registre o pagamento restante')}else toast('Status: '+ST[st]);
 }
 function duplicar(id){const a=S.agendamentos.find(x=>x.id===id);openForm(null,{cliente:a.cliente,telefone:a.telefone,local:a.local,endereco:a.endereco,taxa:a.taxa,itens:JSON.parse(JSON.stringify(a.itens)),hora:a.hora,cabelo:a.cabelo?JSON.parse(JSON.stringify(a.cabelo)):undefined,tipo:a.tipo,evento:a.evento})}
-async function delAg(id){const nd=despDe(id).length;if(!await ask('Excluir definitivamente este agendamento e seus pagamentos'+(nd?` e ${nd} despesa(s) ligada(s) a ele`:'')+'?'))return;S.agendamentos=S.agendamentos.filter(x=>x.id!==id);S.despesas=S.despesas.filter(d=>d.agId!==id);save();closeSheet();render();toast('Agendamento excluído')}
+async function delAg(id){const nd=despDe(id).length;if(!await ask('Excluir definitivamente este agendamento e seus pagamentos'+(nd?` e ${nd} despesa(s) ligada(s) a ele`:'')+'?'))return;const fts=(S.agendamentos.find(x=>x.id===id)||{}).fotos||[];if(CLOUD&&CLOUD.fotoDel)fts.forEach(s=>CLOUD.fotoDel(id,s).catch(()=>{}));S.agendamentos=S.agendamentos.filter(x=>x.id!==id);S.despesas=S.despesas.filter(d=>d.agId!==id);save();closeSheet();render();toast('Agendamento excluído')}
 function openWa(tel,msg){let d=(tel||'').replace(/\D/g,'');if(d&&d.length<=11)d='55'+d;window.open(`https://wa.me/${d}?text=${encodeURIComponent(msg)}`,'_blank')}
 const MSG_LEMBRETE='Oi, {nome}! 💖\nPassando para lembrar do seu horário {quando}:\n\n📅 {data}\n⏰ {hora}\n💇‍♀️ {procedimentos}\n📍 {local}\n\n{pagamento}\n\nQualquer imprevisto, me avisa por aqui. Até lá! ✨';
 function preencher(tpl,a){const c=S.config,s=saldo(a),dif=Math.round((parseD(a.data)-parseD(today()))/864e5);
@@ -1043,6 +1088,9 @@ if(cfg&&cfg.apiKey){
           const b=F.writeBatch(db);
           b.set(F.doc(db,...base,'equipe',nu),{uid:nu,usuario,nome,papel:'secretaria',criado:Date.now()});
           b.set(F.doc(db,'convites',nu),{owner:u.uid,negocio:S.config.nome||'',nome});await b.commit()},
+        async fotoGet(ag,s){const r=F.doc(db,...base,'fotos',ag+'_'+s);let d;try{d=await F.getDoc(r)}catch(e){d=await F.getDocFromServer(r)}return d.exists()?d.data().img:null},
+        fotoPut:(ag,s,img)=>F.setDoc(F.doc(db,...base,'fotos',ag+'_'+s),{agId:ag,slot:s,img,criado:Date.now(),por:u.uid}),
+        fotoDel:(ag,s)=>F.deleteDoc(F.doc(db,...base,'fotos',ag+'_'+s)),
         async remMembro(id){const b=F.writeBatch(db);b.delete(F.doc(db,...base,'equipe',id));b.delete(F.doc(db,'convites',id));await b.commit()},
         async hasData(){if(papel!=='dona')return true;try{return(await F.getDocFromServer(cref)).exists()}catch(e){try{return(await F.getDoc(cref)).exists()}catch(_){return null}}},
         async write(ops){for(let i=0;i<ops.length;i+=450){const b=F.writeBatch(db);

@@ -30,6 +30,16 @@ service cloud.firestore {
           && resource.data.status == 'pendente'
           && resource.data.criadoPorUid == request.auth.uid;
       }
+      // Fotos: a secretária pode ver/adicionar/excluir fotos só dos próprios pedidos pendentes
+      match /fotos/{fid} {
+        function meuPend(agId) {
+          let ag = get(/databases/$(database)/documents/penteados/$(owner)/agendamentos/$(agId)).data;
+          return ag.status == 'pendente' && ag.criadoPorUid == request.auth.uid;
+        }
+        allow read, delete: if isSec() && meuPend(resource.data.agId);
+        allow create, update: if isSec() && meuPend(request.resource.data.agId)
+          && request.resource.data.img is string && request.resource.data.img.size() < 900000;
+      }
       match /procedimentos/{id} { allow read: if isSec(); }
       match /meta/config { allow read: if isSec(); }
     }
