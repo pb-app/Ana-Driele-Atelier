@@ -16,7 +16,7 @@ service cloud.firestore {
     function convUid(u) { return /databases/$(database)/documents/convites/$(u); }
     // Recuperação: documento transferencias/{email} criado no console do Firebase com o campo "de" (código da conta antiga)
     function transf() { return /databases/$(database)/documents/transferencias/$(request.auth.token.email.lower()); }
-    function temTransf() { return signed() && emailOk() && exists(transf()); }
+    function temTransf() { return signed() && request.auth.token.email != null && exists(transf()); }
 
     // ===== Espaço de cada profissional: só ela tem acesso completo (financeiro separado)
     // (só quem faz parte de um atelier — contas novas sem convite não conseguem usar)
@@ -110,7 +110,7 @@ service cloud.firestore {
   
     // Recuperação de dados (documento criado manualmente no console)
     match /transferencias/{email} {
-      allow read, delete: if signed() && emailOk() && request.auth.token.email.lower() == email;
+      allow read, delete: if signed() && request.auth.token.email != null && request.auth.token.email.lower() == email;
     }
   }
 }
