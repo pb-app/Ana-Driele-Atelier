@@ -252,11 +252,11 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
     <button type="button" class="btn ghost full" style="margin-top:14px;padding:13px;gap:10px" onclick="doAuth('google')"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
     <p class="hint" style="text-align:center;margin-top:6px">Para as profissionais do atelier</p>
     <div style="display:flex;align-items:center;gap:10px;margin:18px 0 2px;color:var(--muted);font-size:12px"><span style="flex:1;height:1px;background:var(--line)"></span>Agendamentos<span style="flex:1;height:1px;background:var(--line)"></span></div>
-    <label class="f">Usuário</label><input id="l_e" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Usuário criado pela Driele">
+    <label class="f">Usuário ou e-mail</label><input id="l_e" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Criado pela Driele">
     <label class="f">Senha</label><input id="l_p" type="password" autocomplete="current-password">
     <div class="lerr" id="lErr"></div>
     <button class="btn p full" type="submit" style="margin-top:6px;padding:14px">Entrar</button>
-    <p class="hint" style="text-align:center;margin-top:12px">Esqueceu a senha? Peça para a Driele criar um novo acesso.</p>
+    <p class="hint" style="text-align:center;margin-top:12px"><a href="#" class="link" onclick="event.preventDefault();esqueciSenha()">Esqueci minha senha</a></p>
   </form>
 </div></div>
 <div class="inst" id="inst" onclick="if(event.target===this)fecharInstalar()"><div class="box">
@@ -430,6 +430,9 @@ function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=n
 const EQ_DOM='equipe.penteados.app';
 const userEmail=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u+'@'+EQ_DOM};
 const AERR={'auth/invalid-credential':'Usuário ou senha incorretos','auth/wrong-password':'Usuário ou senha incorretos','auth/user-not-found':'Usuário ou senha incorretos','auth/invalid-email':'Usuário inválido','auth/missing-email':'Informe o e-mail','auth/email-already-in-use':'Este e-mail já tem conta — toque em Entrar','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres','auth/network-request-failed':'Sem internet no momento','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos','auth/operation-not-allowed':'Este tipo de login não está ativado no Firebase','auth/unauthorized-domain':'Domínio não autorizado no Firebase (adicione pb-app.github.io)','auth/account-exists-with-different-credential':'Este e-mail já usa outra forma de login — entre com e-mail e senha','auth/popup-blocked':'O navegador bloqueou a janela do Google — permita pop-ups e tente de novo'};
+async function esqueciSenha(){const e=val('l_e').trim().toLowerCase(),err=document.getElementById('lErr');err.style.color='';
+  if(!e.includes('@')){err.textContent='Para usuário (sem e-mail), peça para a Driele criar um novo acesso. Se você entra com e-mail, digite o e-mail acima.';return}
+  try{await AUTH.reset(e);err.style.color='var(--green)';err.textContent='Enviamos um link para criar uma nova senha em '+e}catch(x){err.textContent=AERR[x.code]||('Erro: '+(x.code||x.message))}}
 async function doAuth(kind){
   const e=val('l_e').trim(),p=val('l_p'),err=document.getElementById('lErr');err.style.color='';err.textContent='';
   if(!window.AUTH)return err.textContent='Conectando… tente de novo em instantes';
@@ -784,6 +787,19 @@ async function addMembro(){const u=val('eq_u').trim().toLowerCase(),n=val('eq_n'
   catch(x){toast(x.code==='auth/email-already-in-use'?'Esse usuário já existe — escolha outro nome de usuário':x.code==='permission-denied'?'Sem permissão no Firebase: publique as regras novas (firestore.rules) em Firestore → Regras e tente de novo com o mesmo usuário e senha':'Erro: '+(x.code||x.message))}
   finally{b.disabled=false;b.textContent='+ Criar acesso'}}
 async function remMembro(uid){const m=membro(uid);if(!m.uid)return;if(!await ask(`Remover o acesso de ${m.nome}? Ela não conseguirá mais entrar na agenda.`))return;CLOUD.remMembro(m).then(()=>toast('Acesso removido')).catch(x=>toast('Erro: '+(x.code||x.message)))}
+let PFMODO='senha';
+async function addProfSenha(){const n=val('pf_n').trim(),e=val('pf_e').trim().toLowerCase(),p=val('pf_p'),s=val('pf_s'),c=val('pf_c');
+  if(!n)return toast('Informe o nome');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast('Informe um e-mail válido');
+  if(p.length<6)return toast('A senha precisa ter pelo menos 6 caracteres');
+  const b=document.getElementById('pf_btn');b.disabled=true;b.textContent='Criando…';
+  try{await CLOUD.addProfSenha(e,n,p,s,c);toast('Acesso criado ✓');
+    const url=location.origin+location.pathname;
+    sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">Acesso criado ✓</h3><button class="x" onclick="closeSheet()">✕</button></div>
+      <p class="hint" style="font-size:14px">Passe estes dados para ${esc(n)}. Na tela de entrada ela usa a parte de baixo (usuário ou e-mail + senha). Ela tem o financeiro dela separado e pode trocar a senha em Ajustes.</p>
+      <div class="sum" style="font-size:15px"><div><span>Endereço</span><b>${esc(url)}</b></div><div><span>E-mail</span><b>${esc(e)}</b></div><div><span>Senha</span><b>${esc(p)}</b></div></div>
+      <button class="btn wa full" style="margin-top:12px" onclick="openWa('',${esc(JSON.stringify(`Oi, ${n}! Seu acesso ao app do ${BRAND} ${BRAND2} está pronto 💖\n\n🔗 ${url}\n📧 E-mail: ${e}\n🔑 Senha: ${p}\n\nNa tela de entrada, digite seu e-mail e senha na parte de baixo e toque em Entrar.`))})">Enviar pelo WhatsApp</button>`)}
+  catch(x){toast(x.code==='auth/email-already-in-use'?'Esse e-mail já tem conta (talvez Google). Use a opção "Google" para convidar.':x.code==='auth/invalid-email'?'E-mail inválido':'Erro: '+(x.code||x.message))}
+  finally{b.disabled=false;b.textContent='+ Criar acesso da profissional'}}
 async function addProf(){const n=val('pf_n').trim(),e=val('pf_e').trim().toLowerCase(),s=val('pf_s'),c=val('pf_c');
   if(!n)return toast('Informe o nome');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast('Informe o e-mail Google dela');
   try{await CLOUD.addProf(e,n,s,c);toast('Convite criado ✓');
@@ -798,6 +814,7 @@ function vAjSec(){return `<h2 class="sec">Sua conta</h2><div class="card" style=
   <h2 class="sec">Trocar minha senha</h2><div class="card"><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>
   <p class="hint" style="margin:10px 4px">Você pode ver a agenda e criar agendamentos. Cada agendamento novo vai para a aprovação de ${esc(S.config.profissional||'Driele')}.</p>`}
 function vAj(){const c=S.config;if(SEC())return vAjSec();return `
+  ${CLOUD&&CLOUD.senha&&!SEC()?`<h2 class="sec">Trocar minha senha</h2><div class="card"><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>`:''}
   <h2 class="sec">Seus dados</h2><div class="card">
     ${CLOUD?`<p class="hint" style="margin:0 0 6px">${emoDe(ME())} ${EH_DONA()?'Administradora do atelier':'Profissional do atelier'} · seu financeiro é só seu</p>`:''}
     <label class="f">Seu nome (usado nas mensagens de WhatsApp)</label><input value="${esc(c.profissional)}" onchange="setCfg('profissional',this.value)">
@@ -817,10 +834,13 @@ function vAj(){const c=S.config;if(SEC())return vAjSec();return `
     ${MEMBROS.filter(m=>m.uid!==ME()).length||CONVITES.length?'':'<p class="hint" style="margin:0">Ninguém além de você ainda.</p>'}
   </div>
   <h2 class="sec">Adicionar profissional</h2><div class="card">
-    <p class="hint" style="margin:0 0 4px;font-size:13px">Ela entra com o próprio Google, vê a agenda do atelier e tem o financeiro dela separado. Você não vê o financeiro dela, e ela não vê o seu.</p>
-    <div class="two"><div><label class="f">Nome</label><input id="pf_n" placeholder="Ex.: Ana Beatriz"></div><div><label class="f">E-mail Google</label><input id="pf_e" type="email" inputmode="email" autocapitalize="none" placeholder="nome@gmail.com"></div></div>
+    <p class="hint" style="margin:0 0 4px;font-size:13px">Ela vê a agenda do atelier e tem o financeiro dela separado. Você não vê o financeiro dela, e ela não vê o seu.</p>
+    <label class="f">Como ela vai entrar?</label>
+    <div class="seg" id="pf_modo"><button class="${PFMODO==='senha'?'on':''}" onclick="PFMODO='senha';render()">✉️ E-mail e senha</button><button class="${PFMODO==='google'?'on':''}" onclick="PFMODO='google';render()">Google</button></div>
+    <div class="two"><div><label class="f">Nome</label><input id="pf_n" placeholder="Ex.: Ana Beatriz"></div><div><label class="f">${PFMODO==='google'?'E-mail Google':'E-mail'}</label><input id="pf_e" type="email" inputmode="email" autocapitalize="none" placeholder="${PFMODO==='google'?'nome@gmail.com':'qualquer e-mail dela'}"></div></div>
+    ${PFMODO==='senha'?'<label class="f">Senha (mín. 6 caracteres)</label><input id="pf_p" autocomplete="off" placeholder="Ela pode trocar depois">':''}
     <div class="two"><div><label class="f">Serviço</label><select id="pf_s"><option value="maquiagem">💄 Maquiagem</option><option value="penteado">💇‍♀️ Penteado</option></select></div><div><label class="f">Cor na agenda</label><input id="pf_c" type="color" value="#8e5f55"></div></div>
-    <button class="btn full" style="margin-top:10px" onclick="addProf()">+ Convidar profissional</button>
+    <button class="btn full" id="pf_btn" style="margin-top:10px" onclick="${PFMODO==='senha'?'addProfSenha()':'addProf()'}">${PFMODO==='senha'?'+ Criar acesso da profissional':'+ Convidar profissional'}</button>
   </div>
   <h2 class="sec">Adicionar secretária</h2><div class="card">
     <p class="hint" style="margin:0 0 4px;font-size:13px">A secretária entra com usuário e senha (sem Google), vê a agenda e agenda para qualquer profissional, sempre com aprovação.</p>
@@ -1342,11 +1362,20 @@ if(cfg&&cfg.apiKey){
             console.log('[atelier] recuperação concluída:',ops.length,'documentos');
           }catch(e){console.error('recuperacao',e);showLogin('loading');loginSlow('Erro ao recuperar os dados: '+(e.code||e.message));return}}
       }
+      if(email&&!ehEquipe&&vin.papel!=='secretaria'){
+        const ce=await ler(D('convitesEmail',email));
+        if(ce&&ce.exists()&&ce.data().at&&ce.data().at!==vin.at){const c=ce.data();
+          try{const nv={at:c.at,papel:'prof',nome:c.nome||vin.nome||u.displayName||'',servico:c.servico||'maquiagem'};
+            const b=F.writeBatch(db);b.set(D('vinculo',u.uid),nv);
+            b.set(D('atelier',c.at,'membros',u.uid),{uid:u.uid,nome:nv.nome,papel:'prof',servico:nv.servico,cor:c.cor||'#a8736a',email});
+            b.delete(D('convitesEmail',email));await b.commit();vin=nv;
+          }catch(e){console.warn('aceitar convite',e)}}
+      }
       const at=vin.at,papel=vin.papel,temEspaco=papel!=='secretaria';
       const base=['penteados',u.uid],cref=temEspaco?D(...base,'meta','config'):D('penteados',at,'meta','config');
       const own=['agendamentos','despesas','procedimentos'];
       const cols=temEspaco?[...own,'mirror','membros']:['mirror','membros'];
-      cloudLogin({email:u.email,uid:u.uid,nome:u.displayName||vin.nome||'',papel,at,novoProf,cols,servico:vin.servico,
+      cloudLogin({email:u.email,uid:u.uid,senha:(u.providerData||[]).some(p=>p.providerId==='password'),nome:u.displayName||vin.nome||'',papel,at,novoProf,cols,servico:vin.servico,
         async addMembro(usuario,nome,senha){
           const app2=initializeApp(cfg,'cadastro-'+Date.now()),auth2=A.initializeAuth(app2,{persistence:A.inMemoryPersistence});
           const em=usuario+'@equipe.penteados.app';let cred;
@@ -1358,6 +1387,15 @@ if(cfg&&cfg.apiKey){
           b.set(D('convites',nu),{owner:u.uid,negocio:BRAND,nome});
           b.set(D('vinculo',nu),{at:u.uid,papel:'secretaria',nome});
           b.set(D('atelier',u.uid,'membros',nu),{uid:nu,nome,papel:'secretaria',usuario});await b.commit()},
+        async addProfSenha(em,nome,senha,servico,cor){em=em.trim().toLowerCase();
+          const app2=initializeApp(cfg,'cadastro-'+Date.now()),auth2=A.initializeAuth(app2,{persistence:A.inMemoryPersistence});
+          let cred;try{cred=await A.createUserWithEmailAndPassword(auth2,em,senha)}
+          catch(e){if(e.code!=='auth/email-already-in-use')throw e;try{cred=await A.signInWithEmailAndPassword(auth2,em,senha)}catch(_){throw e}}
+          try{await A.updateProfile(cred.user,{displayName:nome})}catch(e){}
+          const nu=cred.user.uid;await A.signOut(auth2);
+          const b=F.writeBatch(db);
+          b.set(D('vinculo',nu),{at,papel:'prof',nome,servico});
+          b.set(D('atelier',at,'membros',nu),{uid:nu,nome,papel:'prof',servico,cor,email:em});await b.commit()},
         addProf:(em,nome,servico,cor)=>F.setDoc(D('convitesEmail',em.trim().toLowerCase()),{at:u.uid,nome,servico,cor,email:em.trim().toLowerCase()}),
         remConvite:em=>F.deleteDoc(D('convitesEmail',em)),
         async remMembro(m){const b=F.writeBatch(db);b.delete(D('atelier',at,'membros',m.uid));b.delete(D('vinculo',m.uid));if(m.papel==='secretaria')b.delete(D('convites',m.uid));await b.commit()},
