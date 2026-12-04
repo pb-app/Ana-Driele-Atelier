@@ -86,7 +86,9 @@ input,select,textarea{width:100%;padding:11px 12px;border:1px solid #e4d8d2;bord
 select{background-image:linear-gradient(45deg,transparent 50%,#8b7b81 50%),linear-gradient(135deg,#8b7b81 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
 input[type=color]{padding:4px;height:44px}
 input:focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px var(--rose-s)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two>*{min-width:0}
+input[type=date],input[type=time]{min-width:0;max-width:100%}
 .two label.f{margin-top:14px}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}
 .ov{position:fixed;inset:0;background:rgba(40,20,28,.42);z-index:50;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -106,6 +108,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 
 .dy.tem{background:#f3e7e1;font-weight:700;color:var(--rose-d)}
 .dy.today{border-color:var(--rose);color:var(--rose-d);font-weight:700}
 .dy.sel{background:var(--rose);color:#fff}
+.dy.blq:not(.sel){background:repeating-linear-gradient(135deg,#efe9e5 0 6px,#f8f4f1 6px 12px);color:#9a8c87}
+.dy .bars i.b{background:repeating-linear-gradient(90deg,#a39590 0 3px,transparent 3px 5px)!important}
+.item.bloq{background:repeating-linear-gradient(135deg,#faf7f5 0 10px,#f3eeeb 10px 20px);box-shadow:none}
+.item.bloq .n{color:#6b5d58}
 .dy .qt{display:none;position:absolute;top:5px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--rose);color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center}
 .dy.sel .qt{background:#fff;color:var(--rose-d)}
 .dy .bars{display:flex;gap:3px;margin-top:6px;justify-content:center;flex-wrap:wrap;max-width:90%}
@@ -120,6 +126,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 
   .dy .evs{display:flex;flex-direction:column;gap:3px;margin-top:6px}
   .dy .ev{font-size:11px;font-weight:600;line-height:1.25;padding:2px 5px;border-radius:6px;background:#fff;border-left:3px solid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
   .dy .ev.p{border-left-style:dashed;background:#fff8ee}
+  .dy .ev.b{border-left-color:#a39590!important;background:#efe9e5;color:#6b5d58}
   .dy .ev b{font-weight:700;margin-right:3px}
   .dy .mais2{font-size:11px;font-weight:700;color:var(--rose-d);padding-left:4px}
   .dy.sel .ev{background:rgba(255,255,255,.92)}
@@ -352,7 +359,8 @@ const COLS=['agendamentos','despesas','procedimentos'],got=new Set();
 const last={agendamentos:new Map(),despesas:new Map(),procedimentos:new Map(),config:''};
 const canon=o=>JSON.stringify(Object.keys(o).sort().reduce((r,k)=>(r[k]=o[k],r),{}));
 function espelho(a,prof){const p=prof||ME();const o={id:a.id,prof:p,profNome:membro(p).nome||S.config.profissional||'',cor:membro(p).cor||'',
-  cliente:a.cliente,data:a.data,hora:a.hora,dur:duracao(a),servico:isAj(a)?'🤝 Trabalho como ajudante':resumoItens(a),status:a.status,tipo:a.tipo||'proprio'};
+  cliente:isBloq(a)?'Indisponível':a.cliente,data:a.data,hora:a.hora,dur:duracao(a),servico:isBloq(a)?(a.diaTodo?'🚫 Dia todo':'🚫 Indisponível'):isAj(a)?'🤝 Trabalho como ajudante':resumoItens(a),status:a.status,tipo:a.tipo||'proprio'};
+  if(a.diaTodo)o.diaTodo=true;
   if(a.pacoteId)o.pacoteId=a.pacoteId;if(a.criadoPorUid)o.criadoPorUid=a.criadoPorUid;if(a.criadoPorNome)o.criadoPorNome=a.criadoPorNome;return o}
 function syncMirror(){if(!CLOUD||!CLOUD.ready||SEC()||!got.has('mirror')||!CLOUD.mirrorWrite)return;
   const cur=new Map(S.agendamentos.filter(a=>a.status!=='cancelado').map(a=>[a.id,canon(espelho(a))]));const ops=[];
@@ -447,11 +455,12 @@ const total=a=>Math.max(0,subtotal(a)+(+a.taxa||0)-(+a.desconto||0));
 const pago=a=>sum(a.pagamentos||[],p=>p.valor);
 const saldo=a=>a.status==='cancelado'?0:Math.max(0,total(a)-pago(a));
 const isAj=a=>a&&a.tipo==='ajudante';
+const isBloq=a=>a&&a.tipo==='bloqueio';
 const pessoas=a=>isAj(a)?0:sum(a.itens,i=>i.qtd);
 const duracao=a=>sum(a.itens,i=>i.qtd*(i.duracao||0));
 const fim=a=>{const t=toMin(a.hora)+duracao(a);return pad(Math.floor(t/60)%24)+':'+pad(t%60)};
-const ativos=()=>S.agendamentos.filter(a=>a.status!=='cancelado'&&a.status!=='pendente');
-const pendentes=()=>S.agendamentos.filter(a=>a.status==='pendente').sort(byDT);
+const ativos=()=>S.agendamentos.filter(a=>a.status!=='cancelado'&&a.status!=='pendente'&&!isBloq(a));
+const pendentes=()=>S.agendamentos.filter(a=>a.status==='pendente'&&!isBloq(a)).sort(byDT);
 const byDT=(a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora);
 const corProc=id=>id==='ajudante'?'#6a7fa8':(S.procedimentos.find(p=>p.id===id)||{}).cor||'#b5627a';
 const corDe=a=>isAj(a)?'#6a7fa8':corProc(a.itens[0]&&a.itens[0].procId);
@@ -478,7 +487,43 @@ function render(){
   if(tab==='clientes')renderCliList();
 }
 
-function apItem(a,showDate){
+function bloqForm(d){
+  sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">🚫 Bloquear agenda</h3><button class="x" onclick="closeSheet()">✕</button></div>
+  <p class="hint" style="font-size:13px">Ninguém consegue agendar para você nesse período. As outras pessoas veem só "Indisponível" — o motivo fica só para você.</p>
+  <div class="two"><div><label class="f">De</label><input id="bq_de" type="date" value="${d||today()}"></div><div><label class="f">Até</label><input id="bq_ate" type="date" value="${d||today()}"></div></div>
+  <label class="f">Período</label>
+  <div class="seg" id="bq_seg"><button class="on" onclick="bqDia(true)">Dia todo</button><button onclick="bqDia(false)">Só um horário</button></div>
+  <div id="bq_h" style="display:none"><div class="two"><div><label class="f">Das</label><input id="bq_ini" type="time" value="08:00"></div><div><label class="f">Até às</label><input id="bq_fim" type="time" value="12:00"></div></div></div>
+  <label class="f">Motivo (só você vê)</label><input id="bq_mot" placeholder="Ex.: viagem, médico, compromisso">
+  <button class="btn p full" style="margin-top:16px;padding:14px" onclick="saveBloq()">Bloquear</button>`);window._bqDia=true}
+function bqDia(v){window._bqDia=v;document.querySelectorAll('#bq_seg button').forEach((b,i)=>b.classList.toggle('on',(i===0)===v));document.getElementById('bq_h').style.display=v?'none':'block'}
+async function saveBloq(){const de=val('bq_de'),ate=val('bq_ate')||de,dia=window._bqDia,mot=val('bq_mot').trim();
+  if(!de)return toast('Informe a data');if(ate<de)return toast('A data final é antes da inicial');
+  let hi='00:00',dur=1440;if(!dia){hi=val('bq_ini');dur=toMin(val('bq_fim'))-toMin(hi);if(!(dur>0))return toast('O horário final precisa ser depois do inicial')}
+  const dias=[];for(let x=parseD(de);ymd(x)<=ate;x=addDays(x,1))dias.push(ymd(x));
+  if(dias.length>62)return toast('Bloqueie no máximo 2 meses por vez');
+  const conf=dias.flatMap(dd=>S.agendamentos.filter(a=>a.data===dd&&!isBloq(a)&&a.status!=='cancelado'&&(dia||(toMin(a.hora)<toMin(hi)+dur&&toMin(hi)<toMin(a.hora)+Math.max(1,duracao(a))))));
+  if(conf.length&&!await ask(`Você já tem ${conf.length} atendimento(s) nesse período (ex.: ${conf[0].cliente} em ${fmtShort(conf[0].data)}). Bloquear mesmo assim? Eles continuam marcados.`))return;
+  const g=uid();dias.forEach(dd=>S.agendamentos.push({id:uid(),tipo:'bloqueio',grupo:g,cliente:mot||'Compromisso pessoal',telefone:'',data:dd,hora:hi,diaTodo:dia,local:'estudio',endereco:'',taxa:0,desconto:0,
+    itens:[{procId:'bloqueio',nome:'Indisponível',qtd:1,preco:0,duracao:dur}],pagamentos:[],status:'agendado',obs:'',criado:new Date().toISOString()}));
+  save();closeSheet();render();toast(dias.length>1?`${dias.length} dias bloqueados ✓`:'Agenda bloqueada ✓')}
+function openBloq(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;const g=a.grupo?S.agendamentos.filter(x=>x.grupo===a.grupo).sort(byDT):[a];
+  sheet(`<div class="grab"></div><div class="shead"><div><span class="pill" style="background:#efe9e5;color:#6b5d58">🚫 Bloqueado</span><h3 class="serif" style="margin-top:6px">${esc(a.cliente||'Compromisso pessoal')}</h3></div><button class="x" onclick="closeSheet()">✕</button></div>
+  <div class="card" style="margin-top:12px;padding:10px 14px"><div class="info-l"><span>📅</span><span>${g.length>1?`${capital(fmtLong(g[0].data))} até ${fmtLong(g[g.length-1].data)} (${g.length} dias)`:capital(fmtLong(a.data))}<br><b>${a.diaTodo?'Dia todo':a.hora+' – '+fim(a)}</b></span></div></div>
+  <p class="hint" style="margin:10px 4px">As outras pessoas veem apenas "Indisponível".</p>
+  <div class="row" style="margin-top:8px">${g.length>1?`<button class="btn ghost" onclick="delBloq('${a.id}',false)">Liberar só este dia</button><button class="btn danger" onclick="delBloq('${a.id}',true)">Liberar todos (${g.length})</button>`:`<button class="btn danger" onclick="delBloq('${a.id}',false)">Liberar agenda</button>`}</div>`)}
+async function delBloq(id,todos){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
+  S.agendamentos=S.agendamentos.filter(x=>todos&&a.grupo?x.grupo!==a.grupo:x.id!==id);save();closeSheet();render();toast('Agenda liberada ✓')}
+// bloqueio que impede agendar (para a profissional "prof" em data/hora/duração)
+function bloqueioDe(prof,data,hora,dur){const ini=toMin(hora),f=ini+Math.max(1,dur||1);
+  const L=prof===ME()&&!SEC()?S.agendamentos.filter(isBloq).map(a=>({...a,dur:duracao(a)})):MIRROR.filter(m=>m.prof===prof&&m.tipo==='bloqueio');
+  return L.find(b=>b.data===data&&b.status!=='cancelado'&&(b.diaTodo||(toMin(b.hora)<f&&ini<toMin(b.hora)+(+b.dur||0))))}
+function apItemB(a,showDate){const m=!!a._m;const nome=m?(a.profNome||nomeDe(a.prof)):'';
+  return `<div class="item bloq" onclick="${m?`openMirror('${a.id}')`:`openBloq('${a.id}')`}">
+    <div class="bar" style="background:repeating-linear-gradient(45deg,#b9aaa4 0 4px,#e9e1dc 4px 8px)"></div>
+    <div class="time"><b>${a.diaTodo?'🚫':a.hora}</b><small>${showDate?fmtShort(a.data):a.diaTodo?'dia todo':'até '+(m?fimM(a):fim(a))}</small></div>
+    <div class="mid"><div class="n">${m?esc(emoDe(a.prof)+' '+nome+' indisponível'):'🚫 Agenda bloqueada'}</div><div class="d">${m?(a.diaTodo?'Dia todo':'Horário bloqueado'):esc(a.cliente||'Compromisso pessoal')+(a.diaTodo?' · dia todo':'')}</div></div></div>`}
+function apItem(a,showDate){if(isBloq(a))return apItemB(a,showDate);
   const s=saldo(a),late=a.data<today()&&s>0;
   return `<div class="item ${a.status==='cancelado'?'cancel':''} ${a.status==='pendente'?'pend':''}" onclick="openDetail('${a.id}')">
     <div class="bar" style="background:${corDe(a)}"></div>
@@ -498,7 +543,7 @@ function visiveis(){const me=ME();const own=SEC()?[]:S.agendamentos;const ids=ne
   let L=[...own,...outs];if(AGF!=='todas')L=L.filter(a=>(a._m?a.prof:me)===AGF);return L}
 const fimM=m=>{const t=toMin(m.hora)+(+m.dur||0);return pad(Math.floor(t/60)%24)+':'+pad(t%60)};
 const corV=a=>a._m?(a.cor||corMembro(a.prof)):corDe(a);
-function apItemM(m,showDate){const meu=m.criadoPorUid&&m.criadoPorUid===ME();
+function apItemM(m,showDate){if(m.tipo==='bloqueio')return apItemB(m,showDate);const meu=m.criadoPorUid&&m.criadoPorUid===ME();
   return `<div class="item ${m.status==='cancelado'?'cancel':''} ${m.status==='pendente'?'pend':''}" onclick="openMirror('${m.id}')">
     <div class="bar" style="background:${m.cor||corMembro(m.prof)}"></div>
     <div class="time"><b>${m.hora}</b><small>${showDate?fmtShort(m.data):'até '+fimM(m)}</small></div>
@@ -508,7 +553,10 @@ function apItemM(m,showDate){const meu=m.criadoPorUid&&m.criadoPorUid===ME();
 const itemV=(a,sd)=>a._m?apItemM(a,sd):apItem(a,sd);
 function filtroAg(){if(!MULTI())return'';const op=[['todas','Todas'],...PROFS().map(p=>[p.uid,(EMO[p.servico]||'✨')+' '+(p.uid===ME()?'Eu':p.nome.split(' ')[0])])];
   return `<div class="chips" style="margin-top:12px">${op.map(([k,l])=>`<button class="chip ${AGF===k?'on':''}" onclick="AGF='${k}';render()">${esc(l)}</button>`).join('')}</div>`}
-function openMirror(id){const m=MIRROR.find(x=>x.id===id);if(!m)return;FOTO_AG=null;const meu=m.criadoPorUid&&m.criadoPorUid===ME()&&m.status==='pendente';
+function openMirror(id){const m=MIRROR.find(x=>x.id===id);if(!m)return;
+  if(m.tipo==='bloqueio')return sheet(`<div class="grab"></div><div class="shead"><div><span class="pill" style="background:#efe9e5;color:#6b5d58">🚫 Indisponível</span><h3 class="serif" style="margin-top:6px">${esc(m.profNome||nomeDe(m.prof))}</h3></div><button class="x" onclick="closeSheet()">✕</button></div>
+    <div class="card" style="margin-top:12px;padding:10px 14px"><div class="info-l"><span>📅</span><span>${capital(fmtLong(m.data))}<br><b>${m.diaTodo?'Dia todo':m.hora+' – '+fimM(m)}</b></span></div></div>
+    <p class="hint" style="margin:10px 4px">Não é possível agendar para ela nesse período.</p>`);FOTO_AG=null;const meu=m.criadoPorUid&&m.criadoPorUid===ME()&&m.status==='pendente';
   sheet(`<div class="grab"></div><div class="shead"><div>${pill(m.status,m)} <span class="pill" style="background:#f3ebe7;color:#7d5047">${emoDe(m.prof)} ${esc(m.profNome||nomeDe(m.prof))}</span><h3 class="serif" style="margin-top:6px">${esc(m.cliente)}</h3></div><button class="x" onclick="closeSheet()">✕</button></div>
   <div class="card" style="margin-top:12px;padding:10px 14px">
     <div class="info-l"><span>📅</span><span>${capital(fmtLong(m.data))}<br><b>${m.hora} – ${fimM(m)}</b></span></div>
@@ -582,17 +630,17 @@ function calHTML(){
   let cells='';
   for(let i=0;i<42;i++){const d=addDays(start,i);if(i%7===0&&i>=28&&d.getMonth()!==m)break;
     const k=ymd(d),L=byDay[k]||[];
-    const Ls=L.slice().sort(byDT);
-    cells+=`<div class="dy ${d.getMonth()!==m?'out':''} ${L.length?'tem':''} ${k===t?'today':''} ${k===selDay?'sel':''}" onclick="selDay='${k}';render()">
-      <span class="num">${d.getDate()}</span>${L.length?`<span class="qt">${L.length}</span>`:''}
-      ${L.length?`<div class="bars">${Ls.slice(0,4).map(a=>`<i class="${a.status==='pendente'?'p':''}" style="background:${k===selDay?'#fff':corV(a)}"></i>`).join('')}</div>
-      <div class="evs">${Ls.slice(0,2).map(a=>`<div class="ev ${a.status==='pendente'?'p':''}" style="border-left-color:${corV(a)}"><b>${a.hora}</b>${esc(a.cliente.split(' ')[0])}</div>`).join('')}${Ls.length>2?`<span class="mais2">+${Ls.length-2} mais</span>`:''}</div>`:''}
+    const Ls=L.slice().sort(byDT),bl=Ls.some(a=>a.tipo==='bloqueio'&&a.diaTodo&&(!a._m||AGF===a.prof)),Le=Ls.filter(a=>a.tipo!=='bloqueio');
+    cells+=`<div class="dy ${d.getMonth()!==m?'out':''} ${Le.length?'tem':''} ${bl?'blq':''} ${k===t?'today':''} ${k===selDay?'sel':''}" onclick="selDay='${k}';render()">
+      <span class="num">${d.getDate()}</span>${Le.length?`<span class="qt">${Le.length}</span>`:''}
+      ${L.length?`<div class="bars">${Ls.slice(0,4).map(a=>`<i class="${a.status==='pendente'?'p':''} ${a.tipo==='bloqueio'?'b':''}" style="background:${k===selDay?'#fff':corV(a)}"></i>`).join('')}</div>
+      <div class="evs">${Ls.slice(0,2).map(a=>`<div class="ev ${a.status==='pendente'?'p':''} ${a.tipo==='bloqueio'?'b':''}" style="border-left-color:${corV(a)}">${a.tipo==='bloqueio'?`🚫 ${a._m?esc((a.profNome||'').split(' ')[0]):'Bloqueado'}`:`<b>${a.hora}</b>${esc(a.cliente.split(' ')[0])}`}</div>`).join('')}${Ls.length>2?`<span class="mais2">+${Ls.length-2} mais</span>`:''}</div>`:''}
     </div>`}
   const L=V.filter(a=>a.data===selDay).sort(byDT),at=L.filter(a=>a.status!=='cancelado'),atp=at.filter(a=>!a._m);
   return `<div class="monthnav"><button onclick="mvCal(-1)">‹</button><div class="serif" style="font-size:20px">${MESES[m]} ${y}</div><button onclick="mvCal(1)">›</button></div>
   <div class="card" style="padding:10px"><div class="cal">${['D','S','T','Q','Q','S','S'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div></div>
-  <h2 class="sec"><span>${capital(fmtLong(selDay))}</span><button class="btn sm" onclick="openForm(null,{data:'${selDay}'})">+ Novo</button></h2>
-  ${at.length?`<div class="dayinfo">${at.length} atendimento(s)${atp.length&&!SEC()?' · seus: '+money(sum(atp,total)):''}</div>`:''}
+  <h2 class="sec"><span>${capital(fmtLong(selDay))}</span><span class="row" style="flex-wrap:nowrap">${SEC()?'':`<button class="btn sm ghost" onclick="bloqForm('${selDay}')">🚫 Bloquear</button>`}<button class="btn sm" onclick="openForm(null,{data:'${selDay}'})">+ Novo</button></span></h2>
+  ${at.filter(a=>a.tipo!=='bloqueio').length?`<div class="dayinfo">${at.filter(a=>a.tipo!=='bloqueio').length} atendimento(s)${atp.length&&!SEC()?' · seus: '+money(sum(atp,total)):''}</div>`:''}
   ${L.length?L.map(a=>itemV(a)).join(''):'<div class="card empty">Dia livre 🌸</div>'}`;
 }
 function listHTML(){
@@ -679,7 +727,7 @@ async function delDesp(id){const ag=(S.despesas.find(x=>x.id===id)||{}).agId;if(
 let CL=[];
 function clientes(){
   const M={},t=today();
-  S.agendamentos.filter(a=>!isAj(a)).forEach(a=>{const k=(a.telefone||'').replace(/\D/g,'')||a.cliente.trim().toLowerCase();
+  S.agendamentos.filter(a=>!isAj(a)&&!isBloq(a)).forEach(a=>{const k=(a.telefone||'').replace(/\D/g,'')||a.cliente.trim().toLowerCase();
     const c=M[k]=M[k]||{nome:a.cliente,tel:a.telefone,ags:[]};c.ags.push(a);if(a.telefone)c.tel=a.telefone});
   return Object.values(M).map(c=>{const at=c.ags.filter(a=>a.status!=='cancelado');
     return{...c,n:at.length,gasto:sum(c.ags,pago),ult:at.filter(a=>a.data<=t).map(a=>a.data).sort().pop(),prox:at.filter(a=>a.data>t).map(a=>a.data).sort()[0]}
@@ -947,13 +995,15 @@ function upSum(){
     ${F.desconto?`<div><span>Desconto</span><span>− ${money(F.desconto)}</span></div>`:''}
     <div class="tot"><span>${aj?'Total a receber':'Total a cobrar'}</span><span>${money(tot)}</span></div>
     ${pct&&!F.id&&!aj?`<div style="color:var(--muted);font-size:13px"><span>Sinal sugerido (${pct}%)</span><span>${money(tot*pct/100)}</span></div>`:''}`;
+  const bq=bloqueioDe(pedidoModo()?F.alvo:ME(),F.data,F.hora,duracao(F));
   const c=pedidoModo()?conflitoM(F):conflito(F);
+  if(bq){document.getElementById('f_warn').innerHTML=`<div class="warn" style="background:#efe9e5;color:#6b5d58">🚫 ${pedidoModo()?esc(nomeDe(F.alvo))+' está indisponível':'Sua agenda está bloqueada'} ${bq.diaTodo?'neste dia':'neste horário'}</div>`;return}
   document.getElementById('f_warn').innerHTML=c?`<div class="warn">⚠️ Conflito de horário com ${esc(c.cliente)} (${c.hora}–${fim(c)})</div>`:'';
 }
 function conflitoM(a){const ini=toMin(a.hora),f=ini+Math.max(1,duracao(a));
-  return MIRROR.map(m=>({...m,itens:[{qtd:1,duracao:+m.dur||0,preco:0}]})).find(b=>b.prof===a.alvo&&b.status!=='cancelado'&&b.data===a.data&&toMin(b.hora)<f&&ini<toMin(b.hora)+Math.max(1,+b.dur||1))}
+  return MIRROR.map(m=>({...m,itens:[{qtd:1,duracao:+m.dur||0,preco:0}]})).find(b=>b.prof===a.alvo&&b.tipo!=='bloqueio'&&b.status!=='cancelado'&&b.data===a.data&&toMin(b.hora)<f&&ini<toMin(b.hora)+Math.max(1,+b.dur||1))}
 function conflito(a){const ini=toMin(a.hora),f=ini+Math.max(1,duracao(a));
-  return S.agendamentos.find(b=>b.id!==a.id&&b.status!=='cancelado'&&b.data===a.data&&toMin(b.hora)<f&&ini<toMin(b.hora)+Math.max(1,duracao(b)))}
+  return S.agendamentos.find(b=>b.id!==a.id&&!isBloq(b)&&b.status!=='cancelado'&&b.data===a.data&&toMin(b.hora)<f&&ini<toMin(b.hora)+Math.max(1,duracao(b)))}
 async function saveForm(){
   F.cliente=val('f_cli').trim();F.telefone=val('f_tel').trim();F.status=val('f_st');F.obs=val('f_obs');
   F.endereco=F.local==='domicilio'?val('f_end').trim():'';upSum();
@@ -967,6 +1017,10 @@ async function saveForm(){
   if(!F.data||!F.hora)return toast('Informe data e horário');
   if(!F.itens.length){drawItens();return toast('Adicione ao menos um procedimento')}
   const ped=pedidoModo();
+  {const bq=bloqueioDe(ped?F.alvo:ME(),F.data,F.hora,duracao(F));
+   if(bq&&ped)return toast(`🚫 ${nomeDe(F.alvo)} está indisponível ${bq.diaTodo?'neste dia':'neste horário'}. Escolha outra data ou horário.`);
+   if(bq&&!ped&&!await ask(`Você bloqueou sua agenda ${bq.diaTodo?'neste dia':'neste horário'} (${bq.cliente||''}). Agendar mesmo assim?`))return}
+  if(!ped&&F.pac&&F.pac.on&&!F.id){const pb=bloqueioDe(F.pac.alvo,F.data,F.pac.hora||fim(F),60);if(pb)return toast(`🚫 ${nomeDe(F.pac.alvo)} está indisponível nesse dia/horário do pacote.`)}
   const c=ped?conflitoM(F):conflito(F);if(c&&!await ask(`Já existe atendimento de ${c.cliente} das ${c.hora} às ${ped?fimM(c):fim(c)}. Salvar mesmo assim?`))return;
   delete F._itensProp;
   if(ped){const alvo=F.alvo,doc=JSON.parse(JSON.stringify(F));delete doc.alvo;delete doc.pac;delete doc.criadoPorEmail;
