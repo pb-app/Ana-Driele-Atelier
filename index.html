@@ -899,7 +899,6 @@ function openForm(id,pre={}){
   ${!id&&(MULTI()||SEC())?`<label class="f">Para quem é o agendamento?</label><div class="chips" id="f_alvo">${PROFS().map(p=>`<button type="button" class="chip ${p.uid===F.alvo?'on':''}" data-u="${p.uid}" onclick="setAlvo('${p.uid}')">${EMO[p.servico]||'✨'} ${esc(p.uid===ME()?'Eu ('+p.nome.split(' ')[0]+')':p.nome)}</button>`).join('')}</div>`:''}
   <div id="f_pedwarn">${ped?`<div class="warn" style="margin-top:10px">⏳ Vai para a aprovação de ${esc(nomeDe(F.alvo))}.</div>`:''}</div>
   <div class="seg" id="f_tipo" style="margin-top:10px;${ped?'display:none':''}"><button class="${aj?'':'on'}" onclick="setTipo('proprio')">💇‍♀️ Meu atendimento</button><button class="${aj?'on':''}" onclick="setTipo('ajudante')">🤝 Como ajudante</button></div>
-  <div id="f_pacbox"></div>
   <label class="f" id="lbl_cli">${aj?'Penteadista que te chamou':'Cliente'}</label><input id="f_cli" list="dl_cli" value="${esc(a.cliente)}" placeholder="Nome da cliente" autocomplete="off" oninput="autoTel(this.value)">
   <datalist id="dl_cli">${todasClientes().map(c=>`<option value="${esc(c.nome)}">`).join('')}</datalist>
   <label class="f" id="lbl_tel">${aj?'WhatsApp dela':'WhatsApp'}</label><input id="f_tel" type="tel" inputmode="tel" value="${esc(a.telefone)}" placeholder="(19) 99999-9999">
@@ -918,6 +917,7 @@ function openForm(id,pre={}){
   <div class="card" style="padding:4px 14px 12px" id="f_cab"></div></div>
   <div id="f_pelebox"><label class="f">Pele da cliente</label>
   <div class="card" style="padding:4px 14px 12px" id="f_pele"></div></div>
+  <div id="f_pacbox"></div>
   </div>
   <label class="f">Local do atendimento</label>
   <div class="seg" id="f_local"><button class="${a.local!=='domicilio'?'on':''}" onclick="setLocal('estudio')">🏠 Estúdio</button><button class="${a.local==='domicilio'?'on':''}" onclick="setLocal('domicilio')">🚗 Domicílio / evento</button></div>
@@ -956,25 +956,30 @@ function drawPele(){const c=F.pele||{},g=(k,t,multi)=>`<div class="cabg">${t}${m
     <div class="cabg">Tom de base / observação</div><input id="f_peleobs" value="${esc(c.obs||'')}" placeholder="Ex.: base Ruby Rose L4, pele sensível ao redor dos olhos" oninput="F.pele=F.pele||{};F.pele.obs=this.value">`}
 function togPele(k,o){const c=F.pele=F.pele||{};if(k==='extras'){c.extras=c.extras||[];c.extras=c.extras.includes(o)?c.extras.filter(x=>x!==o):[...c.extras,o]}else c[k]=c[k]===o?'':o;drawPele()}
 const pacHora=()=>{const P=F.pac;if(!P)return F.hora;return P.modo==='depois'?fim(F):P.modo==='outro'?(P.hora||F.hora):F.hora};
-const pacTotal=()=>F.pac&&F.pac.on?(+F.pac.qtd||0)*(+F.pac.preco||0):0;
+const pacTotal=()=>F.pac&&F.pac.on?sum(F.pac.itens||[],x=>(+x.qtd||0)*(+x.preco||0)):0;
 function drawPac(){const el=document.getElementById('f_pacbox');if(!el)return;
   const outras=PROFS().filter(p=>p.uid!==ME());
   if(F.id||pedidoModo()||!outras.length||isAj(F)){el.innerHTML='';return}
   const P=F.pac;
-  if(!P||!P.on){el.innerHTML=`<button type="button" class="btn ghost full" style="margin-top:12px" onclick="pacOn()">👯 Atendimento em conjunto${outras.length===1?' com '+esc(outras[0].nome.split(' ')[0]):''}</button>`;return}
+  if(!P||!P.on){el.innerHTML=`<button type="button" class="btn ghost full" style="margin-top:14px" onclick="pacOn()">💍 Incluir serviço de outra profissional (pacote)</button>`;return}
   const L=PROCS[P.alvo]||[],nm=esc((membro(P.alvo).nome||'').split(' ')[0]);
-  el.innerHTML=`<div class="card aprov" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>👯 Em conjunto com ${nm}</b><button class="x" onclick="F.pac=null;drawPac();upSum()">✕</button></div>
+  el.innerHTML=`<div class="card aprov" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>💍 Pacote com ${nm}</b><button class="x" onclick="F.pac=null;drawPac();upSum()">✕</button></div>
     <p class="hint" style="margin-top:2px">Mesma cliente e mesmo local. A parte da ${nm} vai para ela aprovar e entra no financeiro dela.</p>
     ${outras.length>1?`<div class="chips" style="margin-top:8px">${outras.map(p=>`<button type="button" class="chip ${p.uid===P.alvo?'on':''}" onclick="pacAlvo('${p.uid}')">${EMO[p.servico]||'✨'} ${esc(p.nome)}</button>`).join('')}</div>`:''}
-    <label class="f">Serviço da ${nm}</label><select id="pc_proc" onchange="pacProc(this.value)">${L.length?L.map(x=>`<option value="${x.id}" ${x.id===P.procId?'selected':''}>${esc(x.nome)}</option>`).join(''):'<option>Carregando…</option>'}</select>
-    <div class="two"><div><label class="f">Pessoas</label><input id="pc_qtd" type="number" min="1" inputmode="numeric" value="${P.qtd||1}" oninput="F.pac.qtd=Math.max(1,+this.value||1);upSum()"></div>
-    <div><label class="f">Valor por pessoa (R$)</label><input id="pc_preco" type="number" step="0.01" inputmode="decimal" value="${P.preco??''}" oninput="F.pac.preco=+this.value||0;upSum()"></div></div>
+    <label class="f">Serviços da ${nm}</label>
+    <div class="ihead"><span>Serviço</span><span>Pessoas</span><span>R$/pessoa</span><span></span></div>
+    ${(P.itens||[]).map((x,k)=>`<div class="itemrow"><select onchange="pacProc(${k},this.value)">${L.length?L.map(o=>`<option value="${o.id}" ${o.id===x.procId?'selected':''}>${esc(o.nome)}</option>`).join(''):'<option>Carregando…</option>'}</select>
+      <input type="number" min="1" inputmode="numeric" value="${x.qtd||1}" oninput="F.pac.itens[${k}].qtd=Math.max(1,+this.value||1);upSum()">
+      <input type="number" step="0.01" inputmode="decimal" value="${x.preco??''}" oninput="F.pac.itens[${k}].preco=+this.value||0;upSum()">
+      <button class="x" onclick="F.pac.itens.splice(${k},1);if(!F.pac.itens.length)F.pac=null;drawPac();upSum()">✕</button></div>`).join('')}
+    <button type="button" class="btn sm ghost" onclick="pacAdd()">+ Adicionar serviço</button>
     <label class="f">Horário da ${nm}</label>
-    <div class="chips">${[['mesmo','Mesmo horário'],['depois','Depois do meu'],['outro','Outro']].map(([k,l])=>`<button type="button" class="chip ${(P.modo||'mesmo')===k?'on':''}" onclick="F.pac.modo='${k}';drawPac();upSum()">${l}</button>`).join('')}</div>
+    <div class="chips">${[['depois','Depois do meu'],['mesmo','Mesmo horário'],['outro','Outro']].map(([k,l])=>`<button type="button" class="chip ${(P.modo||'depois')===k?'on':''}" onclick="F.pac.modo='${k}';drawPac();upSum()">${l}</button>`).join('')}</div>
     ${P.modo==='outro'?`<input id="pc_hora" type="time" style="margin-top:8px" value="${P.hora||F.hora}" oninput="F.pac.hora=this.value;upSum()">`:`<p class="hint">Começa às <b id="pc_hh">${pacHora()}</b></p>`}</div>`}
-async function pacOn(){const o=PROFS().filter(p=>p.uid!==ME())[0];F.pac={on:true,alvo:o.uid,qtd:pessoas(F)||1,modo:'mesmo'};drawPac();await pacAlvo(o.uid)}
-async function pacAlvo(u){F.pac.alvo=u;if(!PROCS[u]){try{PROCS[u]=await CLOUD.procsDe(u)}catch(e){PROCS[u]=[]}}const p0=PROCS[u][0]||{};F.pac.procId=p0.id;F.pac.preco=+p0.preco||0;drawPac();upSum()}
-function pacProc(id){const p=(PROCS[F.pac.alvo]||[]).find(x=>x.id===id);F.pac.procId=id;if(p)F.pac.preco=+p.preco||0;drawPac();upSum()}
+async function pacOn(){const o=PROFS().filter(p=>p.uid!==ME())[0];F.pac={on:true,alvo:o.uid,modo:'depois',itens:[]};drawPac();await pacAlvo(o.uid)}
+async function pacAlvo(u){F.pac.alvo=u;if(!PROCS[u]){try{PROCS[u]=await CLOUD.procsDe(u)}catch(e){PROCS[u]=[]}}const p0=PROCS[u][0]||{};F.pac.itens=[{procId:p0.id,qtd:pessoas(F)||1,preco:+p0.preco||0}];drawPac();upSum()}
+function pacAdd(){const p0=(PROCS[F.pac.alvo]||[])[0]||{};F.pac.itens.push({procId:p0.id,qtd:1,preco:+p0.preco||0});drawPac();upSum()}
+function pacProc(k,id){const p=(PROCS[F.pac.alvo]||[]).find(x=>x.id===id);F.pac.itens[k].procId=id;if(p)F.pac.itens[k].preco=+p.preco||0;drawPac();upSum()}
 function salvarFicha(a){if(!CLOUD||!CLOUD.fichaPut||isAj(a)||!a.cliente)return;const d={nome:a.cliente,atualizado:Date.now()};
   if(a.telefone)d.telefone=a.telefone;if(a.cabelo)d.cabelo=a.cabelo;if(a.pele)d.pele=a.pele;
   CLOUD.fichaPut(fichaId(a.cliente,a.telefone),JSON.parse(JSON.stringify(d))).catch(e=>console.warn('ficha',e))}
@@ -1020,7 +1025,7 @@ function upSum(){
     ${F.taxa?`<div><span>Deslocamento</span><span>+ ${money(F.taxa)}</span></div>`:''}
     ${F.desconto?`<div><span>Desconto</span><span>− ${money(F.desconto)}</span></div>`:''}
     <div class="tot"><span>${aj?'Total a receber':F.pac&&F.pac.on?'Sua parte':'Total a cobrar'}</span><span>${money(tot)}</span></div>
-    ${F.pac&&F.pac.on&&!aj?`<div><span>👯 Parte da ${esc((membro(F.pac.alvo).nome||'').split(' ')[0])} (${F.pac.qtd||1}× às ${pacHora()})</span><span>${money(pacTotal())}</span></div>
+    ${F.pac&&F.pac.on&&!aj?`<div><span>👯 Parte da ${esc((membro(F.pac.alvo).nome||'').split(' ')[0])} (às ${pacHora()})</span><span>${money(pacTotal())}</span></div>
       <div class="tot"><span>Total para a cliente</span><span>${money(tot+pacTotal())}</span></div>`:''}
     ${pct&&!F.id&&!aj?`<div style="color:var(--muted);font-size:13px"><span>Sinal sugerido (${pct}%)</span><span>${money(tot*pct/100)}</span></div>`:''}`;
   {const hh=document.getElementById('pc_hh');if(hh)hh.textContent=pacHora()}
@@ -1059,11 +1064,11 @@ async function saveForm(){
     selDay=doc.data;const dd=parseD(doc.data);calM=new Date(dd.getFullYear(),dd.getMonth(),1);
     closeSheet();render();toast('Enviado para a aprovação de '+nomeDe(alvo)+' ✓');setTimeout(()=>openMirror(doc.id),300);return}
   const pac=F.pac&&F.pac.on&&!F.id&&!isAj(F)?{...F.pac,horaF:pacHora()}:null;delete F.pac;delete F.alvo;
-  if(pac){const pr=(PROCS[pac.alvo]||[]).find(x=>x.id===pac.procId);
-    if(pr){const pid=uid(),it={...itemFrom(pr),qtd:pac.qtd||1,preco:+pac.preco||0},parte=(pac.qtd||1)*(+pac.preco||0);
-      F.pacoteId=pid;F.pacoteCom={uid:pac.alvo,nome:membro(pac.alvo).nome||'',servico:(it.qtd>1?it.qtd+'× ':'')+it.nome,hora:pac.horaF,valor:parte};
+  if(pac){const its=(pac.itens||[]).map(x=>{const pr=(PROCS[pac.alvo]||[]).find(o=>o.id===x.procId);return pr?{...itemFrom(pr),qtd:+x.qtd||1,preco:+x.preco||0}:null}).filter(Boolean);
+    if(its.length){const pid=uid(),parte=sum(its,x=>x.qtd*x.preco),tmp={itens:its};
+      F.pacoteId=pid;F.pacoteCom={uid:pac.alvo,nome:membro(pac.alvo).nome||'',servico:resumoItens(tmp),hora:pac.horaF,valor:parte};
       const doc={id:uid(),cliente:F.cliente,telefone:F.telefone,data:F.data,hora:pac.horaF,local:F.local,endereco:F.endereco||'',taxa:0,desconto:0,
-        itens:[it],pagamentos:[],status:'pendente',obs:'👯 Em conjunto com '+meuNome()+(F.obs?' — '+F.obs:''),tipo:'proprio',pacoteId:pid,
+        itens:its,pagamentos:[],status:'pendente',obs:'👯 Em conjunto com '+meuNome()+(F.obs?' — '+F.obs:''),tipo:'proprio',pacoteId:pid,
         pacoteCom:{uid:ME(),nome:meuNome(),servico:resumoItens(F),hora:F.hora,valor:total(F)},
         criadoPorUid:ME(),criadoPorNome:meuNome(),criado:new Date().toISOString()};
       CLOUD.pedido(pac.alvo,doc,espelho(doc,pac.alvo)).then(()=>toast('👯 Enviado para '+nomeDe(pac.alvo)+' aprovar')).catch(e=>toast('Erro no atendimento em conjunto: '+(e.code||e.message)))}}
