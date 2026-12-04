@@ -16,8 +16,9 @@ service cloud.firestore {
     function convUid(u) { return /databases/$(database)/documents/convites/$(u); }
 
     // ===== Espaço de cada profissional: só ela tem acesso completo (financeiro separado)
+    // (só quem faz parte de um atelier — contas novas sem convite não conseguem usar)
     match /penteados/{uid}/{document=**} {
-      allow read, write: if signed() && request.auth.uid == uid;
+      allow read, write: if signed() && request.auth.uid == uid && temVinc(uid);
     }
 
     // ===== O que as outras pessoas do atelier podem fazer no espaço de uma profissional
@@ -42,8 +43,9 @@ service cloud.firestore {
     // ===== Vínculo de cada pessoa com um atelier
     match /vinculo/{uid} {
       allow read: if signed() && (request.auth.uid == uid || resource.data.at == request.auth.uid || mesmoAt(uid));
-      // a dona cria o próprio atelier
-      allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'dona' && request.resource.data.at == uid;
+      // a dona cria o próprio atelier — só quem já tinha dados antes (o app é fechado, só por convite)
+      allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'dona' && request.resource.data.at == uid
+        && exists(/databases/$(database)/documents/penteados/$(uid)/meta/config);
       // a profissional convidada por e-mail Google entra sozinha
       allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'prof' && emailOk()
         && exists(convEmail()) && get(convEmail()).data.at == request.resource.data.at;
@@ -69,7 +71,8 @@ service cloud.firestore {
       // Quem faz parte do atelier
       match /membros/{uid} {
         allow read: if doAtelier(at) || (signed() && request.auth.uid == uid);
-        allow write: if signed() && request.auth.uid == at;
+        allow write: if signed() && request.auth.uid == at
+          && (temVinc(at) || existsAfter(vpath(at)));
         allow create: if signed() && request.auth.uid == uid && emailOk()
           && exists(convEmail()) && get(convEmail()).data.at == at;
         allow create: if signed() && request.auth.uid == uid
