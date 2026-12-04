@@ -955,21 +955,31 @@ function drawPele(){const c=F.pele||{},g=(k,t,multi)=>`<div class="cabg">${t}${m
   el.innerHTML=g('tipo','Tipo de pele')+g('tom','Tom de pele')+g('extras','Preferências',1)+`<div class="cabg">Alergias</div><input id="f_alerg" value="${esc(c.alergias||'')}" placeholder="Ex.: alergia a cílios, látex, algum produto" oninput="F.pele=F.pele||{};F.pele.alergias=this.value">
     <div class="cabg">Tom de base / observação</div><input id="f_peleobs" value="${esc(c.obs||'')}" placeholder="Ex.: base Ruby Rose L4, pele sensível ao redor dos olhos" oninput="F.pele=F.pele||{};F.pele.obs=this.value">`}
 function togPele(k,o){const c=F.pele=F.pele||{};if(k==='extras'){c.extras=c.extras||[];c.extras=c.extras.includes(o)?c.extras.filter(x=>x!==o):[...c.extras,o]}else c[k]=c[k]===o?'':o;drawPele()}
+const pacHora=()=>{const P=F.pac;if(!P)return F.hora;return P.modo==='depois'?fim(F):P.modo==='outro'?(P.hora||F.hora):F.hora};
+const pacTotal=()=>F.pac&&F.pac.on?sum(F.pac.itens||[],x=>(+x.qtd||0)*(+x.preco||0)):0;
 function drawPac(){const el=document.getElementById('f_pacbox');if(!el)return;
   const outras=PROFS().filter(p=>p.uid!==ME());
   if(F.id||pedidoModo()||!outras.length||isAj(F)){el.innerHTML='';return}
   const P=F.pac;
   if(!P||!P.on){el.innerHTML=`<button type="button" class="btn ghost full" style="margin-top:14px" onclick="pacOn()">💍 Incluir serviço de outra profissional (pacote)</button>`;return}
-  const L=PROCS[P.alvo]||[];
-  el.innerHTML=`<div class="card aprov" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b>💍 Pacote</b><button class="x" onclick="F.pac=null;drawPac()">✕</button></div>
-    <p class="hint" style="margin-top:2px">Cria também o horário da outra profissional para a mesma cliente (ela aprova).</p>
-    <div class="chips" style="margin-top:8px">${outras.map(p=>`<button type="button" class="chip ${p.uid===P.alvo?'on':''}" onclick="pacAlvo('${p.uid}')">${EMO[p.servico]||'✨'} ${esc(p.nome)}</button>`).join('')}</div>
-    <div class="two"><div><label class="f">Serviço</label><select id="pc_proc" onchange="F.pac.procId=this.value">${L.length?L.map(x=>`<option value="${x.id}" ${x.id===P.procId?'selected':''}>${esc(x.nome)}</option>`).join(''):'<option>Carregando…</option>'}</select></div>
-    <div><label class="f">Pessoas</label><input id="pc_qtd" type="number" min="1" value="${P.qtd||1}" oninput="F.pac.qtd=Math.max(1,+this.value||1)"></div></div>
-    <label class="f">Horário dela</label><input id="pc_hora" type="time" value="${P.hora||fim(F)}" oninput="F.pac.hora=this.value">
-    <p class="hint">Dica: a maquiagem costuma ser antes do penteado.</p></div>`}
-async function pacOn(){const o=PROFS().filter(p=>p.uid!==ME())[0];F.pac={on:true,alvo:o.uid,qtd:pessoas(F)||1,hora:fim(F)};drawPac();await pacAlvo(o.uid)}
-async function pacAlvo(u){F.pac.alvo=u;if(!PROCS[u]){try{PROCS[u]=await CLOUD.procsDe(u)}catch(e){PROCS[u]=[]}}F.pac.procId=(PROCS[u][0]||{}).id;drawPac()}
+  const L=PROCS[P.alvo]||[],nm=esc((membro(P.alvo).nome||'').split(' ')[0]);
+  el.innerHTML=`<div class="card aprov" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>💍 Pacote com ${nm}</b><button class="x" onclick="F.pac=null;drawPac();upSum()">✕</button></div>
+    <p class="hint" style="margin-top:2px">Mesma cliente e mesmo local. A parte da ${nm} vai para ela aprovar e entra no financeiro dela.</p>
+    ${outras.length>1?`<div class="chips" style="margin-top:8px">${outras.map(p=>`<button type="button" class="chip ${p.uid===P.alvo?'on':''}" onclick="pacAlvo('${p.uid}')">${EMO[p.servico]||'✨'} ${esc(p.nome)}</button>`).join('')}</div>`:''}
+    <label class="f">Serviços da ${nm}</label>
+    <div class="ihead"><span>Serviço</span><span>Pessoas</span><span>R$/pessoa</span><span></span></div>
+    ${(P.itens||[]).map((x,k)=>`<div class="itemrow"><select onchange="pacProc(${k},this.value)">${L.length?L.map(o=>`<option value="${o.id}" ${o.id===x.procId?'selected':''}>${esc(o.nome)}</option>`).join(''):'<option>Carregando…</option>'}</select>
+      <input type="number" min="1" inputmode="numeric" value="${x.qtd||1}" oninput="F.pac.itens[${k}].qtd=Math.max(1,+this.value||1);upSum()">
+      <input type="number" step="0.01" inputmode="decimal" value="${x.preco??''}" oninput="F.pac.itens[${k}].preco=+this.value||0;upSum()">
+      <button class="x" onclick="F.pac.itens.splice(${k},1);if(!F.pac.itens.length)F.pac=null;drawPac();upSum()">✕</button></div>`).join('')}
+    <button type="button" class="btn sm ghost" onclick="pacAdd()">+ Adicionar serviço</button>
+    <label class="f">Horário da ${nm}</label>
+    <div class="chips">${[['depois','Depois do meu'],['mesmo','Mesmo horário'],['outro','Outro']].map(([k,l])=>`<button type="button" class="chip ${(P.modo||'depois')===k?'on':''}" onclick="F.pac.modo='${k}';drawPac();upSum()">${l}</button>`).join('')}</div>
+    ${P.modo==='outro'?`<input id="pc_hora" type="time" style="margin-top:8px" value="${P.hora||F.hora}" oninput="F.pac.hora=this.value;upSum()">`:`<p class="hint">Começa às <b id="pc_hh">${pacHora()}</b></p>`}</div>`}
+async function pacOn(){const o=PROFS().filter(p=>p.uid!==ME())[0];F.pac={on:true,alvo:o.uid,modo:'depois',itens:[]};drawPac();await pacAlvo(o.uid)}
+async function pacAlvo(u){F.pac.alvo=u;if(!PROCS[u]){try{PROCS[u]=await CLOUD.procsDe(u)}catch(e){PROCS[u]=[]}}const p0=PROCS[u][0]||{};F.pac.itens=[{procId:p0.id,qtd:pessoas(F)||1,preco:+p0.preco||0}];drawPac();upSum()}
+function pacAdd(){const p0=(PROCS[F.pac.alvo]||[])[0]||{};F.pac.itens.push({procId:p0.id,qtd:1,preco:+p0.preco||0});drawPac();upSum()}
+function pacProc(k,id){const p=(PROCS[F.pac.alvo]||[]).find(x=>x.id===id);F.pac.itens[k].procId=id;if(p)F.pac.itens[k].preco=+p.preco||0;drawPac();upSum()}
 function salvarFicha(a){if(!CLOUD||!CLOUD.fichaPut||isAj(a)||!a.cliente)return;const d={nome:a.cliente,atualizado:Date.now()};
   if(a.telefone)d.telefone=a.telefone;if(a.cabelo)d.cabelo=a.cabelo;if(a.pele)d.pele=a.pele;
   CLOUD.fichaPut(fichaId(a.cliente,a.telefone),JSON.parse(JSON.stringify(d))).catch(e=>console.warn('ficha',e))}
@@ -980,6 +990,7 @@ function setTipo(t){F.tipo=t;const aj=t==='ajudante';
   document.getElementById('lbl_cli').textContent=aj?'Penteadista que te chamou':'Cliente';document.getElementById('lbl_tel').textContent=aj?'WhatsApp dela':'WhatsApp';
   document.getElementById('f_cli').placeholder=aj?'Nome da penteadista':'Nome da cliente';
   if(!aj&&F._itensProp){F.itens=F._itensProp;drawItens()}
+  setTimeout(drawPac,0);
   if(aj&&!val('f_fim')){const t2=toMin(val('f_hora')||'09:00')+240;document.getElementById('f_fim').value=pad(Math.floor(t2/60)%24)+':'+pad(t2%60)}
   upSum()}
 function itensAj(){let d=toMin(val('f_fim'))-toMin(val('f_hora'));if(!val('f_fim'))d=0;else if(d<=0)d+=1440;
@@ -1013,8 +1024,11 @@ function upSum(){
     <div><span>Subtotal</span><span>${money(subtotal(F))}</span></div>`)+`
     ${F.taxa?`<div><span>Deslocamento</span><span>+ ${money(F.taxa)}</span></div>`:''}
     ${F.desconto?`<div><span>Desconto</span><span>− ${money(F.desconto)}</span></div>`:''}
-    <div class="tot"><span>${aj?'Total a receber':'Total a cobrar'}</span><span>${money(tot)}</span></div>
+    <div class="tot"><span>${aj?'Total a receber':F.pac&&F.pac.on?'Sua parte':'Total a cobrar'}</span><span>${money(tot)}</span></div>
+    ${F.pac&&F.pac.on&&!aj?`<div><span>👯 Parte da ${esc((membro(F.pac.alvo).nome||'').split(' ')[0])} (às ${pacHora()})</span><span>${money(pacTotal())}</span></div>
+      <div class="tot"><span>Total para a cliente</span><span>${money(tot+pacTotal())}</span></div>`:''}
     ${pct&&!F.id&&!aj?`<div style="color:var(--muted);font-size:13px"><span>Sinal sugerido (${pct}%)</span><span>${money(tot*pct/100)}</span></div>`:''}`;
+  {const hh=document.getElementById('pc_hh');if(hh)hh.textContent=pacHora()}
   const bq=bloqueioDe(pedidoModo()?F.alvo:ME(),F.data,F.hora,duracao(F));
   const c=pedidoModo()?conflitoM(F):conflito(F);
   if(bq){document.getElementById('f_warn').innerHTML=`<div class="warn" style="background:#efe9e5;color:#6b5d58">🚫 ${pedidoModo()?esc(nomeDe(F.alvo))+' está indisponível':'Sua agenda está bloqueada'} ${bq.diaTodo?'neste dia':'neste horário'}</div>`;return}
@@ -1040,7 +1054,7 @@ async function saveForm(){
   {const bq=bloqueioDe(ped?F.alvo:ME(),F.data,F.hora,duracao(F));
    if(bq&&ped)return toast(`🚫 ${nomeDe(F.alvo)} está indisponível ${bq.diaTodo?'neste dia':'neste horário'}. Escolha outra data ou horário.`);
    if(bq&&!ped&&!await ask(`Você bloqueou sua agenda ${bq.diaTodo?'neste dia':'neste horário'} (${bq.cliente||''}). Agendar mesmo assim?`))return}
-  if(!ped&&F.pac&&F.pac.on&&!F.id){const pb=bloqueioDe(F.pac.alvo,F.data,F.pac.hora||fim(F),60);if(pb)return toast(`🚫 ${nomeDe(F.pac.alvo)} está indisponível nesse dia/horário do pacote.`)}
+  if(!ped&&F.pac&&F.pac.on&&!F.id){const pb=bloqueioDe(F.pac.alvo,F.data,pacHora(),60);if(pb)return toast(`🚫 ${nomeDe(F.pac.alvo)} está indisponível nesse dia/horário do pacote.`)}
   const c=ped?conflitoM(F):conflito(F);if(c&&!await ask(`Já existe atendimento de ${c.cliente} das ${c.hora} às ${ped?fimM(c):fim(c)}. Salvar mesmo assim?`))return;
   delete F._itensProp;
   if(ped){const alvo=F.alvo,doc=JSON.parse(JSON.stringify(F));delete doc.alvo;delete doc.pac;delete doc.criadoPorEmail;
@@ -1049,13 +1063,15 @@ async function saveForm(){
     salvarFicha(doc);if(!MIRROR.some(m=>m.id===doc.id))MIRROR.push(espelho(doc,alvo));
     selDay=doc.data;const dd=parseD(doc.data);calM=new Date(dd.getFullYear(),dd.getMonth(),1);
     closeSheet();render();toast('Enviado para a aprovação de '+nomeDe(alvo)+' ✓');setTimeout(()=>openMirror(doc.id),300);return}
-  const pac=F.pac&&F.pac.on&&!F.id&&!isAj(F)?F.pac:null;delete F.pac;delete F.alvo;
-  if(pac){const pr=(PROCS[pac.alvo]||[]).find(x=>x.id===pac.procId);
-    if(pr){const pid=uid();F.pacoteId=pid;
-      const doc={id:uid(),cliente:F.cliente,telefone:F.telefone,data:F.data,hora:pac.hora||fim(F),local:F.local,endereco:F.endereco||'',taxa:0,desconto:0,
-        itens:[{...itemFrom(pr),qtd:pac.qtd||1}],pagamentos:[],status:'pendente',obs:'💍 Pacote com '+meuNome()+(F.obs?' — '+F.obs:''),tipo:'proprio',pacoteId:pid,
+  const pac=F.pac&&F.pac.on&&!F.id&&!isAj(F)?{...F.pac,horaF:pacHora()}:null;delete F.pac;delete F.alvo;
+  if(pac){const its=(pac.itens||[]).map(x=>{const pr=(PROCS[pac.alvo]||[]).find(o=>o.id===x.procId);return pr?{...itemFrom(pr),qtd:+x.qtd||1,preco:+x.preco||0}:null}).filter(Boolean);
+    if(its.length){const pid=uid(),parte=sum(its,x=>x.qtd*x.preco),tmp={itens:its};
+      F.pacoteId=pid;F.pacoteCom={uid:pac.alvo,nome:membro(pac.alvo).nome||'',servico:resumoItens(tmp),hora:pac.horaF,valor:parte};
+      const doc={id:uid(),cliente:F.cliente,telefone:F.telefone,data:F.data,hora:pac.horaF,local:F.local,endereco:F.endereco||'',taxa:0,desconto:0,
+        itens:its,pagamentos:[],status:'pendente',obs:'👯 Em conjunto com '+meuNome()+(F.obs?' — '+F.obs:''),tipo:'proprio',pacoteId:pid,
+        pacoteCom:{uid:ME(),nome:meuNome(),servico:resumoItens(F),hora:F.hora,valor:total(F)},
         criadoPorUid:ME(),criadoPorNome:meuNome(),criado:new Date().toISOString()};
-      CLOUD.pedido(pac.alvo,doc,espelho(doc,pac.alvo)).then(()=>toast('💍 Pacote enviado para '+nomeDe(pac.alvo)+' aprovar')).catch(e=>toast('Erro no pacote: '+(e.code||e.message)))}}
+      CLOUD.pedido(pac.alvo,doc,espelho(doc,pac.alvo)).then(()=>toast('👯 Enviado para '+nomeDe(pac.alvo)+' aprovar')).catch(e=>toast('Erro no atendimento em conjunto: '+(e.code||e.message)))}}
   if(!F.id){F.id=uid();F.criado=new Date().toISOString();const s=+val('f_sinal')||0;
     if(s>0)F.pagamentos.push({id:uid(),data:today(),valor:s,forma:val('f_forma'),tipo:s>=total(F)?'Integral':'Sinal'});
     S.agendamentos.push(F)}
@@ -1078,7 +1094,8 @@ function openDetail(id){
     ${a.telefone?`<div class="info-l"><span>📞</span><span><a class="link" href="tel:${esc(a.telefone.replace(/[^\d+]/g,''))}">${esc(a.telefone)}</a></span></div>`:''}
     ${a.cabelo&&(cabTxt(a.cabelo)||a.cabelo.obs)?`<div class="info-l"><span>💇‍♀️</span><span>${esc(cabTxt(a.cabelo))}${a.cabelo.obs?`<br><small style="color:var(--muted)">${esc(a.cabelo.obs)}</small>`:''}</span></div>`:''}
     ${a.pele&&(peleTxt(a.pele)||a.pele.obs||a.pele.alergias)?`<div class="info-l"><span>💄</span><span>${esc(peleTxt(a.pele))}${a.pele.alergias?`<br><b style="color:var(--red)">⚠️ Alergias: ${esc(a.pele.alergias)}</b>`:''}${a.pele.obs?`<br><small style="color:var(--muted)">${esc(a.pele.obs)}</small>`:''}</span></div>`:''}
-    ${a.pacoteId?`<div class="info-l"><span>💍</span><span>Pacote${(()=>{const o=MIRROR.find(m=>m.pacoteId===a.pacoteId&&m.id!==a.id);return o?` com ${esc(o.profNome||'')} às ${o.hora}`:''})()}</span></div>`:''}
+    ${a.pacoteCom?`<div class="info-l"><span>👯</span><span>Em conjunto com <b>${esc(a.pacoteCom.nome)}</b>: ${esc(a.pacoteCom.servico)} às ${a.pacoteCom.hora} · ${money(a.pacoteCom.valor)}${(()=>{const o=MIRROR.find(m=>m.pacoteId===a.pacoteId&&m.id!==a.id);return o?` <span class="pill st-${o.status}">${ST[o.status]}</span>`:''})()}<br><b>Total para a cliente: ${money(total(a)+(+a.pacoteCom.valor||0))}</b></span></div>`
+      :a.pacoteId?`<div class="info-l"><span>👯</span><span>Em conjunto${(()=>{const o=MIRROR.find(m=>m.pacoteId===a.pacoteId&&m.id!==a.id);return o?` com ${esc(o.profNome||'')} às ${o.hora}`:''})()}</span></div>`:''}
     ${a.obs?`<div class="info-l"><span>📝</span><span>${esc(a.obs)}</span></div>`:''}
   </div>
   <h2 class="sec">📷 Fotos</h2><div id="fotosBox"></div>
@@ -1235,8 +1252,10 @@ function waConfirm(id){
   if(isAj(a)){let m=`Oi, ${a.cliente.split(' ')[0]}! 😊\nConfirmando que vou te ajudar${a.evento?' no '+a.evento:''}:\n\n📅 ${capital(fmtLong(a.data))}\n⏰ ${a.hora} às ${fim(a)}\n`;
     if(a.local==='domicilio'&&a.endereco)m+=`📍 ${a.endereco}\n`;m+=`💰 Valor combinado: ${money(total(a))}`;if(s>0&&c.pix)m+=`\nPix: ${c.pix}`;m+=`\n\nQualquer mudança me avisa. Até lá! ✨`;openWa(a.telefone,m);return}
   let m=`Olá, ${a.cliente.split(' ')[0]}! 💖\nAqui é ${c.profissional||c.nome}. Confirmando seu horário:\n\n📅 ${capital(fmtLong(a.data))}\n⏰ ${a.hora}\n💇‍♀️ ${resumoItens(a)}\n👥 ${pessoas(a)} pessoa(s)\n`;
+  if(a.pacoteCom)m+=`✨ ${a.pacoteCom.hora} · ${a.pacoteCom.servico} com ${a.pacoteCom.nome}\n`;
   if(a.local==='domicilio'&&a.endereco)m+=`📍 ${a.endereco}\n`;
-  m+=`\n💰 Total: ${money(total(a))}`;if(pago(a)>0)m+=`\n✅ Já pago: ${money(pago(a))}`;if(s>0)m+=`\n🔸 Restante: ${money(s)}`;
+  if(a.pacoteCom)m+=`\n💰 ${c.profissional||'Minha parte'}: ${money(total(a))}\n💰 ${a.pacoteCom.nome}: ${money(a.pacoteCom.valor)}\n💖 Total: ${money(total(a)+(+a.pacoteCom.valor||0))}`;
+  else m+=`\n💰 Total: ${money(total(a))}`;const sfx=a.pacoteCom?` (parte ${c.profissional?'da '+c.profissional:'minha'})`:'';if(pago(a)>0)m+=`\n✅ Já pago${sfx}: ${money(pago(a))}`;if(s>0)m+=`\n🔸 Restante${sfx}: ${money(s)}`;
   if(s>0&&c.pix)m+=`\n\nPix para pagamento: ${c.pix}`;
   m+=`\n\nQualquer dúvida é só me chamar. Até lá! ✨`;
   openWa(a.telefone,m);
