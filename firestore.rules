@@ -58,7 +58,11 @@ service cloud.firestore {
       allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'secretaria'
         && exists(convUid(uid)) && get(convUid(uid)).data.owner == request.resource.data.at;
       // a dona cadastra a secretária
-      allow create: if signed() && request.resource.data.at == request.auth.uid && request.resource.data.papel == 'secretaria';
+      allow create: if signed() && request.resource.data.at == request.auth.uid
+        && (request.resource.data.papel == 'secretaria' || request.resource.data.papel == 'prof');
+      // quem já tinha conta aceita um convite (por e-mail Google) de outro atelier
+      allow update: if signed() && request.auth.uid == uid && request.resource.data.papel == 'prof' && emailOk()
+        && exists(convEmail()) && get(convEmail()).data.at == request.resource.data.at;
       allow update: if signed() && resource.data.at == request.auth.uid && request.resource.data.at == request.auth.uid;
       allow delete: if signed() && resource.data.at == request.auth.uid;
     }
