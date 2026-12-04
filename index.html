@@ -100,12 +100,31 @@ input:focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 
 .x{background:none;border:0;font-size:20px;color:var(--muted);cursor:pointer;padding:4px 6px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .wd{text-align:center;font-size:11px;color:var(--muted);font-weight:700;padding:4px 0}
-.cal .dy{aspect-ratio:1/1;max-height:62px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:14px;font-weight:500;background:#fdfafb;border:1.5px solid transparent}
+.cal .dy{position:relative;aspect-ratio:1/1;min-height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:14px;font-weight:500;background:#fbf8f6;border:1.5px solid transparent;transition:background .15s;overflow:hidden;padding:4px 3px}
+.dy .num{line-height:1}
 .dy.out{opacity:.35}
+.dy.tem{background:#f3e7e1;font-weight:700;color:var(--rose-d)}
 .dy.today{border-color:var(--rose);color:var(--rose-d);font-weight:700}
 .dy.sel{background:var(--rose);color:#fff}
-.dy .dots{display:flex;gap:2px;margin-top:3px;height:5px}
-.dots i{width:5px;height:5px;border-radius:50%}
+.dy .qt{display:none;position:absolute;top:5px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--rose);color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center}
+.dy.sel .qt{background:#fff;color:var(--rose-d)}
+.dy .bars{display:flex;gap:3px;margin-top:6px;justify-content:center;flex-wrap:wrap;max-width:90%}
+.dy .bars i{width:9px;height:4px;border-radius:3px}
+.dy .bars i.p{background:transparent!important;border:1.5px dashed #d99a4e;height:5px}
+.dy .evs{display:none}
+@media(min-width:700px){
+  .cal .dy{aspect-ratio:auto;min-height:92px;align-items:stretch;justify-content:flex-start;padding:7px 7px 6px;text-align:left}
+  .dy .num{font-size:15px}
+  .dy .qt{display:flex}
+  .dy .bars{display:none}
+  .dy .evs{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+  .dy .ev{font-size:11px;font-weight:600;line-height:1.25;padding:2px 5px;border-radius:6px;background:#fff;border-left:3px solid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+  .dy .ev.p{border-left-style:dashed;background:#fff8ee}
+  .dy .ev b{font-weight:700;margin-right:3px}
+  .dy .mais2{font-size:11px;font-weight:700;color:var(--rose-d);padding-left:4px}
+  .dy.sel .ev{background:rgba(255,255,255,.92)}
+  .dy.sel .mais2{color:#fff}
+}
 .seg{display:flex;background:#efe7e2;border-radius:12px;padding:3px}
 .seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;font-size:14px}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
@@ -563,7 +582,12 @@ function calHTML(){
   let cells='';
   for(let i=0;i<42;i++){const d=addDays(start,i);if(i%7===0&&i>=28&&d.getMonth()!==m)break;
     const k=ymd(d),L=byDay[k]||[];
-    cells+=`<div class="dy ${d.getMonth()!==m?'out':''} ${k===t?'today':''} ${k===selDay?'sel':''}" onclick="selDay='${k}';render()">${d.getDate()}<div class="dots">${L.slice(0,4).map(a=>`<i style="background:${k===selDay?'#fff':corV(a)}"></i>`).join('')}</div></div>`}
+    const Ls=L.slice().sort(byDT);
+    cells+=`<div class="dy ${d.getMonth()!==m?'out':''} ${L.length?'tem':''} ${k===t?'today':''} ${k===selDay?'sel':''}" onclick="selDay='${k}';render()">
+      <span class="num">${d.getDate()}</span>${L.length?`<span class="qt">${L.length}</span>`:''}
+      ${L.length?`<div class="bars">${Ls.slice(0,4).map(a=>`<i class="${a.status==='pendente'?'p':''}" style="background:${k===selDay?'#fff':corV(a)}"></i>`).join('')}</div>
+      <div class="evs">${Ls.slice(0,2).map(a=>`<div class="ev ${a.status==='pendente'?'p':''}" style="border-left-color:${corV(a)}"><b>${a.hora}</b>${esc(a.cliente.split(' ')[0])}</div>`).join('')}${Ls.length>2?`<span class="mais2">+${Ls.length-2} mais</span>`:''}</div>`:''}
+    </div>`}
   const L=V.filter(a=>a.data===selDay).sort(byDT),at=L.filter(a=>a.status!=='cancelado'),atp=at.filter(a=>!a._m);
   return `<div class="monthnav"><button onclick="mvCal(-1)">‹</button><div class="serif" style="font-size:20px">${MESES[m]} ${y}</div><button onclick="mvCal(1)">›</button></div>
   <div class="card" style="padding:10px"><div class="cal">${['D','S','T','Q','Q','S','S'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div></div>
