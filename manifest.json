@@ -1,13 +1,13 @@
 {
-  "name": "Driele Penteados — Agenda & Financeiro",
-  "short_name": "Penteados",
-  "description": "Agenda de clientes e gestão financeira para penteadista",
+  "name": "Ana & Driele Beauty Atelier",
+  "short_name": "Atelier",
+  "description": "Agenda e financeiro do Ana & Driele Beauty Atelier — maquiagem e penteado",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#faf6f3",
-  "theme_color": "#b5627a",
+  "background_color": "#f8f4f0",
+  "theme_color": "#f8f4f0",
   "lang": "pt-BR",
   "icons": [
     {

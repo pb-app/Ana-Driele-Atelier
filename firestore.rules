@@ -2,54 +2,101 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Dona do negócio (entra com Google): acesso total aos próprios dados
+    function signed() { return request.auth != null; }
+    function vpath(u) { return /databases/$(database)/documents/vinculo/$(u); }
+    function temVinc(u) { return exists(vpath(u)); }
+    // Atelier de quem está logada
+    function meuAt() { return get(vpath(request.auth.uid)).data.at; }
+    // Está no atelier "at"?
+    function doAtelier(at) { return signed() && temVinc(request.auth.uid) && meuAt() == at; }
+    // Está no mesmo atelier que a profissional "p"?
+    function mesmoAt(p) { return signed() && temVinc(request.auth.uid) && temVinc(p) && meuAt() == get(vpath(p)).data.at; }
+    function emailOk() { return request.auth.token.email_verified == true; }
+    function convEmail() { return /databases/$(database)/documents/convitesEmail/$(request.auth.token.email.lower()); }
+    function convUid(u) { return /databases/$(database)/documents/convites/$(u); }
+
+    // ===== Espaço de cada profissional: só ela tem acesso completo (financeiro separado)
     match /penteados/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if signed() && request.auth.uid == uid;
     }
 
-    // Secretária: usuário criado pela dona, registrado em penteados/{dona}/equipe/{uid}
-    match /penteados/{owner} {
-      function isSec() {
-        return request.auth != null
-          && exists(/databases/$(database)/documents/penteados/$(owner)/equipe/$(request.auth.uid));
-      }
-      // Vê a agenda; cria pedidos "pendente" sem pagamentos; edita/exclui só os próprios pedidos pendentes
+    // ===== O que as outras pessoas do atelier podem fazer no espaço de uma profissional
+    match /penteados/{prof} {
+      // Pedidos de agendamento: criar "pendente" (sem pagamentos), ver e excluir os próprios pedidos pendentes
       match /agendamentos/{id} {
-        allow read: if isSec();
-        allow create: if isSec()
+        allow read: if mesmoAt(prof) && resource.data.criadoPorUid == request.auth.uid;
+        allow create: if mesmoAt(prof) && request.auth.uid != prof
           && request.resource.data.status == 'pendente'
           && request.resource.data.criadoPorUid == request.auth.uid
           && request.resource.data.pagamentos.size() == 0;
-        allow update: if isSec()
-          && resource.data.status == 'pendente'
-          && resource.data.criadoPorUid == request.auth.uid
-          && request.resource.data.status == 'pendente'
-          && request.resource.data.criadoPorUid == request.auth.uid
-          && request.resource.data.pagamentos.size() == 0;
-        allow delete: if isSec()
+        allow delete: if mesmoAt(prof)
           && resource.data.status == 'pendente'
           && resource.data.criadoPorUid == request.auth.uid;
       }
-      // Fotos: a secretária pode ver/adicionar/excluir fotos só dos próprios pedidos pendentes
-      match /fotos/{fid} {
-        function meuPend(agId) {
-          let ag = get(/databases/$(database)/documents/penteados/$(owner)/agendamentos/$(agId)).data;
-          return ag.status == 'pendente' && ag.criadoPorUid == request.auth.uid;
-        }
-        allow read, delete: if isSec() && meuPend(resource.data.agId);
-        allow create, update: if isSec() && meuPend(request.resource.data.agId)
-          && request.resource.data.img is string && request.resource.data.img.size() < 900000;
-      }
-      match /procedimentos/{id} { allow read: if isSec(); }
-      match /meta/config { allow read: if isSec(); }
+      // Lista de serviços e preços (para poder agendar para ela)
+      match /procedimentos/{id} { allow read: if mesmoAt(prof); }
+      // Configuração básica (nome e WhatsApp para avisos)
+      match /meta/config { allow read: if mesmoAt(prof); }
     }
 
-    // Convites (por usuário): a secretária lê o próprio; a dona cria e remove
+    // ===== Vínculo de cada pessoa com um atelier
+    match /vinculo/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || resource.data.at == request.auth.uid || mesmoAt(uid));
+      // a dona cria o próprio atelier
+      allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'dona' && request.resource.data.at == uid;
+      // a profissional convidada por e-mail Google entra sozinha
+      allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'prof' && emailOk()
+        && exists(convEmail()) && get(convEmail()).data.at == request.resource.data.at;
+      // a secretária com convite por usuário entra sozinha
+      allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'secretaria'
+        && exists(convUid(uid)) && get(convUid(uid)).data.owner == request.resource.data.at;
+      // a dona cadastra a secretária
+      allow create: if signed() && request.resource.data.at == request.auth.uid && request.resource.data.papel == 'secretaria';
+      allow update: if signed() && resource.data.at == request.auth.uid && request.resource.data.at == request.auth.uid;
+      allow delete: if signed() && resource.data.at == request.auth.uid;
+    }
+
+    // ===== Dados compartilhados do atelier
+    match /atelier/{at} {
+      // Agenda pública: nome da cliente, horário e serviço (sem valores)
+      match /agenda/{id} {
+        allow read: if doAtelier(at);
+        allow create, update: if doAtelier(at)
+          && (request.resource.data.prof == request.auth.uid || request.resource.data.criadoPorUid == request.auth.uid);
+        allow delete: if doAtelier(at)
+          && (resource.data.prof == request.auth.uid || resource.data.criadoPorUid == request.auth.uid);
+      }
+      // Quem faz parte do atelier
+      match /membros/{uid} {
+        allow read: if doAtelier(at) || (signed() && request.auth.uid == uid);
+        allow write: if signed() && request.auth.uid == at;
+        allow create: if signed() && request.auth.uid == uid && emailOk()
+          && exists(convEmail()) && get(convEmail()).data.at == at;
+        allow create: if signed() && request.auth.uid == uid
+          && exists(convUid(uid)) && get(convUid(uid)).data.owner == at;
+      }
+      // Ficha compartilhada das clientes (cabelo + pele)
+      match /clientes/{cid} {
+        allow read, write: if doAtelier(at);
+      }
+    }
+
+    // ===== Convite de profissional por e-mail Google (criado pela dona)
+    match /convitesEmail/{email} {
+      allow read: if signed() && emailOk() && request.auth.token.email.lower() == email;
+      allow read: if signed() && resource.data.at == request.auth.uid;
+      allow delete: if signed() && (resource.data.at == request.auth.uid
+        || (emailOk() && request.auth.token.email.lower() == email));
+      allow create: if signed() && request.resource.data.at == request.auth.uid;
+      allow update: if signed() && resource.data.at == request.auth.uid && request.resource.data.at == request.auth.uid;
+    }
+
+    // ===== Convite de secretária (usuário e senha, criado pela dona)
     match /convites/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow read, delete: if request.auth != null && resource.data.owner == request.auth.uid;
-      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
-      allow update: if request.auth != null && resource.data.owner == request.auth.uid
+      allow read: if signed() && request.auth.uid == uid;
+      allow read, delete: if signed() && resource.data.owner == request.auth.uid;
+      allow create: if signed() && request.resource.data.owner == request.auth.uid;
+      allow update: if signed() && resource.data.owner == request.auth.uid
         && request.resource.data.owner == request.auth.uid;
     }
   }

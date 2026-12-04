@@ -3,28 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b5627a">
+<meta name="theme-color" content="#f8f4f0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Penteados">
+<meta name="apple-mobile-web-app-title" content="Atelier">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<title>Driele Penteados — Agenda & Financeiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Ana & Driele Beauty Atelier</title>
 <style>
-:root{--bg:#faf6f3;--card:#fff;--ink:#2b2024;--muted:#8b7b81;--rose:#b5627a;--rose-d:#94475f;--rose-s:#f7e9ee;--gold:#a8821f;--gold-s:#f8f0da;--green:#3d8b67;--green-s:#e4f3ec;--red:#c0485a;--red-s:#fbe6ea;--blue:#4a6fa5;--blue-s:#e6eef8;--line:#efe5e8;--r:16px;--sh:0 1px 2px rgba(60,20,35,.05),0 4px 16px rgba(60,20,35,.06)}
+:root{--bg:#f8f4f0;--card:#fff;--ink:#1f1a1b;--muted:#857772;--rose:#9c6a5f;--rose-d:#6e463d;--rose-s:#f3e9e4;--gold:#a8821f;--gold-s:#f8f0da;--green:#3d8b67;--green-s:#e4f3ec;--red:#c0485a;--red-s:#fbe6ea;--blue:#4a6fa5;--blue-s:#e6eef8;--line:#ece2dc;--r:16px;--sh:0 1px 2px rgba(60,20,35,.05),0 4px 16px rgba(60,20,35,.06)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
-.serif{font-family:"Playfair Display",Georgia,"Times New Roman",serif}
-header.top{position:sticky;top:0;z-index:20;background:rgba(250,246,243,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;border-bottom:1px solid var(--line)}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.45 Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.serif{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:.2px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(248,244,240,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;border-bottom:1px solid var(--line)}
 .topin{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;gap:10px;align-items:center}
-.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#d08aa0,#94475f);display:grid;place-items:center;color:#fff;box-shadow:0 4px 12px rgba(181,98,122,.35)}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#2f2728,#1c1718);display:grid;place-items:center;color:#e2b9aa;box-shadow:0 4px 12px rgba(31,26,27,.25);font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:13px;letter-spacing:0;white-space:nowrap}
 .logo svg{width:24px;height:24px}
-.brand h1{font-size:19px;font-weight:600;letter-spacing:.2px;line-height:1.1}
+.brand h1{font-size:22px;font-weight:600;letter-spacing:.6px;line-height:1;text-transform:uppercase}
 .brand small{display:block;color:var(--muted);font-size:12px}
 .datepill{font-size:12px;color:var(--rose-d);background:var(--rose-s);padding:6px 10px;border-radius:99px;font-weight:600}
 main{max-width:860px;margin:0 auto;padding:16px 16px 120px}
@@ -33,7 +33,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;borde
 nav.tabs button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button.on{color:var(--rose)}
-.fab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:31;width:58px;height:58px;border-radius:50%;border:0;background:var(--rose);color:#fff;box-shadow:0 8px 24px rgba(181,98,122,.45);font-size:30px;line-height:1;cursor:pointer}
+.fab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:31;width:58px;height:58px;border-radius:50%;border:0;background:var(--rose);color:#fff;box-shadow:0 8px 24px rgba(156,106,95,.45);font-size:30px;line-height:1;cursor:pointer}
 @media(min-width:900px){.fab{right:calc(50% - 420px)}}
 h2.sec{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:24px 4px 10px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;border:1px solid var(--line)}
@@ -42,7 +42,8 @@ h2.sec{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--
 .kpi .l{font-size:12px;color:var(--muted);font-weight:600}
 .kpi .v{font-size:21px;font-weight:700;margin-top:4px;letter-spacing:-.3px}
 .kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
-.kpi.rose{background:linear-gradient(135deg,#c06f87,#8f435b);color:#fff;border:0}
+.kpi.rose{background:linear-gradient(135deg,#2f2728,#4e3b38);color:#fff;border:0}
+.kpi.rose .v{color:#f0cbbd}
 .kpi.rose .l,.kpi.rose .s{color:rgba(255,255,255,.85)}
 .progress{height:8px;background:rgba(255,255,255,.28);border-radius:9px;overflow:hidden;margin-top:12px}
 .progress i{display:block;height:100%;background:#fff;border-radius:9px}
@@ -81,7 +82,7 @@ nav.tabs button{position:relative}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>.btn{flex:1}
 label.f{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:14px 0 6px}
-input,select,textarea{width:100%;padding:11px 12px;border:1px solid #e6d9dd;border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #e4d8d2;border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,#8b7b81 50%),linear-gradient(135deg,#8b7b81 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
 input[type=color]{padding:4px;height:44px}
 input:focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px var(--rose-s)}
@@ -105,7 +106,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 
 .dy.sel{background:var(--rose);color:#fff}
 .dy .dots{display:flex;gap:2px;margin-top:3px;height:5px}
 .dots i{width:5px;height:5px;border-radius:50%}
-.seg{display:flex;background:#efe6e9;border-radius:12px;padding:3px}
+.seg{display:flex;background:#efe7e2;border-radius:12px;padding:3px}
 .seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;font-size:14px}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
 .monthnav{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px}
@@ -143,16 +144,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 
 a.link{color:var(--rose-d)}
 .sdot{display:none;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;background:#bbb}
 body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pend{background:var(--gold)}.sdot.off{background:#aaa}
-.login{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#fbeff3,#faf6f3);display:none;align-items:center;justify-content:center;padding:20px}
+.login{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#efe7e0,#f8f4f0);display:none;align-items:center;justify-content:center;padding:20px}
 .login.on{display:flex}
-.lcard{width:100%;max-width:380px;background:#fff;border-radius:22px;padding:28px 24px;box-shadow:var(--sh);border:1px solid var(--line);text-align:center}
+.lcard{width:100%;max-width:380px;background:#f4f0eb;border-radius:22px;padding:28px 24px;box-shadow:var(--sh);border:1px solid var(--line);text-align:center}
 .lcard form{text-align:left}
 .lerr{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
 .inst{position:fixed;inset:0;z-index:90;background:rgba(40,20,28,.45);display:none;align-items:center;justify-content:center;padding:20px}
 .inst.on{display:flex}
 .inst .box{background:#fff;border-radius:22px;padding:28px 22px 20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(60,20,35,.25);animation:pop .3s ease}
 @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
-.inst img.ic{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 22px rgba(181,98,122,.4);margin-bottom:12px}
+.inst img.ic{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 22px rgba(156,106,95,.4);margin-bottom:12px}
 .inst h3{font-size:22px;margin-bottom:6px}
 .inst .perk{display:flex;gap:10px;text-align:left;font-size:14px;margin:8px 0;color:var(--ink)}
 .ios-steps{text-align:left;background:var(--rose-s);border-radius:14px;padding:12px 14px;margin:14px 0 4px;font-size:14px}
@@ -162,7 +163,7 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
 .datepill{white-space:nowrap}
 @media(max-width:480px){.ibtn .t{display:none}.ibtn{padding:7px 9px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid #ecd6de;background:#fff;color:var(--rose-d);border-radius:99px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.chip{border:1px solid #e6d6ce;background:#fff;color:var(--rose-d);border-radius:99px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
 .chip:active{background:var(--rose-s)}
 .chip.on{background:var(--rose);border-color:var(--rose);color:#fff}
 .cabg{font-size:11px;color:var(--muted);font-weight:700;margin:10px 0 6px}
@@ -171,7 +172,7 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
 .bolha{background:#dcf8c6;border-radius:12px 12px 12px 3px;padding:10px 12px;white-space:pre-wrap;font-size:14px;line-height:1.45;color:#1f2b1f;box-shadow:0 1px 1px rgba(0,0,0,.08);max-width:95%}
 .card .bolha{max-width:100%;margin-bottom:6px}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.fslot{aspect-ratio:1/1;border-radius:14px;border:1.5px dashed #e2c9d1;background:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--rose-d);font-size:13px;font-weight:600;cursor:pointer;overflow:hidden;position:relative}
+.fslot{aspect-ratio:1/1;border-radius:14px;border:1.5px dashed #e6d6ce;background:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--rose-d);font-size:13px;font-weight:600;cursor:pointer;overflow:hidden;position:relative}
 .fslot img{width:100%;height:100%;object-fit:cover}
 .fslot .pl{font-size:26px;line-height:1}
 .fslot.load{border-style:solid;color:var(--muted)}
@@ -186,8 +187,8 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
 <body>
 <header class="top"><div class="topin">
   <div class="brand">
-    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21c0-5 0-8 0-9"/><path d="M12 12c-3.5 0-6-2.2-6-5.5C9.5 6.5 12 8.7 12 12z"/><path d="M12 12c3.5 0 6-2.2 6-5.5-3.5 0-6 2.2-6 5.5z"/><path d="M12 9.5C10.5 7.6 10.6 5 12 3c1.4 2 1.5 4.6 0 6.5z"/></svg></div>
-    <div><h1 class="serif" id="bizName">Penteados</h1><small>Agenda &amp; Financeiro</small></div>
+    <div class="logo">A&amp;D</div>
+    <div><h1 class="serif" id="bizName">Ana &amp; Driele</h1><small id="bizSub">Beauty Atelier</small></div>
   </div>
   <div style="display:flex;align-items:center"><button class="btn sm ibtn" id="btnInstHeader" onclick="abrirInstalar()">📲<span class="t">&nbsp;Instalar</span></button><div class="datepill" id="datePillBox"><span class="sdot" id="syncDot"></span><span id="datePill"></span></div></div>
 </div></header>
@@ -209,15 +210,14 @@ body.cloud .sdot{display:inline-block}.sdot.ok{background:var(--green)}.sdot.pen
 <div class="fview" id="fview"><img id="fvImg" alt=""><div class="row" style="margin-top:14px;width:100%;max-width:420px"><button class="btn ghost" id="fvTrocar">Trocar</button><button class="btn danger" id="fvExcluir">Excluir</button><button class="btn p" onclick="document.getElementById('fview').classList.remove('on')">Fechar</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="login" id="login"><div class="lcard">
-  <div class="logo" style="margin:0 auto 12px;width:56px;height:56px;border-radius:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:32px;height:32px"><path d="M12 21c0-5 0-8 0-9"/><path d="M12 12c-3.5 0-6-2.2-6-5.5C9.5 6.5 12 8.7 12 12z"/><path d="M12 12c3.5 0 6-2.2 6-5.5-3.5 0-6 2.2-6 5.5z"/><path d="M12 9.5C10.5 7.6 10.6 5 12 3c1.4 2 1.5 4.6 0 6.5z"/></svg></div>
-  <h2 class="serif" style="font-size:24px" id="lTitle">Penteados</h2>
-  <p class="hint" style="font-size:14px">Agenda &amp; Financeiro</p>
+  <img src="logo-atelier.jpg" alt="Ana &amp; Driele Beauty Atelier — Maquiagem • Penteado" style="width:100%;max-width:300px;display:block;margin:0 auto 6px;mix-blend-mode:multiply">
+  <h2 id="lTitle" style="display:none"></h2>
   <div id="lLoad"><div class="spin"></div><p class="hint" id="lLoadTxt">Carregando seus dados…</p>
     <div id="lSlow" style="display:none;margin-top:12px"><p class="lerr" id="lSlowErr" style="min-height:0"></p>
       <div class="row" style="margin-top:10px"><button type="button" class="btn sm" onclick="location.reload()">Tentar de novo</button><button type="button" class="btn ghost sm" onclick="sairForcado()">Sair da conta</button></div></div></div>
   <form id="lForm" style="display:none" onsubmit="event.preventDefault();doAuth('login')">
     <button type="button" class="btn ghost full" style="margin-top:14px;padding:13px;gap:10px" onclick="doAuth('google')"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
-    <p class="hint" style="text-align:center;margin-top:6px">Acesso completo da dona do negócio</p>
+    <p class="hint" style="text-align:center;margin-top:6px">Para as profissionais do atelier</p>
     <div style="display:flex;align-items:center;gap:10px;margin:18px 0 2px;color:var(--muted);font-size:12px"><span style="flex:1;height:1px;background:var(--line)"></span>Agenda / agendamento<span style="flex:1;height:1px;background:var(--line)"></span></div>
     <label class="f">Usuário</label><input id="l_e" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Usuário criado pela Driele">
     <label class="f">Senha</label><input id="l_p" type="password" autocomplete="current-password">
@@ -271,6 +271,19 @@ const FORMAS=['Pix','Dinheiro','Cartão de crédito','Cartão de débito','Trans
 const SUG_DESP=[['🍱 Marmita / lanche','Alimentação'],['🅿️ Estacionamento','Transporte'],['🚗 Uber / combustível','Transporte'],['🧴 Produto extra','Produtos'],['📌 Grampos / acessórios','Acessórios / grampos']];
 const despDe=id=>S.despesas.filter(d=>d.agId===id);
 const CATS=['Alimentação','Produtos','Acessórios / grampos','Transporte','Equipamentos','Cursos','Marketing','Aluguel','Outros'];
+const BRAND='Ana & Driele',BRAND2='Beauty Atelier';
+const PROCS_MAQ=[
+  {id:'m1',nome:'Maquiagem de Noiva',preco:450,duracao:120,cor:'#a8736a'},
+  {id:'m2',nome:'Prova de Maquiagem (Noiva)',preco:200,duracao:90,cor:'#c99a8c'},
+  {id:'m3',nome:'Maquiagem Social',preco:180,duracao:60,cor:'#7d5047'},
+  {id:'m4',nome:'Maquiagem Madrinha / Convidada',preco:200,duracao:60,cor:'#c9a227'},
+  {id:'m5',nome:'Maquiagem Formatura / 15 anos',preco:220,duracao:75,cor:'#8e6bbf'},
+  {id:'m6',nome:'Maquiagem Infantil / Daminha',preco:80,duracao:30,cor:'#5aa7a0'},
+  {id:'m7',nome:'Aplicação de cílios postiços',preco:40,duracao:15,cor:'#6a8caf'}];
+function procsPadrao(sv){return JSON.parse(JSON.stringify(sv==='maquiagem'?PROCS_MAQ:DEFAULT.procedimentos)).map((p,i)=>({...p,ord:i}))}
+const PELE={tipo:['Seca','Normal','Mista','Oleosa','Sensível'],tom:['Clara','Média','Morena','Negra'],extras:['Cílios postiços','Make leve','Make marcada','Pele madura','Usa óculos / lente']};
+const peleTxt=c=>{if(!c)return'';return[c.tipo,c.tom&&('pele '+c.tom.toLowerCase()),...(c.extras||[])].filter(Boolean).join(' · ')};
+const fichaId=(nome,tel)=>{const t=(tel||'').replace(/\D/g,'');return t.length>=8?'t'+t.slice(-11):'n'+(nome||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,60)};
 const ST={pendente:'Aguardando aprovação',agendado:'Agendado',confirmado:'Confirmado',concluido:'Concluído',cancelado:'Cancelado'};
 
 const DEFAULT={
@@ -298,26 +311,46 @@ function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!CLOUD)toast('Não foi possível salvar neste navegador')}pushCloud()}
 
 /* ===================== nuvem (Firebase) ===================== */
-let CLOUD=null,unsubs=[],syncState='off',rT,EQUIPE=[],seenPend=null;
+let CLOUD=null,unsubs=[],syncState='off',rT,seenPend=null,MIRROR=[],MEMBROS=[],FICHAS={},CONVITES=[],lastMir=new Map(),PROCS={},AGF='todas';
+const ME=()=>CLOUD?CLOUD.uid:null;
+const EH_DONA=()=>!!(CLOUD&&CLOUD.papel==='dona');
+const PROFS=()=>MEMBROS.filter(m=>m.papel!=='secretaria').sort((a,b)=>(a.papel==='dona'?-1:1)-(b.papel==='dona'?-1:1)||a.nome.localeCompare(b.nome));
+const membro=uid=>MEMBROS.find(m=>m.uid===uid)||{};
+const EMO={penteado:'💇‍♀️',maquiagem:'💄'};
+const emoDe=uid=>EMO[membro(uid).servico]||'✨';
+const nomeDe=uid=>uid===ME()?'Você':(membro(uid).nome||'');
+const corMembro=uid=>membro(uid).cor||'#a8736a';
+const MULTI=()=>PROFS().length>1;
 const SEC=()=>!!(CLOUD&&CLOUD.papel==='secretaria');
 const COLS=['agendamentos','despesas','procedimentos'],got=new Set();
 const last={agendamentos:new Map(),despesas:new Map(),procedimentos:new Map(),config:''};
+const canon=o=>JSON.stringify(Object.keys(o).sort().reduce((r,k)=>(r[k]=o[k],r),{}));
+function espelho(a,prof){const p=prof||ME();const o={id:a.id,prof:p,profNome:membro(p).nome||S.config.profissional||'',cor:membro(p).cor||'',
+  cliente:a.cliente,data:a.data,hora:a.hora,dur:duracao(a),servico:isAj(a)?'🤝 Trabalho como ajudante':resumoItens(a),status:a.status,tipo:a.tipo||'proprio'};
+  if(a.pacoteId)o.pacoteId=a.pacoteId;if(a.criadoPorUid)o.criadoPorUid=a.criadoPorUid;if(a.criadoPorNome)o.criadoPorNome=a.criadoPorNome;return o}
+function syncMirror(){if(!CLOUD||!CLOUD.ready||SEC()||!got.has('mirror')||!CLOUD.mirrorWrite)return;
+  const cur=new Map(S.agendamentos.filter(a=>a.status!=='cancelado').map(a=>[a.id,canon(espelho(a))]));const ops=[];
+  cur.forEach((j,id)=>{if(lastMir.get(id)!==j)ops.push(['set',id,JSON.parse(j)])});
+  lastMir.forEach((j,id)=>{if(!cur.has(id))ops.push(['del',id])});lastMir=cur;
+  if(ops.length)CLOUD.mirrorWrite(ops).catch(e=>console.warn('agenda compartilhada',e))}
 function pushCloud(){
   if(!CLOUD||!CLOUD.ready)return;
-  const ops=[],sec=SEC();
+  if(SEC())return;
+  const ops=[],sec=false;
   (sec?['agendamentos']:COLS).forEach(c=>{const cur=new Map(S[c].map(x=>[x.id,JSON.stringify(x)]));
     cur.forEach((j,id)=>{if(last[c].get(id)!==j)ops.push(['set',c,id,JSON.parse(j)])});
     last[c].forEach((j,id)=>{if(!cur.has(id))ops.push(['del',c,id])});
     last[c]=cur});
   const cj=JSON.stringify(S.config);if(!sec&&cj!==last.config){ops.push(['set','meta','config',JSON.parse(cj)]);last.config=cj}
   if(ops.length){setSync('pend');CLOUD.write(ops).catch(e=>{console.error(e);toast('Erro ao salvar na nuvem: '+(e.code||e.message))})}
+  syncMirror();
 }
 function setSync(s){syncState=s;const d=document.getElementById('syncDot');if(d){d.className='sdot '+s;d.title={ok:'Sincronizado',pend:'Salvando…',off:'Offline — sincroniza quando voltar a internet'}[s]}}
 function scheduleRender(){clearTimeout(rT);rT=setTimeout(()=>{if(tab==='clientes'&&document.activeElement&&document.activeElement.id==='cq')renderCliList();else render()},60)}
 let slowT;
 function loginSlow(msg){document.getElementById('lSlow').style.display='block';document.getElementById('lSlowErr').textContent=msg||'Está demorando mais que o normal para carregar.'}
 async function sairForcado(){try{await AUTH.logout()}catch(e){}location.reload()}
-function showLogin(mode){const sl=document.getElementById('lSlow');if(sl)sl.style.display='none';document.getElementById('login').classList.add('on');document.getElementById('lTitle').textContent=S.config.nome||'Penteados';
+function showLogin(mode){const sl=document.getElementById('lSlow');if(sl)sl.style.display='none';document.getElementById('login').classList.add('on');
   document.getElementById('lLoad').style.display=mode==='loading'?'block':'none';document.getElementById('lForm').style.display=mode==='loading'?'none':'block'}
 function hideLogin(){document.getElementById('login').classList.remove('on')}
 async function cloudLogin(api){
@@ -325,8 +358,10 @@ async function cloudLogin(api){
   clearTimeout(slowT);slowT=setTimeout(()=>{if(CLOUD&&!CLOUD.ready)loginSlow('Está demorando para carregar. Conta: '+(api.email||'?')+'. Verifique a internet e as regras do Firestore.')},15000);
   try{
   const has=await api.hasData();console.log('[penteados] login',api.email,'dados na nuvem:',has);
-  if(api.papel==='secretaria'){S=JSON.parse(JSON.stringify(DEFAULT));S.despesas=[];COLS.forEach(c=>last[c]=new Map());last.config='';tab='agenda'}
-  else if(has===false){ // conta nova: envia os dados deste aparelho
+  if(api.papel==='secretaria'){S=JSON.parse(JSON.stringify(DEFAULT));S.despesas=[];S.procedimentos=[];COLS.forEach(c=>last[c]=new Map());last.config='';tab='agenda'}
+  else if(has===false){ // conta nova
+    if(api.novoProf||api.papel==='prof'){const sv=api.servico||'maquiagem';S=JSON.parse(JSON.stringify(DEFAULT));S.procedimentos=procsPadrao(sv);
+      S.config.profissional=(api.novoProf&&api.novoProf.nome)||api.nome||'';S.config.nome=BRAND;} // conta nova: envia os dados deste aparelho
     S.procedimentos.forEach((p,i)=>{if(p.ord==null)p.ord=i});
     COLS.forEach(c=>last[c]=new Map());last.config='';
     CLOUD.ready=true;pushCloud();CLOUD.ready=false;
@@ -337,19 +372,27 @@ async function cloudLogin(api){
 function onCloud(col,data,meta,changed){
   if(col==='erro'){console.error('Firestore',data);setSync('off');const msg=data&&data.code==='permission-denied'?'Sem permissão no Firestore (permission-denied). Confira as regras publicadas no Firebase.':'Erro de sincronização: '+((data&&(data.code||data.message))||'desconhecido');
     if(CLOUD&&!CLOUD.ready){showLogin('loading');loginSlow(msg)}else toast(msg);return}
-  if(col==='equipe'){EQUIPE=data;scheduleRender();return}
+  if(col==='erroAt'){console.warn('atelier',meta,data);if(!SEC()){got.add(meta);checkReady();if(!window._avisoRegras){window._avisoRegras=1;toast('Agenda compartilhada indisponível: publique as regras novas do Firestore')}}
+    else{setSync('off');if(!CLOUD.ready){showLogin('loading');loginSlow('Sem permissão para ver a agenda do atelier. Peça para a Driele publicar as regras novas do Firebase.')}}return}
+  if(col==='membros'){MEMBROS=data.filter(m=>m&&m.uid).map(m=>({...m,nome:m.nome||(m.email||'').split('@')[0]||'Profissional'}));got.add('membros');if(CLOUD.ready)syncMirror();checkReady();scheduleRender();return}
+  if(col==='fichas'){FICHAS={};data.forEach(f=>FICHAS[f._id]=f);scheduleRender();return}
+  if(col==='convites'){CONVITES=data;scheduleRender();return}
+  if(col==='mirror'){if(!changed&&got.has('mirror'))return;MIRROR=data;
+    got.add('mirror');checkReady();scheduleRender();return}
   if(col==='agendamentos')setSync(meta.hasPendingWrites?'pend':meta.fromCache?'off':'ok');
   if(!changed&&got.has(col))return;
   if(col==='config'){S.config={...S.config,...data};last.config=JSON.stringify(S.config)}
   else{if(col==='procedimentos')data.sort((a,b)=>(a.ord??0)-(b.ord??0));S[col]=data;last[col]=new Map(data.map(x=>[x.id,JSON.stringify(x)]))}
   got.add(col);
   if(col==='agendamentos'&&!SEC()){const pend=S.agendamentos.filter(a=>a.status==='pendente');
-    if(seenPend){const novos=pend.filter(a=>!seenPend.has(a.id));if(novos.length)toast(`📩 ${novos.length===1?'Novo agendamento de '+(novos[0].criadoPorNome||'secretária'):novos.length+' novos agendamentos'} aguardando sua aprovação`)}
+    if(seenPend){const novos=pend.filter(a=>!seenPend.has(a.id));if(novos.length)toast(`📩 ${novos.length===1?(novos[0].criadoPorNome||'Alguém')+' fez um agendamento para você':novos.length+' novos agendamentos'} — aguardando sua aprovação`)}
     seenPend=new Set(pend.map(a=>a.id))}
-  if(!CLOUD.ready&&(CLOUD.cols||COLS).every(c=>got.has(c))){CLOUD.ready=true;hideLogin()}
+  checkReady();
   saveLocal();scheduleRender();
 }
-function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;EQUIPE=[];seenPend=null;document.body.classList.remove('sec');got.clear();setSync('off');showLogin('form')}
+function checkReady(){if(CLOUD&&!CLOUD.ready&&(CLOUD.cols||COLS).every(c=>got.has(c))){CLOUD.ready=true;hideLogin();
+  if(SEC())tab='agenda';if(!SEC()){lastMir=new Map(MIRROR.filter(m=>m.prof===ME()).map(m=>[m.id,canon(m)]));syncMirror()}}}
+function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;MIRROR=[];MEMBROS=[];FICHAS={};CONVITES=[];lastMir=new Map();PROCS={};AGF='todas';seenPend=null;document.body.classList.remove('sec');got.clear();setSync('off');showLogin('form')}
 const EQ_DOM='equipe.penteados.app';
 const userEmail=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u+'@'+EQ_DOM};
 const AERR={'auth/invalid-credential':'Usuário ou senha incorretos','auth/wrong-password':'Usuário ou senha incorretos','auth/user-not-found':'Usuário ou senha incorretos','auth/invalid-email':'Usuário inválido','auth/missing-email':'Informe o e-mail','auth/email-already-in-use':'Este e-mail já tem conta — toque em Entrar','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres','auth/network-request-failed':'Sem internet no momento','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos','auth/operation-not-allowed':'Este tipo de login não está ativado no Firebase','auth/unauthorized-domain':'Domínio não autorizado no Firebase (adicione pb-app.github.io)','auth/account-exists-with-different-credential':'Este e-mail já usa outra forma de login — entre com e-mail e senha','auth/popup-blocked':'O navegador bloqueou a janela do Google — permita pop-ups e tente de novo'};
@@ -401,7 +444,7 @@ function render(){
   document.body.classList.toggle('sec',SEC());if(SEC()&&(tab==='inicio'||tab==='financeiro'))tab='agenda';
   const np=SEC()?0:pendentes().length,bi=document.querySelector('nav.tabs button[data-t=inicio]');
   if(bi){let bd=bi.querySelector('.nbadge');if(np){if(!bd){bd=document.createElement('span');bd.className='nbadge';bi.appendChild(bd)}bd.textContent=np}else if(bd)bd.remove()}
-  document.getElementById('bizName').textContent=S.config.nome||'Penteados';
+  document.getElementById('bizName').textContent=BRAND;document.getElementById('bizSub').textContent=BRAND2+(CLOUD?' · '+(SEC()?'Agenda':meuNome().split(' ')[0]):'');
   document.getElementById('datePill').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
   const V={inicio:vInicio,agenda:vAgenda,financeiro:vFin,clientes:vCli,ajustes:vAj};
   document.getElementById('main').innerHTML=V[tab]();
@@ -423,6 +466,38 @@ function apItem(a,showDate){
       ${a.status==='cancelado'||a.status==='pendente'||SEC()?'':s>0?`<span style="color:${late?'var(--red)':'var(--gold)'}">falta ${money(s)}</span>`:'<span style="color:var(--green)">pago ✓</span>'}</div>
   </div>`;
 }
+
+function visiveis(){const me=ME();const own=SEC()?[]:S.agendamentos;const ids=new Set(own.map(a=>a.id));
+  const outs=MIRROR.filter(m=>!ids.has(m.id)&&m.prof!==me).map(m=>({...m,_m:true}));
+  let L=[...own,...outs];if(AGF!=='todas')L=L.filter(a=>(a._m?a.prof:me)===AGF);return L}
+const fimM=m=>{const t=toMin(m.hora)+(+m.dur||0);return pad(Math.floor(t/60)%24)+':'+pad(t%60)};
+const corV=a=>a._m?(a.cor||corMembro(a.prof)):corDe(a);
+function apItemM(m,showDate){const meu=m.criadoPorUid&&m.criadoPorUid===ME();
+  return `<div class="item ${m.status==='cancelado'?'cancel':''} ${m.status==='pendente'?'pend':''}" onclick="openMirror('${m.id}')">
+    <div class="bar" style="background:${m.cor||corMembro(m.prof)}"></div>
+    <div class="time"><b>${m.hora}</b><small>${showDate?fmtShort(m.data):'até '+fimM(m)}</small></div>
+    <div class="mid"><div class="n">${esc(m.cliente)}</div><div class="d">${esc(m.servico||'')}</div>
+      <div class="d">${emoDe(m.prof)} ${esc(m.profNome||nomeDe(m.prof))}${meu?' · pedido seu':''}</div></div>
+    <div class="r">${pill(m.status,m)}</div></div>`}
+const itemV=(a,sd)=>a._m?apItemM(a,sd):apItem(a,sd);
+function filtroAg(){if(!MULTI())return'';const op=[['todas','Todas'],...PROFS().map(p=>[p.uid,(EMO[p.servico]||'✨')+' '+(p.uid===ME()?'Eu':p.nome.split(' ')[0])])];
+  return `<div class="chips" style="margin-top:12px">${op.map(([k,l])=>`<button class="chip ${AGF===k?'on':''}" onclick="AGF='${k}';render()">${esc(l)}</button>`).join('')}</div>`}
+function openMirror(id){const m=MIRROR.find(x=>x.id===id);if(!m)return;FOTO_AG=null;const meu=m.criadoPorUid&&m.criadoPorUid===ME()&&m.status==='pendente';
+  sheet(`<div class="grab"></div><div class="shead"><div>${pill(m.status,m)} <span class="pill" style="background:#f3ebe7;color:#7d5047">${emoDe(m.prof)} ${esc(m.profNome||nomeDe(m.prof))}</span><h3 class="serif" style="margin-top:6px">${esc(m.cliente)}</h3></div><button class="x" onclick="closeSheet()">✕</button></div>
+  <div class="card" style="margin-top:12px;padding:10px 14px">
+    <div class="info-l"><span>📅</span><span>${capital(fmtLong(m.data))}<br><b>${m.hora} – ${fimM(m)}</b></span></div>
+    <div class="info-l"><span>✨</span><span>${esc(m.servico||'')}</span></div>
+    ${m.pacoteId?'<div class="info-l"><span>💍</span><span>Faz parte de um pacote</span></div>':''}
+    ${m.criadoPorNome?`<div class="info-l"><span>👤</span><span>Agendado por ${esc(m.criadoPorNome)}</span></div>`:''}
+  </div>
+  ${m.status==='pendente'?`<p class="hint" style="margin:12px 4px">⏳ Aguardando a aprovação de ${esc(m.profNome||nomeDe(m.prof))}.</p>`:''}
+  ${meu?`<div class="row" style="margin-top:10px"><button class="btn wa" onclick="avisarProf('${m.prof}','${m.id}')">Avisar ${esc((m.profNome||'').split(' ')[0])} no WhatsApp</button></div>
+    <button class="btn danger full" style="margin-top:8px" onclick="excluirPedido('${m.id}')">Excluir pedido</button>`:''}`)}
+async function excluirPedido(id){const m=MIRROR.find(x=>x.id===id);if(!m)return;if(!await ask('Excluir este pedido de agendamento?'))return;
+  try{await CLOUD.delPedido(m.prof,id);closeSheet();toast('Pedido excluído')}catch(e){toast('Erro: '+(e.code||e.message))}}
+async function avisarProf(prof,id){const m=MIRROR.find(x=>x.id===id)||{};let tel='';try{tel=(await CLOUD.cfgDe(prof)).telefone||''}catch(e){}
+  if(!tel)return toast((m.profNome||'Ela')+' ainda não cadastrou o WhatsApp em Ajustes');
+  openWa(tel,`Oi, ${(m.profNome||'').split(' ')[0]}! 😊\nFiz um agendamento para você aprovar no app:\n\n👩 ${m.cliente}\n📅 ${capital(fmtLong(m.data))} às ${m.hora}\n✨ ${m.servico}\n\nÉ só abrir o app e tocar em Aprovar ✅`)}
 
 /* ===================== INÍCIO ===================== */
 function vInicio(){
@@ -471,31 +546,32 @@ function vAgenda(){
     <button class="${agView==='cal'?'on':''}" onclick="agView='cal';render()">Calendário</button>
     <button class="${agView==='lista'?'on':''}" onclick="agView='lista';render()">Próximos</button>
     <button class="${agView==='hist'?'on':''}" onclick="agView='hist';render()">Histórico</button></div>
+  ${filtroAg()}
   ${agView==='cal'?calHTML():listHTML()}`;
 }
 function mvCal(n){calM=new Date(calM.getFullYear(),calM.getMonth()+n,1);render()}
 function calHTML(){
   const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),start=addDays(first,-first.getDay()),t=today();
-  const byDay={};S.agendamentos.filter(a=>a.status!=='cancelado').forEach(a=>(byDay[a.data]=byDay[a.data]||[]).push(a));
+  const V=visiveis();const byDay={};V.filter(a=>a.status!=='cancelado').forEach(a=>(byDay[a.data]=byDay[a.data]||[]).push(a));
   let cells='';
   for(let i=0;i<42;i++){const d=addDays(start,i);if(i%7===0&&i>=28&&d.getMonth()!==m)break;
     const k=ymd(d),L=byDay[k]||[];
-    cells+=`<div class="dy ${d.getMonth()!==m?'out':''} ${k===t?'today':''} ${k===selDay?'sel':''}" onclick="selDay='${k}';render()">${d.getDate()}<div class="dots">${L.slice(0,4).map(a=>`<i style="background:${k===selDay?'#fff':corDe(a)}"></i>`).join('')}</div></div>`}
-  const L=S.agendamentos.filter(a=>a.data===selDay).sort(byDT),at=L.filter(a=>a.status!=='cancelado');
+    cells+=`<div class="dy ${d.getMonth()!==m?'out':''} ${k===t?'today':''} ${k===selDay?'sel':''}" onclick="selDay='${k}';render()">${d.getDate()}<div class="dots">${L.slice(0,4).map(a=>`<i style="background:${k===selDay?'#fff':corV(a)}"></i>`).join('')}</div></div>`}
+  const L=V.filter(a=>a.data===selDay).sort(byDT),at=L.filter(a=>a.status!=='cancelado'),atp=at.filter(a=>!a._m);
   return `<div class="monthnav"><button onclick="mvCal(-1)">‹</button><div class="serif" style="font-size:20px">${MESES[m]} ${y}</div><button onclick="mvCal(1)">›</button></div>
   <div class="card" style="padding:10px"><div class="cal">${['D','S','T','Q','Q','S','S'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div></div>
   <h2 class="sec"><span>${capital(fmtLong(selDay))}</span><button class="btn sm" onclick="openForm(null,{data:'${selDay}'})">+ Novo</button></h2>
-  ${at.length?`<div class="dayinfo">${at.length} atendimento(s) · ${sum(at,pessoas)} pessoas${SEC()?'':' · '+money(sum(at,total))}</div>`:''}
-  ${L.length?L.map(a=>apItem(a)).join(''):'<div class="card empty">Dia livre 🌸</div>'}`;
+  ${at.length?`<div class="dayinfo">${at.length} atendimento(s)${atp.length&&!SEC()?' · seus: '+money(sum(atp,total)):''}</div>`:''}
+  ${L.length?L.map(a=>itemV(a)).join(''):'<div class="card empty">Dia livre 🌸</div>'}`;
 }
 function listHTML(){
   const t=today();
-  const exp=agView==='lista'?`<button class="btn ghost full" style="margin-top:12px" onclick="calExportAll()">📅 Enviar todos os próximos para a agenda do celular</button>`:'';
-  const L=agView==='lista'?S.agendamentos.filter(a=>a.data>=t&&a.status!=='cancelado').sort(byDT)
-    :S.agendamentos.filter(a=>a.data<t||a.status==='cancelado').sort((a,b)=>byDT(b,a)).slice(0,200);
+  const exp=agView==='lista'&&!SEC()?`<button class="btn ghost full" style="margin-top:12px" onclick="calExportAll()">📅 Enviar todos os próximos para a agenda do celular</button>`:'';
+  const V=visiveis();const L=agView==='lista'?V.filter(a=>a.data>=t&&a.status!=='cancelado').sort(byDT)
+    :V.filter(a=>a.data<t||a.status==='cancelado').sort((a,b)=>byDT(b,a)).slice(0,200);
   if(!L.length)return '<div class="card empty" style="margin-top:14px">Nada por aqui ainda.</div>';
   let out=exp,last='';
-  L.forEach(a=>{if(a.data!==last){out+=`<h2 class="sec">${capital(fmtLong(a.data))}</h2>`;last=a.data}out+=apItem(a)});
+  L.forEach(a=>{if(a.data!==last){out+=`<h2 class="sec">${capital(fmtLong(a.data))}</h2>`;last=a.data}out+=itemV(a)});
   return out;
 }
 
@@ -578,19 +654,38 @@ function clientes(){
     return{...c,n:at.length,gasto:sum(c.ags,pago),ult:at.filter(a=>a.data<=t).map(a=>a.data).sort().pop(),prox:at.filter(a=>a.data>t).map(a=>a.data).sort()[0]}
   }).sort((a,b)=>b.gasto-a.gasto||a.nome.localeCompare(b.nome));
 }
+function todasClientes(){const L=SEC()?[]:clientes();const nm=new Set(L.map(c=>c.nome.trim().toLowerCase()));
+  Object.values(FICHAS).forEach(f=>{const n=(f.nome||'').trim();if(!n||nm.has(n.toLowerCase()))return;nm.add(n.toLowerCase());L.push({nome:n,tel:f.telefone||'',ags:[],n:0,gasto:0,soFicha:true})});
+  return L}
+const fichaDe=(nome,tel)=>FICHAS[fichaId(nome,tel)]||Object.values(FICHAS).find(f=>(f.nome||'').trim().toLowerCase()===(nome||'').trim().toLowerCase());
+function fichaSheet(i){const c=CL[i];const f=fichaDe(c.nome,c.tel)||{};
+  F={_ficha:true,cliente:c.nome,telefone:c.tel||f.telefone||'',cabelo:f.cabelo?JSON.parse(JSON.stringify(f.cabelo)):{},pele:f.pele?JSON.parse(JSON.stringify(f.pele)):{}};
+  sheet(`<div class="grab"></div><div class="shead"><div><span class="pill" style="background:#f3ebe7;color:#7d5047">Ficha compartilhada</span><h3 class="serif" style="margin-top:6px">${esc(c.nome)}</h3></div><button class="x" onclick="closeSheet()">✕</button></div>
+    <p class="hint">A Driele e a Ana veem e editam esta ficha.</p>
+    <label class="f">WhatsApp</label><input id="fc_tel" type="tel" value="${esc(F.telefone)}">
+    <label class="f">💇‍♀️ Cabelo</label><div class="card" style="padding:4px 14px 12px" id="f_cab"></div>
+    <label class="f">💄 Pele</label><div class="card" style="padding:4px 14px 12px" id="f_pele"></div>
+    <button class="btn p full" style="margin-top:14px;padding:14px" onclick="salvarFichaSheet()">Salvar ficha</button>`);
+  drawCab();drawPele()}
+function salvarFichaSheet(){if(!CLOUD||!CLOUD.fichaPut)return toast('A ficha precisa da conexão com a nuvem');
+  const d={nome:F.cliente,telefone:val('fc_tel').trim(),atualizado:Date.now()};
+  if(cabTxt(F.cabelo)||F.cabelo.obs)d.cabelo=F.cabelo;if(peleTxt(F.pele)||F.pele.obs||F.pele.alergias)d.pele=F.pele;
+  CLOUD.fichaPut(fichaId(F.cliente,d.telefone),JSON.parse(JSON.stringify(d))).then(()=>{closeSheet();toast('Ficha salva ✓')}).catch(e=>toast('Erro: '+(e.code||e.message)))}
 function vCli(){return `<input id="cq" placeholder="🔎  Buscar por nome ou telefone" oninput="renderCliList()" style="margin-bottom:6px"><div id="clist"></div>`}
 function renderCliList(){
   const q=(val('cq')||'').toLowerCase();
-  CL=clientes().filter(c=>c.nome.toLowerCase().includes(q)||(c.tel||'').includes(q));
+  CL=todasClientes().filter(c=>c.nome.toLowerCase().includes(q)||(c.tel||'').includes(q));
   const ini=n=>n.trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase();
   document.getElementById('clist').innerHTML=`<h2 class="sec">${CL.length} cliente(s)</h2>`+(CL.length?CL.map((c,i)=>`
   <div class="card cli"><div class="av">${esc(ini(c.nome))}</div>
     <div class="info"><b>${esc(c.nome)}</b><small>${esc(c.tel||'sem telefone')}</small>
-    ${(()=>{const x=c.ags.filter(a=>a.cabelo&&cabTxt(a.cabelo)).sort((a,b)=>byDT(b,a))[0];return x?`<small>💇‍♀️ ${esc(cabTxt(x.cabelo))}</small>`:''})()}
-    <small>${c.n} atendimento(s)${SEC()?'':' · '+money(c.gasto)+' pagos'}${c.prox?` · próximo ${fmtShort(c.prox)}`:c.ult?` · último ${fmtShort(c.ult)}`:''}</small></div>
+    ${(()=>{const f=fichaDe(c.nome,c.tel);const x=c.ags.filter(a=>a.cabelo&&cabTxt(a.cabelo)).sort((a,b)=>byDT(b,a))[0];const cab=(f&&f.cabelo&&cabTxt(f.cabelo))||(x&&cabTxt(x.cabelo));const pl=f&&f.pele&&peleTxt(f.pele);
+      return (cab?`<small>💇‍♀️ ${esc(cab)}</small>`:'')+(pl?`<small>💄 ${esc(pl)}</small>`:'')+(f&&f.pele&&f.pele.alergias?`<small style="color:var(--red)">⚠️ Alergias: ${esc(f.pele.alergias)}</small>`:'')})()}
+    <small>${c.soFicha?'Ficha compartilhada':c.n+' atendimento(s)'+(SEC()?'':' · '+money(c.gasto)+' pagos')}${c.prox?` · próximo ${fmtShort(c.prox)}`:c.ult?` · último ${fmtShort(c.ult)}`:''}</small></div>
     <div style="display:flex;flex-direction:column;gap:6px">
       ${c.tel?`<button class="btn wa sm" onclick="openWa(CL[${i}].tel,'Olá, '+CL[${i}].nome.split(' ')[0]+'! 💖')">WhatsApp</button>`:''}
-      <button class="btn sm" onclick="openForm(null,{cliente:CL[${i}].nome,telefone:CL[${i}].tel||''})">Agendar</button></div>
+      <button class="btn sm" onclick="openForm(null,{cliente:CL[${i}].nome,telefone:CL[${i}].tel||''})">Agendar</button>
+      ${CLOUD&&!SEC()?`<button class="btn sm ghost" onclick="fichaSheet(${i})">Ficha</button>`:''}</div>
   </div>`).join(''):'<div class="card empty">Nenhuma cliente encontrada. As clientes aparecem aqui automaticamente quando você agenda.</div>');
 }
 
@@ -609,17 +704,25 @@ async function addMembro(){const u=val('eq_u').trim().toLowerCase(),n=val('eq_n'
       <p class="hint">A senha não fica guardada no app. Se ela esquecer, remova este acesso e crie outro.</p>`)}
   catch(x){toast(x.code==='auth/email-already-in-use'?'Esse usuário já existe — escolha outro nome de usuário':x.code==='permission-denied'?'Sem permissão no Firebase: publique as regras novas (firestore.rules) em Firestore → Regras e tente de novo com o mesmo usuário e senha':'Erro: '+(x.code||x.message))}
   finally{b.disabled=false;b.textContent='+ Criar acesso'}}
-async function remMembro(uid,nome){if(!await ask(`Remover o acesso de ${nome}? Ela não conseguirá mais entrar na agenda.`))return;CLOUD.remMembro(uid).then(()=>toast('Acesso removido')).catch(x=>toast('Erro: '+(x.code||x.message)))}
+async function remMembro(uid){const m=membro(uid);if(!m.uid)return;if(!await ask(`Remover o acesso de ${m.nome}? Ela não conseguirá mais entrar na agenda.`))return;CLOUD.remMembro(m).then(()=>toast('Acesso removido')).catch(x=>toast('Erro: '+(x.code||x.message)))}
+async function addProf(){const n=val('pf_n').trim(),e=val('pf_e').trim().toLowerCase(),s=val('pf_s'),c=val('pf_c');
+  if(!n)return toast('Informe o nome');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast('Informe o e-mail Google dela');
+  try{await CLOUD.addProf(e,n,s,c);toast('Convite criado ✓');
+    sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">Convite criado ✓</h3><button class="x" onclick="closeSheet()">✕</button></div>
+      <p class="hint" style="font-size:14px">Agora ${esc(n)} abre o app e toca em <b>Entrar com Google</b> usando <b>${esc(e)}</b>. Ela entra direto na agenda do atelier, com o financeiro dela separado.</p>
+      <button class="btn wa full" style="margin-top:12px" onclick="openWa('',${esc(JSON.stringify(`Oi, ${n}! Seu acesso ao app do ${BRAND} ${BRAND2} está pronto 💖\n\n🔗 ${location.origin+location.pathname}\n\nToque em "Entrar com Google" usando o e-mail ${e}.`))})">Enviar pelo WhatsApp</button>`)}
+  catch(x){toast('Erro: '+(x.code||x.message))}}
+async function remConvite(e){if(!await ask('Cancelar o convite de '+e+'?'))return;CLOUD.remConvite(e).then(()=>toast('Convite cancelado')).catch(x=>toast('Erro: '+(x.code||x.message)))}
 async function trocarSenha(){const p=val('ts_p');if(p.length<6)return toast('A senha precisa ter pelo menos 6 caracteres');
   try{await AUTH.trocarSenha(p);document.getElementById('ts_p').value='';toast('Senha alterada ✓')}catch(x){toast(x.code==='auth/requires-recent-login'?'Por segurança, saia e entre de novo antes de trocar a senha':'Erro: '+(x.code||x.message))}}
 function vAjSec(){return `<h2 class="sec">Sua conta</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>👩‍💼 ${esc(CLOUD.nome||'')}<br><small>Usuário: ${esc((CLOUD.email||'').replace('@'+EQ_DOM,''))} · secretária de ${esc(S.config.nome||CLOUD.negocio||'')}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
   <h2 class="sec">Trocar minha senha</h2><div class="card"><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>
   <p class="hint" style="margin:10px 4px">Você pode ver a agenda e criar agendamentos. Cada agendamento novo vai para a aprovação de ${esc(S.config.profissional||'Driele')}.</p>`}
 function vAj(){const c=S.config;if(SEC())return vAjSec();return `
-  <h2 class="sec">Seu negócio</h2><div class="card">
-    <label class="f" style="margin-top:0">Nome do negócio</label><input value="${esc(c.nome)}" onchange="setCfg('nome',this.value)">
+  <h2 class="sec">Seus dados</h2><div class="card">
+    ${CLOUD?`<p class="hint" style="margin:0 0 6px">${emoDe(ME())} ${EH_DONA()?'Administradora do atelier':'Profissional do atelier'} · seu financeiro é só seu</p>`:''}
     <label class="f">Seu nome (usado nas mensagens de WhatsApp)</label><input value="${esc(c.profissional)}" onchange="setCfg('profissional',this.value)">
-    <label class="f">Seu WhatsApp (para a secretária te avisar)</label><input type="tel" value="${esc(c.telefone||'')}" placeholder="(19) 99999-9999" onchange="setCfg('telefone',this.value)">
+    <label class="f">Seu WhatsApp (para te avisarem de novos agendamentos)</label><input type="tel" value="${esc(c.telefone||'')}" placeholder="(19) 99999-9999" onchange="setCfg('telefone',this.value)">
     <label class="f">Endereço do estúdio (vai nos lembretes)</label><input value="${esc(c.endereco||'')}" placeholder="Rua, número, bairro" onchange="setCfg('endereco',this.value)">
     <label class="f">Chave Pix (enviada nas cobranças)</label><input value="${esc(c.pix)}" placeholder="CPF, e-mail, celular ou chave aleatória" onchange="setCfg('pix',this.value)">
     <div class="two"><div><label class="f">Meta mensal (R$)</label><input type="number" value="${c.meta||''}" onchange="setCfg('meta',this.value)"></div>
@@ -629,13 +732,23 @@ function vAj(){const c=S.config;if(SEC())return vAjSec();return `
   <div class="card"><div class="bolha">${esc(preencher(c.msgLembrete||MSG_LEMBRETE,exemploMsg()))}</div><p class="hint" style="text-align:center">Prévia com ${exemploMsg().id?'o próximo atendimento':'um exemplo'}</p></div>
   <h2 class="sec"><span>Procedimentos e preços</span><button class="btn sm" onclick="procForm()">+ Novo</button></h2>
   <div class="card" style="padding:4px 16px">${S.procedimentos.map(p=>`<div class="lanc" style="cursor:pointer" onclick="procForm('${p.id}')"><div><i class="dot" style="background:${p.cor}"></i>${esc(p.nome)}<br><small style="margin-left:18px">${hm(p.duracao)} por pessoa</small></div><b>${money(p.preco)}</b></div>`).join('')||'<div class="empty">Nenhum procedimento.</div>'}</div>
-  <h2 class="sec">Equipe (secretária)</h2><div class="card">
-    ${CLOUD?`<p class="hint" style="margin:0 0 4px;font-size:13px">Crie um usuário e senha para a secretária. Ela verá só a agenda e poderá criar agendamentos, que chegam para você aprovar. Só você entra pelo Google com acesso completo.</p>
-    ${EQUIPE.map(m=>`<div class="lanc"><div>👩‍💼 ${esc(m.nome)}<br><small>Usuário: ${esc(m.usuario)}</small></div><button class="btn ghost sm" onclick="remMembro('${esc(m.uid)}','${esc(m.nome).replace(/'/g,'')}')">Remover</button></div>`).join('')}
+  ${CLOUD&&EH_DONA()?`<h2 class="sec">Equipe do atelier</h2><div class="card">
+    ${MEMBROS.filter(m=>m.uid!==ME()).map(m=>`<div class="lanc"><div>${m.papel==='secretaria'?'👩‍💼':(EMO[m.servico]||'✨')} ${esc(m.nome)}<br><small>${m.papel==='secretaria'?'Secretária · usuário: '+esc(m.usuario||''):'Profissional · '+esc(m.servico||'')+(m.email?' · '+esc(m.email):'')}</small></div><button class="btn ghost sm" onclick="remMembro('${esc(m.uid)}')">Remover</button></div>`).join('')}
+    ${CONVITES.map(cv=>`<div class="lanc"><div>⏳ ${esc(cv.nome)}<br><small>Convite pendente · ${esc(cv.email||'')}</small></div><button class="btn ghost sm" onclick="remConvite('${esc(cv.email||'')}')">Cancelar</button></div>`).join('')}
+    ${MEMBROS.filter(m=>m.uid!==ME()).length||CONVITES.length?'':'<p class="hint" style="margin:0">Ninguém além de você ainda.</p>'}
+  </div>
+  <h2 class="sec">Adicionar profissional</h2><div class="card">
+    <p class="hint" style="margin:0 0 4px;font-size:13px">Ela entra com o próprio Google, vê a agenda do atelier e tem o financeiro dela separado. Você não vê o financeiro dela, e ela não vê o seu.</p>
+    <div class="two"><div><label class="f">Nome</label><input id="pf_n" placeholder="Ex.: Ana Beatriz"></div><div><label class="f">E-mail Google</label><input id="pf_e" type="email" inputmode="email" autocapitalize="none" placeholder="nome@gmail.com"></div></div>
+    <div class="two"><div><label class="f">Serviço</label><select id="pf_s"><option value="maquiagem">💄 Maquiagem</option><option value="penteado">💇‍♀️ Penteado</option></select></div><div><label class="f">Cor na agenda</label><input id="pf_c" type="color" value="#8e5f55"></div></div>
+    <button class="btn full" style="margin-top:10px" onclick="addProf()">+ Convidar profissional</button>
+  </div>
+  <h2 class="sec">Adicionar secretária</h2><div class="card">
+    <p class="hint" style="margin:0 0 4px;font-size:13px">A secretária entra com usuário e senha (sem Google), vê a agenda e agenda para qualquer profissional, sempre com aprovação.</p>
     <label class="f">Nome</label><input id="eq_n" placeholder="Ex.: Paula">
     <div class="two"><div><label class="f">Usuário</label><input id="eq_u" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ex.: paula"></div><div><label class="f">Senha</label><input id="eq_p" placeholder="mín. 6 caracteres" autocomplete="off"></div></div>
-    <button class="btn full" id="eq_btn" style="margin-top:10px" onclick="addMembro()">+ Criar acesso</button>`:'<p class="hint" style="margin:0">Disponível quando você está conectada à nuvem.</p>'}
-  </div>
+    <button class="btn full" id="eq_btn" style="margin-top:10px" onclick="addMembro()">+ Criar acesso</button>
+  </div>`:''}
   ${CLOUD?`<h2 class="sec">Conta na nuvem</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>☁️ ${esc(CLOUD.email)}<br><small>${{ok:'Sincronizado',pend:'Salvando…',off:'Offline — sincroniza quando a internet voltar'}[syncState]}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
   <p class="hint" style="margin:8px 4px 0">Entre com este mesmo e-mail em outros celulares para ver e editar a mesma agenda em tempo real.</p>`:''}
   <h2 class="sec">Backup e dados</h2><div class="card">
@@ -678,14 +791,17 @@ let F=null;
 function openForm(id,pre={}){
   const a=id?JSON.parse(JSON.stringify(S.agendamentos.find(x=>x.id===id)))
     :{id:null,cliente:'',telefone:'',data:selDay>=today()?selDay:today(),hora:'09:00',local:'estudio',endereco:'',taxa:0,desconto:0,itens:[],pagamentos:[],status:'agendado',obs:'',...pre};
-  if(!a.itens.length&&S.procedimentos[0])a.itens.push(itemFrom(S.procedimentos[0]));
   F=a;F.tipo=F.tipo||'proprio';
+  F.alvo=id?ME():(pre.alvo||(SEC()?((PROFS()[0]||{}).uid||null):ME()));
+  const ped=pedidoModo();
+  if(!a.itens.length&&LP()[0])a.itens.push(itemFrom(LP()[0]));
   const aj=isAj(F),it0=aj&&F.itens[0]||{};
   sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">${id?'Editar':'Novo'} agendamento</h3><button class="x" onclick="closeSheet()">✕</button></div>
-  ${SEC()?`<div class="warn" style="margin-top:10px">⏳ Este agendamento vai para a aprovação de ${esc(S.config.profissional||'Driele')}.</div>`:''}
-  <div class="seg" id="f_tipo" style="margin-top:10px;${SEC()?'display:none':''}"><button class="${aj?'':'on'}" onclick="setTipo('proprio')">💇‍♀️ Meu atendimento</button><button class="${aj?'on':''}" onclick="setTipo('ajudante')">🤝 Como ajudante</button></div>
+  ${!id&&(MULTI()||SEC())?`<label class="f">Para quem é o agendamento?</label><div class="chips" id="f_alvo">${PROFS().map(p=>`<button type="button" class="chip ${p.uid===F.alvo?'on':''}" data-u="${p.uid}" onclick="setAlvo('${p.uid}')">${EMO[p.servico]||'✨'} ${esc(p.uid===ME()?'Eu ('+p.nome.split(' ')[0]+')':p.nome)}</button>`).join('')}</div>`:''}
+  <div id="f_pedwarn">${ped?`<div class="warn" style="margin-top:10px">⏳ Vai para a aprovação de ${esc(nomeDe(F.alvo))}.</div>`:''}</div>
+  <div class="seg" id="f_tipo" style="margin-top:10px;${ped?'display:none':''}"><button class="${aj?'':'on'}" onclick="setTipo('proprio')">💇‍♀️ Meu atendimento</button><button class="${aj?'on':''}" onclick="setTipo('ajudante')">🤝 Como ajudante</button></div>
   <label class="f" id="lbl_cli">${aj?'Penteadista que te chamou':'Cliente'}</label><input id="f_cli" list="dl_cli" value="${esc(a.cliente)}" placeholder="Nome da cliente" autocomplete="off" oninput="autoTel(this.value)">
-  <datalist id="dl_cli">${clientes().map(c=>`<option value="${esc(c.nome)}">`).join('')}</datalist>
+  <datalist id="dl_cli">${todasClientes().map(c=>`<option value="${esc(c.nome)}">`).join('')}</datalist>
   <label class="f" id="lbl_tel">${aj?'WhatsApp dela':'WhatsApp'}</label><input id="f_tel" type="tel" inputmode="tel" value="${esc(a.telefone)}" placeholder="(19) 99999-9999">
   <div class="two"><div><label class="f">Data</label><input id="f_data" type="date" value="${a.data}" oninput="upSum()"></div><div><label class="f">Horário</label><input id="f_hora" type="time" value="${a.hora}" oninput="upSum()"></div></div>
   <div id="f_ajud" style="display:${aj?'block':'none'}">
@@ -698,8 +814,11 @@ function openForm(id,pre={}){
   <div class="ihead"><span>Procedimento</span><span>Pessoas</span><span>R$/pessoa</span><span></span></div>
   <div id="f_itens"></div>
   <button class="btn sm ghost" onclick="addItem()">+ Adicionar procedimento</button>
-  <label class="f">Cabelo da cliente</label>
-  <div class="card" style="padding:4px 14px 12px" id="f_cab"></div>
+  <div id="f_cabbox"><label class="f">Cabelo da cliente</label>
+  <div class="card" style="padding:4px 14px 12px" id="f_cab"></div></div>
+  <div id="f_pelebox"><label class="f">Pele da cliente</label>
+  <div class="card" style="padding:4px 14px 12px" id="f_pele"></div></div>
+  <div id="f_pacbox"></div>
   </div>
   <label class="f">Local do atendimento</label>
   <div class="seg" id="f_local"><button class="${a.local!=='domicilio'?'on':''}" onclick="setLocal('estudio')">🏠 Estúdio</button><button class="${a.local==='domicilio'?'on':''}" onclick="setLocal('domicilio')">🚗 Domicílio / evento</button></div>
@@ -708,14 +827,53 @@ function openForm(id,pre={}){
     <label class="f">Taxa de deslocamento (R$)</label><input id="f_taxa" type="number" step="0.01" inputmode="decimal" value="${a.taxa||''}" oninput="upSum()">
   </div>
   <div class="two"><div id="f_descbox" style="display:${aj?'none':'block'}"><label class="f">Desconto (R$)</label><input id="f_desc" type="number" step="0.01" inputmode="decimal" value="${a.desconto||''}" oninput="upSum()"></div>
-  <div style="${SEC()?'display:none':''}"><label class="f">Status</label><select id="f_st">${Object.keys(ST).map(k=>`<option value="${k}" ${k===a.status?'selected':''}>${ST[k]}</option>`).join('')}</select></div></div>
-  ${SEC()?'':!id?`<label class="f">Sinal / pagamento já recebido</label><div class="two"><input id="f_sinal" type="number" step="0.01" inputmode="decimal" placeholder="R$ 0,00"><select id="f_forma">${FORMAS.map(f=>`<option>${f}</option>`).join('')}</select></div>`:`<p class="hint">Pagamentos são registrados na tela de detalhes do agendamento.</p>`}
+  <div id="f_stbox" style="${ped?'display:none':''}"><label class="f">Status</label><select id="f_st">${Object.keys(ST).map(k=>`<option value="${k}" ${k===a.status?'selected':''}>${ST[k]}</option>`).join('')}</select></div></div>
+  <div id="f_sinalbox" style="${ped?'display:none':''}">${!id?`<label class="f">Sinal / pagamento já recebido</label><div class="two"><input id="f_sinal" type="number" step="0.01" inputmode="decimal" placeholder="R$ 0,00"><select id="f_forma">${FORMAS.map(f=>`<option>${f}</option>`).join('')}</select></div>`:`<p class="hint">Pagamentos são registrados na tela de detalhes do agendamento.</p>`}</div>
   <label class="f">Observações</label><textarea id="f_obs" rows="2" placeholder="Ex.: cabelo longo, levar flores, evento às 19h">${esc(a.obs)}</textarea>
   <div class="sum" id="f_sum"></div><div id="f_warn"></div>
   <button class="btn p full" style="margin-top:14px;padding:14px" onclick="saveForm()">Salvar agendamento</button>`);
-  if(!aj){if(!F.cabelo)cabDeCliente(F.cliente);F._itensProp=F.itens}else F._itensProp=[itemFrom(S.procedimentos[0]||{id:'',nome:'Procedimento',preco:0,duracao:60})];
-  drawItens();drawCab();upSum();
+  if(!aj){if(!F.cabelo&&!F.pele)cabDeCliente(F.cliente);F._itensProp=F.itens}else F._itensProp=[itemFrom(LP()[0]||{id:'',nome:'Procedimento',preco:0,duracao:60})];
+  drawItens();drawCab();drawPele();ajustaServ();drawPac();upSum();
+  if(ped&&!PROCS[F.alvo])setAlvo(F.alvo);
 }
+const pedidoModo=()=>!!(F&&(SEC()||(F.alvo&&F.alvo!==ME())));
+const LP=()=>pedidoModo()?(PROCS[F.alvo]||[]):S.procedimentos;
+const servAlvo=()=>(membro(F.alvo).servico)||(F.alvo===ME()&&CLOUD&&CLOUD.servico)||'penteado';
+const meuNome=()=>membro(ME()).nome||(CLOUD&&CLOUD.nome)||S.config.profissional||'';
+function ajustaServ(){const mq=servAlvo()==='maquiagem';const a=document.getElementById('f_cabbox'),b=document.getElementById('f_pelebox');if(a)a.style.display=mq?'none':'block';if(b)b.style.display=mq?'block':'none'}
+async function setAlvo(u){F.alvo=u;const ped=pedidoModo();
+  document.querySelectorAll('#f_alvo .chip').forEach(c=>c.classList.toggle('on',c.dataset.u===u));
+  document.getElementById('f_pedwarn').innerHTML=ped?`<div class="warn" style="margin-top:10px">⏳ Vai para a aprovação de ${esc(nomeDe(u))}.</div>`:'';
+  ['f_tipo','f_stbox','f_sinalbox'].forEach(k=>{const e=document.getElementById(k);if(e)e.style.display=ped?'none':''});
+  if(ped&&isAj(F))setTipo('proprio');
+  if(ped&&!PROCS[u]){document.getElementById('f_itens').innerHTML='<p class="hint">Carregando serviços…</p>';
+    try{PROCS[u]=await CLOUD.procsDe(u)}catch(e){PROCS[u]=[];toast('Não foi possível carregar os serviços: '+(e.code||e.message))}}
+  if(F.alvo!==u)return;
+  F.itens=LP()[0]?[itemFrom(LP()[0])]:[];F._itensProp=F.itens;
+  ajustaServ();drawPac();drawItens();upSum()}
+function drawPele(){const c=F.pele||{},g=(k,t,multi)=>`<div class="cabg">${t}${multi?' (pode marcar vários)':''}</div><div class="chips">${PELE[k].map(o=>{const on=multi?(c.extras||[]).includes(o):c[k]===o;return `<button type="button" class="chip ${on?'on':''}" onclick="togPele('${k}','${o}')">${o}</button>`}).join('')}</div>`;
+  const el=document.getElementById('f_pele');if(!el)return;
+  el.innerHTML=g('tipo','Tipo de pele')+g('tom','Tom de pele')+g('extras','Preferências',1)+`<div class="cabg">Alergias</div><input id="f_alerg" value="${esc(c.alergias||'')}" placeholder="Ex.: alergia a cílios, látex, algum produto" oninput="F.pele=F.pele||{};F.pele.alergias=this.value">
+    <div class="cabg">Tom de base / observação</div><input id="f_peleobs" value="${esc(c.obs||'')}" placeholder="Ex.: base Ruby Rose L4, pele sensível ao redor dos olhos" oninput="F.pele=F.pele||{};F.pele.obs=this.value">`}
+function togPele(k,o){const c=F.pele=F.pele||{};if(k==='extras'){c.extras=c.extras||[];c.extras=c.extras.includes(o)?c.extras.filter(x=>x!==o):[...c.extras,o]}else c[k]=c[k]===o?'':o;drawPele()}
+function drawPac(){const el=document.getElementById('f_pacbox');if(!el)return;
+  const outras=PROFS().filter(p=>p.uid!==ME());
+  if(F.id||pedidoModo()||!outras.length||isAj(F)){el.innerHTML='';return}
+  const P=F.pac;
+  if(!P||!P.on){el.innerHTML=`<button type="button" class="btn ghost full" style="margin-top:14px" onclick="pacOn()">💍 Incluir serviço de outra profissional (pacote)</button>`;return}
+  const L=PROCS[P.alvo]||[];
+  el.innerHTML=`<div class="card aprov" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b>💍 Pacote</b><button class="x" onclick="F.pac=null;drawPac()">✕</button></div>
+    <p class="hint" style="margin-top:2px">Cria também o horário da outra profissional para a mesma cliente (ela aprova).</p>
+    <div class="chips" style="margin-top:8px">${outras.map(p=>`<button type="button" class="chip ${p.uid===P.alvo?'on':''}" onclick="pacAlvo('${p.uid}')">${EMO[p.servico]||'✨'} ${esc(p.nome)}</button>`).join('')}</div>
+    <div class="two"><div><label class="f">Serviço</label><select id="pc_proc" onchange="F.pac.procId=this.value">${L.length?L.map(x=>`<option value="${x.id}" ${x.id===P.procId?'selected':''}>${esc(x.nome)}</option>`).join(''):'<option>Carregando…</option>'}</select></div>
+    <div><label class="f">Pessoas</label><input id="pc_qtd" type="number" min="1" value="${P.qtd||1}" oninput="F.pac.qtd=Math.max(1,+this.value||1)"></div></div>
+    <label class="f">Horário dela</label><input id="pc_hora" type="time" value="${P.hora||fim(F)}" oninput="F.pac.hora=this.value">
+    <p class="hint">Dica: a maquiagem costuma ser antes do penteado.</p></div>`}
+async function pacOn(){const o=PROFS().filter(p=>p.uid!==ME())[0];F.pac={on:true,alvo:o.uid,qtd:pessoas(F)||1,hora:fim(F)};drawPac();await pacAlvo(o.uid)}
+async function pacAlvo(u){F.pac.alvo=u;if(!PROCS[u]){try{PROCS[u]=await CLOUD.procsDe(u)}catch(e){PROCS[u]=[]}}F.pac.procId=(PROCS[u][0]||{}).id;drawPac()}
+function salvarFicha(a){if(!CLOUD||!CLOUD.fichaPut||isAj(a)||!a.cliente)return;const d={nome:a.cliente,atualizado:Date.now()};
+  if(a.telefone)d.telefone=a.telefone;if(a.cabelo)d.cabelo=a.cabelo;if(a.pele)d.pele=a.pele;
+  CLOUD.fichaPut(fichaId(a.cliente,a.telefone),JSON.parse(JSON.stringify(d))).catch(e=>console.warn('ficha',e))}
 function setTipo(t){F.tipo=t;const aj=t==='ajudante';
   document.querySelectorAll('#f_tipo button').forEach((b,i)=>b.classList.toggle('on',(i===1)===aj));
   document.getElementById('f_ajud').style.display=aj?'block':'none';document.getElementById('f_prop').style.display=aj?'none':'block';
@@ -731,19 +889,21 @@ function drawCab(){const c=F.cabelo||{},g=(k,t,multi)=>`<div class="cabg">${t}${
   document.getElementById('f_cab').innerHTML=g('tipo','Tipo')+g('comp','Comprimento')+g('vol','Espessura / volume')+g('extras','Detalhes',1)+`<div class="cabg">Observação sobre o cabelo</div><input id="f_cabobs" value="${esc(c.obs||'')}" placeholder="Ex.: muito volume na nuca, fios danificados" oninput="F.cabelo=F.cabelo||{};F.cabelo.obs=this.value">`}
 function togCab(k,o){const c=F.cabelo=F.cabelo||{};if(k==='extras'){c.extras=c.extras||[];c.extras=c.extras.includes(o)?c.extras.filter(x=>x!==o):[...c.extras,o]}else c[k]=c[k]===o?'':o;drawCab()}
 function cabDeCliente(nome){const n=(nome||'').trim().toLowerCase();if(!n)return false;
+  const fc=Object.values(FICHAS).find(f=>(f.nome||'').trim().toLowerCase()===n);
+  if(fc&&(fc.cabelo||fc.pele)){if(fc.cabelo&&!cabTxt(F.cabelo))F.cabelo=JSON.parse(JSON.stringify(fc.cabelo));if(fc.pele&&!peleTxt(F.pele))F.pele=JSON.parse(JSON.stringify(fc.pele));return true}
   const ant=S.agendamentos.filter(a=>a.id!==F.id&&a.cabelo&&cabTxt(a.cabelo)&&a.cliente.trim().toLowerCase()===n).sort((a,b)=>byDT(b,a))[0];
   if(ant){F.cabelo=JSON.parse(JSON.stringify(ant.cabelo));return true}return false}
 function drawItens(){
   document.getElementById('f_itens').innerHTML=F.itens.map((i,k)=>`<div class="itemrow">
-    <select onchange="setItemProc(${k},this.value)">${S.procedimentos.some(p=>p.id===i.procId)?'':`<option selected>${esc(i.nome)}</option>`}${S.procedimentos.map(p=>`<option value="${p.id}" ${p.id===i.procId?'selected':''}>${esc(p.nome)}</option>`).join('')}</select>
+    <select onchange="setItemProc(${k},this.value)">${LP().some(p=>p.id===i.procId)?'':`<option selected>${esc(i.nome)}</option>`}${LP().map(p=>`<option value="${p.id}" ${p.id===i.procId?'selected':''}>${esc(p.nome)}</option>`).join('')}</select>
     <input type="number" min="1" inputmode="numeric" value="${i.qtd}" oninput="F.itens[${k}].qtd=Math.max(0,+this.value||0);upSum()">
     <input type="number" step="0.01" inputmode="decimal" value="${i.preco}" oninput="F.itens[${k}].preco=+this.value||0;upSum()">
     <button class="x" onclick="F.itens.splice(${k},1);drawItens();upSum()">✕</button></div>`).join('')||'<p class="hint" style="margin-bottom:8px">Adicione ao menos um procedimento.</p>';
 }
-function setItemProc(k,id){const p=S.procedimentos.find(x=>x.id===id);if(p)F.itens[k]={...itemFrom(p),qtd:F.itens[k].qtd};drawItens();upSum()}
-function addItem(){F.itens.push(itemFrom(S.procedimentos[0]||{id:'',nome:'Procedimento',preco:0,duracao:60}));drawItens();upSum()}
+function setItemProc(k,id){const p=LP().find(x=>x.id===id);if(p)F.itens[k]={...itemFrom(p),qtd:F.itens[k].qtd};drawItens();upSum()}
+function addItem(){F.itens.push(itemFrom(LP()[0]||{id:'',nome:'Procedimento',preco:0,duracao:60}));drawItens();upSum()}
 function setLocal(v){F.local=v;document.querySelectorAll('#f_local button').forEach((b,i)=>b.classList.toggle('on',(i===1)===(v==='domicilio')));document.getElementById('f_dom').style.display=v==='domicilio'?'block':'none';upSum()}
-function autoTel(n){if(!cabTxt(F.cabelo)&&cabDeCliente(n)){drawCab();toast('Cabelo preenchido com o último atendimento')}const t=document.getElementById('f_tel');if(t.value)return;const c=clientes().find(c=>c.nome.toLowerCase()===n.trim().toLowerCase());if(c&&c.tel)t.value=c.tel}
+function autoTel(n){if(!cabTxt(F.cabelo)&&!peleTxt(F.pele)&&cabDeCliente(n)){drawCab();drawPele();toast('Ficha da cliente preenchida')}const t=document.getElementById('f_tel');if(t.value)return;const c=todasClientes().find(c=>c.nome.toLowerCase()===n.trim().toLowerCase());if(c&&c.tel)t.value=c.tel}
 function upSum(){
   F.hora=val('f_hora')||F.hora;F.data=val('f_data')||F.data;F.taxa=F.local==='domicilio'?(+val('f_taxa')||0):0;
   const aj=isAj(F);if(aj){F.itens=itensAj();F.desconto=0}else{F.itens=F._itensProp||F.itens;F.desconto=+val('f_desc')||0}
@@ -756,9 +916,11 @@ function upSum(){
     ${F.desconto?`<div><span>Desconto</span><span>− ${money(F.desconto)}</span></div>`:''}
     <div class="tot"><span>${aj?'Total a receber':'Total a cobrar'}</span><span>${money(tot)}</span></div>
     ${pct&&!F.id&&!aj?`<div style="color:var(--muted);font-size:13px"><span>Sinal sugerido (${pct}%)</span><span>${money(tot*pct/100)}</span></div>`:''}`;
-  const c=conflito(F);
+  const c=pedidoModo()?conflitoM(F):conflito(F);
   document.getElementById('f_warn').innerHTML=c?`<div class="warn">⚠️ Conflito de horário com ${esc(c.cliente)} (${c.hora}–${fim(c)})</div>`:'';
 }
+function conflitoM(a){const ini=toMin(a.hora),f=ini+Math.max(1,duracao(a));
+  return MIRROR.map(m=>({...m,itens:[{qtd:1,duracao:+m.dur||0,preco:0}]})).find(b=>b.prof===a.alvo&&b.status!=='cancelado'&&b.data===a.data&&toMin(b.hora)<f&&ini<toMin(b.hora)+Math.max(1,+b.dur||1))}
 function conflito(a){const ini=toMin(a.hora),f=ini+Math.max(1,duracao(a));
   return S.agendamentos.find(b=>b.id!==a.id&&b.status!=='cancelado'&&b.data===a.data&&toMin(b.hora)<f&&ini<toMin(b.hora)+Math.max(1,duracao(b)))}
 async function saveForm(){
@@ -767,20 +929,35 @@ async function saveForm(){
   const ajs=isAj(F);
   if(ajs){F.evento=val('f_evento').trim();delete F.cabelo;if(!val('f_fim'))return toast('Informe o horário de término');if(!(F.itens[0].preco>0)&&!await ask('Salvar sem valor combinado?'))return}else delete F.evento;
   if(F.cabelo){F.cabelo.extras=F.cabelo.extras||[];if(!cabTxt(F.cabelo)&&!F.cabelo.obs)delete F.cabelo}
+  if(F.pele){F.pele.extras=F.pele.extras||[];if(!peleTxt(F.pele)&&!F.pele.obs&&!F.pele.alergias)delete F.pele}
+  if(servAlvo()==='maquiagem')delete F.cabelo;else delete F.pele;
   F.itens=F.itens.filter(i=>i.qtd>0);
   if(!F.cliente)return toast(ajs?'Informe o nome da penteadista':'Informe o nome da cliente');
   if(!F.data||!F.hora)return toast('Informe data e horário');
   if(!F.itens.length){drawItens();return toast('Adicione ao menos um procedimento')}
-  const c=conflito(F);if(c&&!await ask(`Já existe atendimento de ${c.cliente} das ${c.hora} às ${fim(c)}. Salvar mesmo assim?`))return;
+  const ped=pedidoModo();
+  const c=ped?conflitoM(F):conflito(F);if(c&&!await ask(`Já existe atendimento de ${c.cliente} das ${c.hora} às ${ped?fimM(c):fim(c)}. Salvar mesmo assim?`))return;
   delete F._itensProp;
-  if(SEC()){F.status='pendente';F.pagamentos=[];F.tipo='proprio';F.criadoPorUid=CLOUD.uid;F.criadoPorNome=CLOUD.nome||'Secretária';delete F.criadoPorEmail}
+  if(ped){const alvo=F.alvo,doc=JSON.parse(JSON.stringify(F));delete doc.alvo;delete doc.pac;delete doc.criadoPorEmail;
+    Object.assign(doc,{id:uid(),criado:new Date().toISOString(),status:'pendente',pagamentos:[],tipo:'proprio',criadoPorUid:ME(),criadoPorNome:meuNome()});
+    try{await CLOUD.pedido(alvo,doc,espelho(doc,alvo))}catch(e){return toast('Erro ao enviar: '+(e.code||e.message))}
+    salvarFicha(doc);if(!MIRROR.some(m=>m.id===doc.id))MIRROR.push(espelho(doc,alvo));
+    selDay=doc.data;const dd=parseD(doc.data);calM=new Date(dd.getFullYear(),dd.getMonth(),1);
+    closeSheet();render();toast('Enviado para a aprovação de '+nomeDe(alvo)+' ✓');setTimeout(()=>openMirror(doc.id),300);return}
+  const pac=F.pac&&F.pac.on&&!F.id&&!isAj(F)?F.pac:null;delete F.pac;delete F.alvo;
+  if(pac){const pr=(PROCS[pac.alvo]||[]).find(x=>x.id===pac.procId);
+    if(pr){const pid=uid();F.pacoteId=pid;
+      const doc={id:uid(),cliente:F.cliente,telefone:F.telefone,data:F.data,hora:pac.hora||fim(F),local:F.local,endereco:F.endereco||'',taxa:0,desconto:0,
+        itens:[{...itemFrom(pr),qtd:pac.qtd||1}],pagamentos:[],status:'pendente',obs:'💍 Pacote com '+meuNome()+(F.obs?' — '+F.obs:''),tipo:'proprio',pacoteId:pid,
+        criadoPorUid:ME(),criadoPorNome:meuNome(),criado:new Date().toISOString()};
+      CLOUD.pedido(pac.alvo,doc,espelho(doc,pac.alvo)).then(()=>toast('💍 Pacote enviado para '+nomeDe(pac.alvo)+' aprovar')).catch(e=>toast('Erro no pacote: '+(e.code||e.message)))}}
   if(!F.id){F.id=uid();F.criado=new Date().toISOString();const s=+val('f_sinal')||0;
     if(s>0)F.pagamentos.push({id:uid(),data:today(),valor:s,forma:val('f_forma'),tipo:s>=total(F)?'Integral':'Sinal'});
     S.agendamentos.push(F)}
   else{const i=S.agendamentos.findIndex(x=>x.id===F.id);const old=S.agendamentos[i];if(old&&(old.data!==F.data||old.hora!==F.hora))delete F.lembrete;S.agendamentos[i]=F}
   save();selDay=F.data;const d=parseD(F.data);calM=new Date(d.getFullYear(),d.getMonth(),1);
+  salvarFicha(F);
   const id=F.id;closeSheet();render();
-  if(SEC()){toast('Enviado para aprovação ✓');setTimeout(()=>openDetail(id),250);return}
   toast('Agendamento salvo ✓');setTimeout(()=>openDetail(id),250);
 }
 
@@ -795,6 +972,8 @@ function openDetail(id){
     <div class="info-l"><span>${a.local==='domicilio'?'🚗':'🏠'}</span><span>${a.local==='domicilio'?'Domicílio / evento'+(a.endereco?`<br><a class="link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.endereco)}">${esc(a.endereco)}</a>`:''):'No estúdio'}</span></div>
     ${a.telefone?`<div class="info-l"><span>📞</span><span><a class="link" href="tel:${esc(a.telefone.replace(/[^\d+]/g,''))}">${esc(a.telefone)}</a></span></div>`:''}
     ${a.cabelo&&(cabTxt(a.cabelo)||a.cabelo.obs)?`<div class="info-l"><span>💇‍♀️</span><span>${esc(cabTxt(a.cabelo))}${a.cabelo.obs?`<br><small style="color:var(--muted)">${esc(a.cabelo.obs)}</small>`:''}</span></div>`:''}
+    ${a.pele&&(peleTxt(a.pele)||a.pele.obs||a.pele.alergias)?`<div class="info-l"><span>💄</span><span>${esc(peleTxt(a.pele))}${a.pele.alergias?`<br><b style="color:var(--red)">⚠️ Alergias: ${esc(a.pele.alergias)}</b>`:''}${a.pele.obs?`<br><small style="color:var(--muted)">${esc(a.pele.obs)}</small>`:''}</span></div>`:''}
+    ${a.pacoteId?`<div class="info-l"><span>💍</span><span>Pacote${(()=>{const o=MIRROR.find(m=>m.pacoteId===a.pacoteId&&m.id!==a.id);return o?` com ${esc(o.profNome||'')} às ${o.hora}`:''})()}</span></div>`:''}
     ${a.obs?`<div class="info-l"><span>📝</span><span>${esc(a.obs)}</span></div>`:''}
   </div>
   <div class="sum">
@@ -966,6 +1145,7 @@ function evTitulo(a){if(isAj(a))return `🤝 Ajudante — ${a.cliente}${a.evento
 function evDesc(a){const s=saldo(a);let t=a.itens.map(i=>`${i.qtd}× ${i.nome} — ${money(i.qtd*i.preco)}`).join('\n');
   t+=`\n\nTotal: ${money(total(a))}\nPago: ${money(pago(a))}`+(s>0?`\nFalta receber: ${money(s)}`:'\nQuitado ✓');
   if(a.cabelo&&(cabTxt(a.cabelo)||a.cabelo.obs))t+=`\nCabelo: ${[cabTxt(a.cabelo),a.cabelo.obs].filter(Boolean).join(' — ')}`;
+  if(a.pele&&(peleTxt(a.pele)||a.pele.alergias))t+=`\nPele: ${[peleTxt(a.pele),a.pele.alergias&&'Alergias: '+a.pele.alergias].filter(Boolean).join(' — ')}`;
   if(a.telefone)t+=`\nWhatsApp: ${a.telefone}`;if(a.obs)t+=`\n\nObs.: ${a.obs}`;return t}
 const evLocal=a=>a.local==='domicilio'?(a.endereco||'Domicílio da cliente'):(S.config.endereco||S.config.nome||'Estúdio');
 function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
@@ -1043,39 +1223,63 @@ if(cfg&&cfg.apiKey){
         try{return await A.signInWithPopup(auth,pv)}catch(e){
           if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code))return A.signInWithRedirect(auth,pv);throw e}}};
     A.getRedirectResult(auth).catch(e=>{showLogin('form');document.getElementById('lErr').textContent=AERR[e.code]||('Erro: '+e.code)});
+    const D=(...p)=>F.doc(db,...p);
+    async function ler(ref){try{return await F.getDocFromServer(ref)}catch(e){try{return await F.getDoc(ref)}catch(_){return null}}}
     A.onAuthStateChanged(auth,async u=>{
       if(!u){cloudLogout();return}
       showLogin('loading');
-      const email=(u.email||'').toLowerCase(),ehEquipe=email.endsWith('@equipe.penteados.app');let owner=u.uid,papel='dona',negocio='',nomeConv='';
-      try{const cr=F.doc(db,'convites',u.uid);let s;try{s=await F.getDocFromServer(cr)}catch(e){s=await F.getDoc(cr)}
-        if(s.exists()&&s.data().owner&&s.data().owner!==u.uid){owner=s.data().owner;papel='secretaria';negocio=s.data().negocio||'';nomeConv=s.data().nome||''}}catch(e){}
-      if(ehEquipe&&papel!=='secretaria'){await A.signOut(auth);showLogin('form');document.getElementById('lErr').textContent='Este acesso foi removido. Fale com a Driele.';return}
-      const base=['penteados',owner],cref=F.doc(db,...base,'meta','config');
-      const cols=papel==='dona'?['agendamentos','despesas','procedimentos']:['agendamentos','procedimentos'];
-      cloudLogin({email:u.email,uid:u.uid,nome:u.displayName||nomeConv||'',papel,negocio,cols,
+      const email=(u.email||'').toLowerCase(),ehEquipe=email.endsWith('@equipe.penteados.app');
+      let vin=null,novoProf=null;const vs=await ler(D('vinculo',u.uid));if(vs&&vs.exists())vin=vs.data();
+      if(!vin){
+        const cs=await ler(D('convites',u.uid));
+        if(cs&&cs.exists()&&cs.data().owner){vin={at:cs.data().owner,papel:'secretaria',nome:cs.data().nome||u.displayName||''};
+          try{const b=F.writeBatch(db);b.set(D('vinculo',u.uid),vin);b.set(D('atelier',vin.at,'membros',u.uid),{uid:u.uid,nome:vin.nome,papel:'secretaria',usuario:email.split('@')[0]});await b.commit()}catch(e){console.warn('vinculo secretaria',e)}}
+        else if(!ehEquipe&&email){const ce=await ler(D('convitesEmail',email));
+          if(ce&&ce.exists()&&ce.data().at){const c=ce.data();novoProf=c;vin={at:c.at,papel:'prof',nome:c.nome||u.displayName||'',servico:c.servico||'maquiagem'};
+            try{const b=F.writeBatch(db);b.set(D('vinculo',u.uid),vin);b.set(D('atelier',c.at,'membros',u.uid),{uid:u.uid,nome:vin.nome,papel:'prof',servico:vin.servico,cor:c.cor||'#a8736a',email});b.delete(D('convitesEmail',email));await b.commit()}catch(e){console.warn('vinculo prof',e)}}}
+        if(!vin&&ehEquipe){await A.signOut(auth);showLogin('form');document.getElementById('lErr').textContent='Este acesso foi removido. Fale com a Driele.';return}
+        if(!vin){vin={at:u.uid,papel:'dona',nome:u.displayName||''};
+          try{const b=F.writeBatch(db);b.set(D('vinculo',u.uid),vin);b.set(D('atelier',u.uid,'membros',u.uid),{uid:u.uid,nome:S.config.profissional||u.displayName||'',papel:'dona',servico:'penteado',cor:'#b5627a',email});await b.commit()}catch(e){console.warn('vinculo dona',e)}}
+      }
+      const at=vin.at,papel=vin.papel,temEspaco=papel!=='secretaria';
+      const base=['penteados',u.uid],cref=temEspaco?D(...base,'meta','config'):D('penteados',at,'meta','config');
+      const own=['agendamentos','despesas','procedimentos'];
+      const cols=temEspaco?[...own,'mirror','membros']:['mirror','membros'];
+      cloudLogin({email:u.email,uid:u.uid,nome:u.displayName||vin.nome||'',papel,at,novoProf,cols,servico:vin.servico,
         async addMembro(usuario,nome,senha){
           const app2=initializeApp(cfg,'cadastro-'+Date.now()),auth2=A.initializeAuth(app2,{persistence:A.inMemoryPersistence});
           const em=usuario+'@equipe.penteados.app';let cred;
           try{cred=await A.createUserWithEmailAndPassword(auth2,em,senha)}
-          catch(e){if(e.code!=='auth/email-already-in-use')throw e;
-            // usuário já criado numa tentativa anterior: com a mesma senha, reaproveita
-            try{cred=await A.signInWithEmailAndPassword(auth2,em,senha)}catch(_){throw e}}
+          catch(e){if(e.code!=='auth/email-already-in-use')throw e;try{cred=await A.signInWithEmailAndPassword(auth2,em,senha)}catch(_){throw e}}
           try{await A.updateProfile(cred.user,{displayName:nome})}catch(e){}
           const nu=cred.user.uid;await A.signOut(auth2);
           const b=F.writeBatch(db);
-          b.set(F.doc(db,...base,'equipe',nu),{uid:nu,usuario,nome,papel:'secretaria',criado:Date.now()});
-          b.set(F.doc(db,'convites',nu),{owner:u.uid,negocio:S.config.nome||'',nome});await b.commit()},
-        async fotoGet(ag,s){const r=F.doc(db,...base,'fotos',ag+'_'+s);let d;try{d=await F.getDoc(r)}catch(e){d=await F.getDocFromServer(r)}return d.exists()?d.data().img:null},
-        fotoPut:(ag,s,img)=>F.setDoc(F.doc(db,...base,'fotos',ag+'_'+s),{agId:ag,slot:s,img,criado:Date.now(),por:u.uid}),
-        fotoDel:(ag,s)=>F.deleteDoc(F.doc(db,...base,'fotos',ag+'_'+s)),
-        async remMembro(id){const b=F.writeBatch(db);b.delete(F.doc(db,...base,'equipe',id));b.delete(F.doc(db,'convites',id));await b.commit()},
-        async hasData(){if(papel!=='dona')return true;try{return(await F.getDocFromServer(cref)).exists()}catch(e){try{return(await F.getDoc(cref)).exists()}catch(_){return null}}},
+          b.set(D('convites',nu),{owner:u.uid,negocio:BRAND,nome});
+          b.set(D('vinculo',nu),{at:u.uid,papel:'secretaria',nome});
+          b.set(D('atelier',u.uid,'membros',nu),{uid:nu,nome,papel:'secretaria',usuario});await b.commit()},
+        addProf:(em,nome,servico,cor)=>F.setDoc(D('convitesEmail',em.trim().toLowerCase()),{at:u.uid,nome,servico,cor,email:em.trim().toLowerCase()}),
+        remConvite:em=>F.deleteDoc(D('convitesEmail',em)),
+        async remMembro(m){const b=F.writeBatch(db);b.delete(D('atelier',at,'membros',m.uid));b.delete(D('vinculo',m.uid));if(m.papel==='secretaria')b.delete(D('convites',m.uid));await b.commit()},
+        async fotoGet(ag,s,prof){const r=D('penteados',prof||u.uid,'fotos',ag+'_'+s);let d;try{d=await F.getDoc(r)}catch(e){d=await F.getDocFromServer(r)}return d.exists()?d.data().img:null},
+        fotoPut:(ag,s,img,prof)=>F.setDoc(D('penteados',prof||u.uid,'fotos',ag+'_'+s),{agId:ag,slot:s,img,criado:Date.now(),por:u.uid}),
+        fotoDel:(ag,s,prof)=>F.deleteDoc(D('penteados',prof||u.uid,'fotos',ag+'_'+s)),
+        async procsDe(p){const s=await F.getDocs(F.collection(db,'penteados',p,'procedimentos'));return s.docs.map(d=>d.data()).sort((a,b)=>(a.ord??0)-(b.ord??0))},
+        async cfgDe(p){const s=await ler(D('penteados',p,'meta','config'));return s&&s.exists()?s.data():{}},
+        async pedido(p,ag,mir){const b=F.writeBatch(db);b.set(D('penteados',p,'agendamentos',ag.id),ag);b.set(D('atelier',at,'agenda',ag.id),mir);await b.commit()},
+        async delPedido(p,id){const b=F.writeBatch(db);b.delete(D('penteados',p,'agendamentos',id));b.delete(D('atelier',at,'agenda',id));await b.commit()},
+        async mirrorWrite(ops){for(let i=0;i<ops.length;i+=450){const b=F.writeBatch(db);ops.slice(i,i+450).forEach(([t,id,d])=>{const r=D('atelier',at,'agenda',id);t==='del'?b.delete(r):b.set(r,d)});await b.commit()}},
+        fichaPut:(id,d)=>F.setDoc(D('atelier',at,'clientes',id),d,{merge:true}),
+        async hasData(){if(!temEspaco)return true;try{return(await F.getDocFromServer(cref)).exists()}catch(e){try{return(await F.getDoc(cref)).exists()}catch(_){return null}}},
         async write(ops){for(let i=0;i<ops.length;i+=450){const b=F.writeBatch(db);
-          ops.slice(i,i+450).forEach(([t,c,id,d])=>{const r=F.doc(db,...base,c,id);t==='del'?b.delete(r):b.set(r,d)});await b.commit()}},
-        listen(cb){const subs=cols.map(c=>F.onSnapshot(F.collection(db,...base,c),{includeMetadataChanges:true},
-            s=>cb(c,s.docs.map(d=>d.data()),s.metadata,s.docChanges().length>0),e=>cb('erro',e)));
-          subs.push(F.onSnapshot(cref,{includeMetadataChanges:true},s=>{if(s.exists())cb("config",s.data(),s.metadata,true)},e=>cb('erro',e)));
-          if(papel==='dona')subs.push(F.onSnapshot(F.collection(db,...base,'equipe'),s=>cb('equipe',s.docs.map(d=>d.data())),e=>console.warn('equipe',e)));
+          ops.slice(i,i+450).forEach(([t,c,id,d])=>{const r=D(...base,c,id);t==='del'?b.delete(r):b.set(r,d)});await b.commit()}},
+        listen(cb){const subs=[];
+          if(temEspaco)own.forEach(c=>subs.push(F.onSnapshot(F.collection(db,...base,c),{includeMetadataChanges:true},
+            s=>cb(c,s.docs.map(d=>d.data()),s.metadata,s.docChanges().length>0),e=>cb('erro',e))));
+          subs.push(F.onSnapshot(cref,{includeMetadataChanges:true},s=>{if(s.exists())cb("config",s.data(),s.metadata,true)},e=>console.warn('config',e)));
+          subs.push(F.onSnapshot(F.collection(db,'atelier',at,'agenda'),{includeMetadataChanges:true},s=>cb('mirror',s.docs.map(d=>d.data()),s.metadata,s.docChanges().length>0),e=>cb('erroAt',e,'mirror')));
+          subs.push(F.onSnapshot(F.collection(db,'atelier',at,'membros'),s=>cb('membros',s.docs.map(d=>d.data()),s.metadata,true),e=>cb('erroAt',e,'membros')));
+          subs.push(F.onSnapshot(F.collection(db,'atelier',at,'clientes'),s=>cb('fichas',s.docs.map(d=>({...d.data(),_id:d.id})),s.metadata,true),e=>console.warn('fichas',e)));
+          if(papel==='dona')subs.push(F.onSnapshot(F.query(F.collection(db,'convitesEmail'),F.where('at','==',u.uid)),s=>cb('convites',s.docs.map(d=>d.data()),s.metadata,true),e=>console.warn('convites',e)));
           return subs}
       });
     });

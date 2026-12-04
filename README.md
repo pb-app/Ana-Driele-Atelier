@@ -1,4 +1,4 @@
-# 💐 Driele Penteados — Agenda & Financeiro
+# ✨ Ana & Driele Beauty Atelier — Agenda & Financeiro
 
 Aplicativo web (PWA) para penteadistas organizarem a agenda de clientes e o financeiro.
 Funciona no celular como um app instalado, inclusive sem internet.
@@ -64,6 +64,17 @@ Estrutura no Firestore: `penteados/{uid}/agendamentos`, `penteados/{uid}/despesa
 `penteados/{uid}/procedimentos` e `penteados/{uid}/meta/config`.
 
 Sem o `firebase-config.js` preenchido, o app continua funcionando no modo local.
+
+## Atelier com duas profissionais
+
+- Cada profissional (Driele — penteado, Ana — maquiagem) entra com o **próprio Google** e tem o **financeiro só dela**
+  (pagamentos, despesas, valores e preços ficam em `penteados/{uid}`).
+- A **agenda é compartilhada**: cada uma vê os horários da outra com nome da cliente, horário e serviço — sem valores
+  (`atelier/{idDoAtelier}/agenda`).
+- **Agendar para a outra**: o horário entra como *Aguardando aprovação* para ela, que recebe o aviso, edita e aprova.
+- **Pacote (cabelo + make)**: um agendamento cria também o horário da outra profissional para a mesma cliente.
+- **Ficha da cliente compartilhada**: cabelo (Driele) e pele, tom e alergias (Ana) em `atelier/{id}/clientes`.
+- A Driele é a administradora: em **Ajustes → Adicionar profissional** convida a Ana pelo e-mail Google dela.
 
 ## Secretária (acesso com aprovação)
 
