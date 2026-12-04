@@ -1326,12 +1326,21 @@ if(cfg&&cfg.apiKey){
             try{const b=F.writeBatch(db);b.set(D('vinculo',u.uid),vin);b.set(D('atelier',c.at,'membros',u.uid),{uid:u.uid,nome:vin.nome,papel:'prof',servico:vin.servico,cor:c.cor||'#a8736a',email});b.delete(D('convitesEmail',email));await b.commit()}catch(e){console.warn('vinculo prof',e)}}}
         if(!vin&&ehEquipe){await A.signOut(auth);showLogin('form');document.getElementById('lErr').textContent='Este acesso foi removido. Fale com a Driele.';return}
         if(!vin){
-          // Só por convite: cria o atelier apenas para quem já tinha dados (a Driele). Conta nova sem convite é recusada.
-          const meus=await ler(D('penteados',u.uid,'meta','config'));
-          if(!(meus&&meus.exists())){try{await u.delete()}catch(e){try{await A.signOut(auth)}catch(_){}}
-            showLogin('form');document.getElementById('lErr').textContent='Este app é só para convidadas do atelier. Peça um convite para a Driele.';return}
+          // (trava de "só por convite" desligada temporariamente)
           vin={at:u.uid,papel:'dona',nome:u.displayName||''};
           try{const b=F.writeBatch(db);b.set(D('vinculo',u.uid),vin);b.set(D('atelier',u.uid,'membros',u.uid),{uid:u.uid,nome:S.config.profissional||u.displayName||'',papel:'dona',servico:'penteado',cor:'#b5627a',email});await b.commit()}catch(e){console.warn('vinculo dona',e)}}
+      }
+      if(email&&!ehEquipe&&vin.papel!=='secretaria'){
+        const tr=await ler(D('transferencias',email));
+        if(tr&&tr.exists()&&tr.data().de&&tr.data().de!==u.uid){const de=tr.data().de;
+          try{document.getElementById('lLoadTxt').textContent='Recuperando os dados da conta antiga…';
+            const ops=[];
+            for(const c of ['agendamentos','despesas','procedimentos','fotos']){const s=await F.getDocs(F.collection(db,'penteados',de,c));s.docs.forEach(d=>ops.push([c,d.id,d.data()]))}
+            const cf=await ler(D('penteados',de,'meta','config'));if(cf&&cf.exists())ops.push(['meta','config',cf.data()]);
+            for(let i=0;i<ops.length;i+=300){const b=F.writeBatch(db);ops.slice(i,i+300).forEach(([c,id,d])=>b.set(D('penteados',u.uid,c,id),d));await b.commit()}
+            await F.deleteDoc(D('transferencias',email));
+            console.log('[atelier] recuperação concluída:',ops.length,'documentos');
+          }catch(e){console.error('recuperacao',e);showLogin('loading');loginSlow('Erro ao recuperar os dados: '+(e.code||e.message));return}}
       }
       const at=vin.at,papel=vin.papel,temEspaco=papel!=='secretaria';
       const base=['penteados',u.uid],cref=temEspaco?D(...base,'meta','config'):D('penteados',at,'meta','config');

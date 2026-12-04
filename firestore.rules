@@ -14,11 +14,16 @@ service cloud.firestore {
     function emailOk() { return request.auth.token.email_verified == true; }
     function convEmail() { return /databases/$(database)/documents/convitesEmail/$(request.auth.token.email.lower()); }
     function convUid(u) { return /databases/$(database)/documents/convites/$(u); }
+    // Recuperação: documento transferencias/{email} criado no console do Firebase com o campo "de" (código da conta antiga)
+    function transf() { return /databases/$(database)/documents/transferencias/$(request.auth.token.email.lower()); }
+    function temTransf() { return signed() && emailOk() && exists(transf()); }
 
     // ===== Espaço de cada profissional: só ela tem acesso completo (financeiro separado)
     // (só quem faz parte de um atelier — contas novas sem convite não conseguem usar)
     match /penteados/{uid}/{document=**} {
       allow read, write: if signed() && request.auth.uid == uid && temVinc(uid);
+      // recuperação: quem tem o documento de transferência pode ler a conta antiga para copiar
+      allow read: if temTransf() && get(transf()).data.de == uid;
     }
 
     // ===== O que as outras pessoas do atelier podem fazer no espaço de uma profissional
@@ -44,8 +49,8 @@ service cloud.firestore {
     match /vinculo/{uid} {
       allow read: if signed() && (request.auth.uid == uid || resource.data.at == request.auth.uid || mesmoAt(uid));
       // a dona cria o próprio atelier — só quem já tinha dados antes (o app é fechado, só por convite)
-      allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'dona' && request.resource.data.at == uid
-        && exists(/databases/$(database)/documents/penteados/$(uid)/meta/config);
+      // (trava "só por convite" desligada temporariamente: qualquer conta Google cria o próprio atelier)
+      allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'dona' && request.resource.data.at == uid;
       // a profissional convidada por e-mail Google entra sozinha
       allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'prof' && emailOk()
         && exists(convEmail()) && get(convEmail()).data.at == request.resource.data.at;
@@ -101,6 +106,11 @@ service cloud.firestore {
       allow create: if signed() && request.resource.data.owner == request.auth.uid;
       allow update: if signed() && resource.data.owner == request.auth.uid
         && request.resource.data.owner == request.auth.uid;
+    }
+  
+    // Recuperação de dados (documento criado manualmente no console)
+    match /transferencias/{email} {
+      allow read, delete: if signed() && emailOk() && request.auth.token.email.lower() == email;
     }
   }
 }
