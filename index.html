@@ -983,6 +983,7 @@ function openDetail(id){
     ${a.pacoteId?`<div class="info-l"><span>💍</span><span>Pacote${(()=>{const o=MIRROR.find(m=>m.pacoteId===a.pacoteId&&m.id!==a.id);return o?` com ${esc(o.profNome||'')} às ${o.hora}`:''})()}</span></div>`:''}
     ${a.obs?`<div class="info-l"><span>📝</span><span>${esc(a.obs)}</span></div>`:''}
   </div>
+  <h2 class="sec">📷 Fotos</h2><div id="fotosBox"></div>
   <div class="sum">
     ${isAj(a)?`<div><span>🤝 Ajudante · ${hm(duracao(a))}</span><span>${money(subtotal(a))}</span></div>`:a.itens.map(i=>`<div><span>${i.qtd}× ${esc(i.nome)}</span><span>${money(i.qtd*i.preco)}</span></div>`).join('')}
     ${a.taxa?`<div><span>Deslocamento</span><span>+ ${money(a.taxa)}</span></div>`:''}
@@ -1002,7 +1003,6 @@ function openDetail(id){
   ${despDe(a.id).length?`<div class="card" style="padding:2px 14px">${despDe(a.id).map(d=>`<div class="lanc" style="cursor:pointer" onclick="despForm('${d.id}')"><div>${esc(d.descricao)}<br><small>${fmtShort(d.data)} · ${esc(d.categoria)}</small></div><span class="neg">− ${money(d.valor)}</span></div>`).join('')}</div>
   <div class="sum" style="margin-top:8px"><div><span>Total do atendimento</span><span>${money(t)}</span></div><div><span>Despesas</span><span class="neg">− ${money(sum(despDe(a.id),d=>d.valor))}</span></div><div class="tot"><span>Lucro do atendimento</span><span style="color:var(--green)">${money(t-sum(despDe(a.id),d=>d.valor))}</span></div></div>`
   :'<p class="hint" style="margin:0 4px">Ex.: marmita, estacionamento, Uber. Entra no financeiro do mês e mostra o lucro real deste atendimento.</p>'}
-  <h2 class="sec">📷 Fotos</h2><div id="fotosBox"></div>
   <div id="payBox"></div>
   ${a.status==='pendente'?`<div class="card aprov" style="margin-top:14px"><b>⏳ Agendamento feito por ${esc(a.criadoPorNome||'secretária')}</b><p class="hint">Confira os dados e aprove para entrar na sua agenda.</p>
     <div class="row" style="margin-top:10px"><button class="btn g" onclick="aprovar('${a.id}')">✓ Aprovar</button><button class="btn ghost" onclick="recusar('${a.id}')">✕ Recusar</button></div></div>`:''}
