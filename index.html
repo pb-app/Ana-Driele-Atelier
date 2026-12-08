@@ -420,13 +420,15 @@ function onCloud(col,data,meta,changed){
   got.add(col);
   if(col==='agendamentos'&&!SEC()){const pend=S.agendamentos.filter(a=>a.status==='pendente');
     if(seenPend){const novos=pend.filter(a=>!seenPend.has(a.id));if(novos.length)toast(`📩 ${novos.length===1?(novos[0].criadoPorNome||'Alguém')+' fez um agendamento para você':novos.length+' novos agendamentos'} — aguardando sua aprovação`)}
-    seenPend=new Set(pend.map(a=>a.id))}
+    seenPend=new Set(pend.map(a=>a.id));
+    const alts=S.agendamentos.filter(altNovo);if(seenAlt){const nv=alts.filter(a=>seenAlt.get(a.id)!==a.alt.em);if(nv.length)toast('✏️ '+(nv.length===1?nv[0].alt.txt:nv.length+' pacotes foram alterados'))}
+    seenAlt=new Map(alts.map(a=>[a.id,a.alt.em]))}
   checkReady();
   saveLocal();scheduleRender();
 }
 function checkReady(){if(CLOUD&&!CLOUD.ready&&(CLOUD.cols||COLS).every(c=>got.has(c))){CLOUD.ready=true;hideLogin();
   if(SEC())tab='agenda';if(!SEC()){lastMir=new Map(MIRROR.filter(m=>m.prof===ME()).map(m=>[m.id,canon(m)]));syncMirror()}}}
-function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;MIRROR=[];MEMBROS=[];FICHAS={};CONVITES=[];lastMir=new Map();PROCS={};AGF='todas';seenPend=null;document.body.classList.remove('sec');got.clear();setSync('off');showLogin('form')}
+function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;MIRROR=[];MEMBROS=[];FICHAS={};CONVITES=[];lastMir=new Map();PROCS={};AGF='todas';seenPend=null;seenAlt=null;document.body.classList.remove('sec');got.clear();setSync('off');showLogin('form')}
 const EQ_DOM='equipe.penteados.app';
 const userEmail=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u+'@'+EQ_DOM};
 const AERR={'auth/invalid-credential':'Usuário ou senha incorretos','auth/wrong-password':'Usuário ou senha incorretos','auth/user-not-found':'Usuário ou senha incorretos','auth/invalid-email':'Usuário inválido','auth/missing-email':'Informe o e-mail','auth/email-already-in-use':'Este e-mail já tem conta — toque em Entrar','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres','auth/network-request-failed':'Sem internet no momento','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos','auth/operation-not-allowed':'Este tipo de login não está ativado no Firebase','auth/unauthorized-domain':'Domínio não autorizado no Firebase (adicione pb-app.github.io)','auth/account-exists-with-different-credential':'Este e-mail já usa outra forma de login — entre com e-mail e senha','auth/popup-blocked':'O navegador bloqueou a janela do Google — permita pop-ups e tente de novo'};
@@ -593,6 +595,8 @@ function vInicio(){
   ${S.agendamentos.length?'':`<div class="card welcome" style="margin-bottom:14px"><div class="serif" style="font-size:20px">Bem-vinda! 🌸</div>
     <p class="hint" style="font-size:14px">Cadastre seu primeiro atendimento no botão <b>+</b>.</p>
     <div class="row" style="margin-top:12px"><button class="btn p" onclick="openForm()">+ Primeiro agendamento</button></div></div>`}
+  ${(()=>{const L=S.agendamentos.filter(altNovo);return L.length?`<div class="card aprov" style="margin-bottom:14px"><b>✏️ Pacotes alterados</b>
+    ${L.map(a=>`<div class="lanc"><div style="cursor:pointer" onclick="openDetail('${a.id}')"><small>${fmtShort(a.data)} · ${a.hora}</small><br>${esc(a.alt.txt)}</div><button class="btn sm ghost" onclick="altVisto('${a.id}',1)">OK</button></div>`).join('')}</div>`:''})()}
   ${pendentes().length?`<div class="card aprov" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b>⏳ Aguardando sua aprovação</b><span class="pill st-pendente">${pendentes().length}</span></div>
     ${pendentes().map(a=>`<div class="lanc"><div style="cursor:pointer" onclick="openDetail('${a.id}')"><b>${esc(a.cliente)}</b><br><small>${fmtShort(a.data)} · ${a.hora} · ${esc(resumoItens(a))}<br>por ${esc(a.criadoPorNome||'secretária')} · ${money(total(a))}</small></div>
       <div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm g" onclick="aprovar('${a.id}')">✓ Aprovar</button><button class="btn sm ghost" onclick="recusar('${a.id}')">Recusar</button></div></div>`).join('')}</div>`:''}
@@ -906,6 +910,9 @@ function closeSheet(){document.getElementById('ov').classList.remove('on');docum
 
 /* ===================== FORMULÁRIO DE AGENDAMENTO ===================== */
 let F=null;
+let ALTV={},seenAlt=null;try{ALTV=JSON.parse(localStorage.getItem('altV')||'{}')}catch(e){}
+const altNovo=a=>!!(a.alt&&a.alt.por!==ME()&&(ALTV[a.id]||'')<a.alt.em);
+function altVisto(id,re){const a=S.agendamentos.find(x=>x.id===id);if(a&&a.alt){ALTV[id]=a.alt.em;try{localStorage.setItem('altV',JSON.stringify(ALTV))}catch(e){}}if(re)render()}
 function openForm(id,pre={}){
   const a=id?JSON.parse(JSON.stringify(S.agendamentos.find(x=>x.id===id)))
     :{id:null,cliente:'',telefone:'',data:selDay>=today()?selDay:today(),hora:'09:00',local:'estudio',endereco:'',taxa:0,desconto:0,itens:[],pagamentos:[],status:'agendado',obs:'',...pre};
@@ -951,9 +958,11 @@ function openForm(id,pre={}){
   <label id="f_combox" class="row" style="margin-top:12px;gap:8px;align-items:center;cursor:pointer;${ped||aj?'display:none':''}"><input type="checkbox" id="f_com" style="width:auto" ${F.com?'checked':''} onchange="F.com=this.checked?(F.com0||COMP()):0;upSum()"> <span>💈 Descontar comissão do salão (<span id="f_compct">${F.com||COMP()}</span>%)</span></label>
   <div class="sum" id="f_sum"></div><div id="f_warn"></div>
   <button class="btn p full" style="margin-top:14px;padding:14px" onclick="saveForm()">Salvar agendamento</button>`);
+  F._pcSum=id&&F.pacoteId&&F.pacoteCom?pacSum(F):null;
   if(!aj){if(!F.cabelo&&!F.pele)cabDeCliente(F.cliente);F._itensProp=F.itens}else F._itensProp=[itemFrom(LP()[0]||{id:'',nome:'Procedimento',preco:0,duracao:60})];
   drawItens();drawCab();drawPele();ajustaServ();drawPac();upSum();
   if(ped&&!PROCS[F.alvo])setAlvo(F.alvo);
+  if(id&&F.pacoteId&&F.pacoteCom&&!ped&&!aj)pacCarregar();
 }
 const pedidoModo=()=>!!(F&&(SEC()||(F.alvo&&F.alvo!==ME())));
 const LP=()=>pedidoModo()?(PROCS[F.alvo]||[]):S.procedimentos;
@@ -979,19 +988,20 @@ const pacHora=()=>{const P=F.pac;if(!P)return F.hora;return P.modo==='depois'?fi
 const pacTotal=()=>F.pac&&F.pac.on?sum(F.pac.itens||[],x=>(+x.qtd||0)*(+x.preco||0)):0;
 function drawPac(){const el=document.getElementById('f_pacbox');if(!el)return;
   const outras=PROFS().filter(p=>p.uid!==ME());
-  if(F.pacoteId||pedidoModo()||!outras.length||isAj(F)){el.innerHTML='';return}
+  if(pedidoModo()||!outras.length||isAj(F)||(F.pacoteId&&!F.pac)){el.innerHTML='';return}
   const P=F.pac;
+  if(P&&P.msg){el.innerHTML=`<div class="card aprov" style="margin-top:12px"><b>💍 Pacote com ${esc((membro(P.alvo).nome||'').split(' ')[0])}</b><p class="hint" style="margin:4px 0 0">${P.msg}</p></div>`;return}
   if(!P||!P.on){el.innerHTML=`<button type="button" class="btn ghost full" style="margin-top:14px" onclick="pacOn()">💍 Incluir serviço de outra profissional (pacote)</button>`;return}
   const L=PROCS[P.alvo]||[],nm=esc((membro(P.alvo).nome||'').split(' ')[0]);
-  el.innerHTML=`<div class="card aprov" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>💍 Pacote com ${nm}</b><button class="x" onclick="F.pac=null;drawPac();upSum()">✕</button></div>
-    <p class="hint" style="margin-top:2px">Mesma cliente e mesmo local. A parte da ${nm} vai para ela aprovar e entra no financeiro dela.</p>
-    ${outras.length>1?`<div class="chips" style="margin-top:8px">${outras.map(p=>`<button type="button" class="chip ${p.uid===P.alvo?'on':''}" onclick="pacAlvo('${p.uid}')">${EMO[p.servico]||'✨'} ${esc(p.nome)}</button>`).join('')}</div>`:''}
+  el.innerHTML=`<div class="card aprov" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>💍 Pacote com ${nm}</b>${P.edit?'':`<button class="x" onclick="F.pac=null;drawPac();upSum()">✕</button>`}</div>
+    <p class="hint" style="margin-top:2px">${P.edit?`Você pode alterar a parte da ${nm}. Ela recebe um aviso e o valor entra no financeiro dela.`:`Mesma cliente e mesmo local. A parte da ${nm} vai para ela aprovar e entra no financeiro dela.`}</p>
+    ${outras.length>1&&!P.edit?`<div class="chips" style="margin-top:8px">${outras.map(p=>`<button type="button" class="chip ${p.uid===P.alvo?'on':''}" onclick="pacAlvo('${p.uid}')">${EMO[p.servico]||'✨'} ${esc(p.nome)}</button>`).join('')}</div>`:''}
     <label class="f">Serviços da ${nm}</label>
     <div class="ihead"><span>Serviço</span><span>Pessoas</span><span>R$/pessoa</span><span></span></div>
-    ${(P.itens||[]).map((x,k)=>`<div class="itemrow"><select onchange="pacProc(${k},this.value)">${L.length?L.map(o=>`<option value="${o.id}" ${o.id===x.procId?'selected':''}>${esc(o.nome)}</option>`).join(''):'<option>Carregando…</option>'}</select>
+    ${(P.itens||[]).map((x,k)=>`<div class="itemrow"><select onchange="pacProc(${k},this.value)">${x.nome&&!L.some(o=>o.id===x.procId)?`<option value="${esc(x.procId||'')}" selected>${esc(x.nome)}</option>`:''}${L.length?L.map(o=>`<option value="${o.id}" ${o.id===x.procId?'selected':''}>${esc(o.nome)}</option>`).join(''):x.nome?'':'<option>Carregando…</option>'}</select>
       <input type="number" min="1" inputmode="numeric" value="${x.qtd||1}" oninput="F.pac.itens[${k}].qtd=Math.max(1,+this.value||1);upSum()">
       <input type="number" step="0.01" inputmode="decimal" value="${x.preco??''}" oninput="F.pac.itens[${k}].preco=+this.value||0;upSum()">
-      <button class="x" onclick="F.pac.itens.splice(${k},1);if(!F.pac.itens.length)F.pac=null;drawPac();upSum()">✕</button></div>`).join('')}
+      <button class="x" onclick="if(F.pac.edit&&F.pac.itens.length<2)return toast('Deixe pelo menos um serviço');F.pac.itens.splice(${k},1);if(!F.pac.itens.length)F.pac=null;drawPac();upSum()">✕</button></div>`).join('')}
     <button type="button" class="btn sm ghost" onclick="pacAdd()">+ Adicionar serviço</button>
     <label class="f">Horário da ${nm}</label>
     <div class="chips">${[['depois','Depois do meu'],['mesmo','Mesmo horário'],['outro','Outro']].map(([k,l])=>`<button type="button" class="chip ${(P.modo||'depois')===k?'on':''}" onclick="F.pac.modo='${k}';drawPac();upSum()">${l}</button>`).join('')}</div>
@@ -999,7 +1009,32 @@ function drawPac(){const el=document.getElementById('f_pacbox');if(!el)return;
 async function pacOn(){const o=PROFS().filter(p=>p.uid!==ME())[0];F.pac={on:true,alvo:o.uid,modo:'depois',itens:[]};drawPac();await pacAlvo(o.uid)}
 async function pacAlvo(u){F.pac.alvo=u;if(!PROCS[u]){try{PROCS[u]=await CLOUD.procsDe(u)}catch(e){PROCS[u]=[]}}const p0=PROCS[u][0]||{};F.pac.itens=[{procId:p0.id,qtd:pessoas(F)||1,preco:+p0.preco||0}];drawPac();upSum()}
 function pacAdd(){const p0=(PROCS[F.pac.alvo]||[])[0]||{};F.pac.itens.push({procId:p0.id,qtd:1,preco:+p0.preco||0});drawPac();upSum()}
-function pacProc(k,id){const p=(PROCS[F.pac.alvo]||[]).find(x=>x.id===id);F.pac.itens[k].procId=id;if(p)F.pac.itens[k].preco=+p.preco||0;drawPac();upSum()}
+function pacProc(k,id){const p=(PROCS[F.pac.alvo]||[]).find(x=>x.id===id);F.pac.itens[k].procId=id;if(p){F.pac.itens[k].preco=+p.preco||0;delete F.pac.itens[k].nome}drawPac();upSum()}
+const pacSig=(its,h)=>JSON.stringify([(its||[]).map(i=>[i.procId||'',+i.qtd||0,+i.preco||0]),h||'']);
+const pacSum=a=>({uid:ME(),nome:meuNome(),servico:resumoItens(a),hora:a.hora,valor:total(a)});
+const pacParId=a=>(MIRROR.find(m=>m.pacoteId===a.pacoteId&&m.id!==a.id&&m.prof===(a.pacoteCom||{}).uid)||{}).id;
+async function pacCarregar(){const a=F,u=(a.pacoteCom||{}).uid,id=pacParId(a),nm=esc((membro(u).nome||'').split(' ')[0]);
+  if(!u||!CLOUD||!CLOUD.pacGet)return;
+  F.pac={alvo:u,msg:`Carregando a parte da ${nm}…`};drawPac();
+  if(!id){if(F===a){F.pac={alvo:u,msg:`Não achei a parte da ${nm} na agenda (pode ter sido excluída).`};drawPac()}return}
+  let d=null;try{d=await CLOUD.pacGet(u,id)}catch(e){if(F===a){F.pac={alvo:u,msg:`Para alterar a parte da ${nm}, publique as regras novas do Firebase.`};drawPac()}return}
+  if(F!==a)return;
+  if(!d){F.pac={alvo:u,msg:`Não achei a parte da ${nm} (pode ter sido excluída).`};drawPac();return}
+  if(!PROCS[u]){try{PROCS[u]=await CLOUD.procsDe(u)}catch(e){PROCS[u]=[]}}if(F!==a)return;
+  const its=(d.itens||[]).map(i=>({procId:i.procId,qtd:+i.qtd||1,preco:+i.preco||0,nome:i.nome,duracao:i.duracao}));
+  if(d.status==='pendente'||d.status==='cancelado'){F.pac={alvo:u,id,doc:d,msg:d.status==='pendente'?`A parte da ${nm} ainda está aguardando aprovação. Depois de aprovada, vocês duas podem alterar o pacote.`:`A parte da ${nm} foi cancelada.`};drawPac();return}
+  F.pac={on:true,edit:true,alvo:u,id,doc:d,itens:its,modo:'outro',hora:d.hora,orig:pacSig(its,d.hora)};drawPac();upSum()}
+async function pacSync(a,pe,oldSum){const u=(a.pacoteCom||{}).uid;if(!u||!CLOUD||!CLOUD.pacUpd)return;
+  const id=pe&&pe.id||pacParId(a);if(!id)return;const nm=(membro(u).nome||'').split(' ')[0];
+  const upd={},txt=[];let mir=false;
+  if(pe&&pe.on&&pe.edit){const its=(pe.itens||[]).map(x=>{const pr=(PROCS[u]||[]).find(o=>o.id===x.procId);return pr?{...itemFrom(pr),qtd:+x.qtd||1,preco:+x.preco||0}:x.nome?{procId:x.procId||'',nome:x.nome,duracao:+x.duracao||0,qtd:+x.qtd||1,preco:+x.preco||0}:null}).filter(Boolean);
+    if(its.length&&pacSig(its,pe.horaF)!==pe.orig){upd.itens=its;upd.hora=pe.horaF;mir=true;txt.push('sua parte agora é '+resumoItens({itens:its})+' às '+pe.horaF)}}
+  const me=pacSum(a);if(JSON.stringify(me)!==JSON.stringify(oldSum)){upd.pacoteCom=me;txt.push('a parte dela agora é '+me.servico)}
+  if(!Object.keys(upd).length)return;
+  upd.alt={por:ME(),nome:meuNome(),em:new Date().toISOString(),txt:`${meuNome()} alterou o pacote de ${a.cliente}: ${txt.join('; ')}.`};
+  let espM=null;if(mir&&pe&&pe.doc)espM=espelho({...pe.doc,...upd,id},u);
+  try{await CLOUD.pacUpd(u,id,upd,espM);toast(`💍 Pacote atualizado para ${nm} ✓`)}
+  catch(e){toast(`Não consegui atualizar a parte da ${nm}: `+(e.code==='permission-denied'?'publique as regras novas do Firebase':(e.code||e.message)))}}
 function salvarFicha(a){if(!CLOUD||!CLOUD.fichaPut||isAj(a)||!a.cliente)return;const d={nome:a.cliente,atualizado:Date.now()};
   if(a.telefone)d.telefone=a.telefone;if(a.cabelo)d.cabelo=a.cabelo;if(a.pele)d.pele=a.pele;
   CLOUD.fichaPut(fichaId(a.cliente,a.telefone),JSON.parse(JSON.stringify(d))).catch(e=>console.warn('ficha',e))}
@@ -1085,7 +1120,12 @@ async function saveForm(){
     salvarFicha(doc);if(!MIRROR.some(m=>m.id===doc.id))MIRROR.push(espelho(doc,alvo));
     selDay=doc.data;const dd=parseD(doc.data);calM=new Date(dd.getFullYear(),dd.getMonth(),1);
     closeSheet();render();toast('Enviado para a aprovação de '+nomeDe(alvo)+' ✓');setTimeout(()=>openMirror(doc.id),300);return}
+  const pe=F.pac&&F.pac.edit&&F.pacoteId&&!isAj(F)?{...F.pac,horaF:pacHora()}:null,pcSum=F._pcSum;delete F._pcSum;
   const pac=F.pac&&F.pac.on&&!F.pacoteId&&!isAj(F)?{...F.pac,horaF:pacHora()}:null;delete F.pac;delete F.alvo;
+  if(pe&&pe.on){const its=(pe.itens||[]),u=pe.alvo;const vv=sum(its,x=>(+x.qtd||0)*(+x.preco||0));
+    const sv=resumoItens({itens:its.map(x=>{const pr=(PROCS[u]||[]).find(o=>o.id===x.procId);return{nome:pr?pr.nome:x.nome||'',qtd:+x.qtd||1}})});
+    F.pacoteCom={...F.pacoteCom,servico:sv,hora:pe.horaF,valor:vv}}
+  if(pcSum){const snap=JSON.parse(JSON.stringify(F));setTimeout(()=>pacSync(snap,pe,pcSum),0)}
   if(pac){const its=(pac.itens||[]).map(x=>{const pr=(PROCS[pac.alvo]||[]).find(o=>o.id===x.procId);return pr?{...itemFrom(pr),qtd:+x.qtd||1,preco:+x.preco||0}:null}).filter(Boolean);
     if(its.length){const pid=uid(),parte=sum(its,x=>x.qtd*x.preco),tmp={itens:its};
       F.pacoteId=pid;F.pacoteCom={uid:pac.alvo,nome:membro(pac.alvo).nome||'',servico:resumoItens(tmp),hora:pac.horaF,valor:parte};
@@ -1108,6 +1148,7 @@ async function saveForm(){
 function openDetail(id){
   const a=S.agendamentos.find(x=>x.id===id);if(!a)return;FOTO_AG=id;
   if(SEC())return detalheSec(a);
+  if(altNovo(a)){altVisto(id);setTimeout(render,0)}
   const t=total(a),p=pago(a),s=saldo(a);
   sheet(`<div class="grab"></div><div class="shead"><div>${pill(a.status,a)}${isAj(a)?' <span class="pill" style="background:#e8edf6;color:#4a6fa5">🤝 Ajudante</span>':''}<h3 class="serif" style="margin-top:6px">${esc(a.cliente)}</h3>${isAj(a)?`<div class="hint" style="margin:2px 0 0">${a.evento?esc(a.evento):'Trabalho como ajudante'}</div>`:''}</div><button class="x" onclick="closeSheet()">✕</button></div>
   <div class="card" style="margin-top:12px;padding:10px 14px">
@@ -1116,6 +1157,7 @@ function openDetail(id){
     ${a.telefone?`<div class="info-l"><span>📞</span><span><a class="link" href="tel:${esc(a.telefone.replace(/[^\d+]/g,''))}">${esc(a.telefone)}</a></span></div>`:''}
     ${a.cabelo&&(cabTxt(a.cabelo)||a.cabelo.obs)?`<div class="info-l"><span>💇‍♀️</span><span>${esc(cabTxt(a.cabelo))}${a.cabelo.obs?`<br><small style="color:var(--muted)">${esc(a.cabelo.obs)}</small>`:''}</span></div>`:''}
     ${a.pele&&(peleTxt(a.pele)||a.pele.obs||a.pele.alergias)?`<div class="info-l"><span>💄</span><span>${esc(peleTxt(a.pele))}${a.pele.alergias?`<br><b style="color:var(--red)">⚠️ Alergias: ${esc(a.pele.alergias)}</b>`:''}${a.pele.obs?`<br><small style="color:var(--muted)">${esc(a.pele.obs)}</small>`:''}</span></div>`:''}
+    ${a.alt&&a.pacoteId?`<div class="info-l"><span>✏️</span><span><small style="color:var(--muted)">${esc(a.alt.txt)} · ${fmtShort(a.alt.em.slice(0,10))}</small></span></div>`:''}
     ${a.pacoteCom?`<div class="info-l"><span>👯</span><span>Em conjunto com <b>${esc(a.pacoteCom.nome)}</b>: ${esc(a.pacoteCom.servico)} às ${a.pacoteCom.hora} · ${money(a.pacoteCom.valor)}${(()=>{const o=MIRROR.find(m=>m.pacoteId===a.pacoteId&&m.id!==a.id);return o?` <span class="pill st-${o.status}">${ST[o.status]}</span>`:''})()}<br><b>Total para a cliente: ${money(total(a)+(+a.pacoteCom.valor||0))}</b></span></div>`
       :a.pacoteId?`<div class="info-l"><span>👯</span><span>Em conjunto${(()=>{const o=MIRROR.find(m=>m.pacoteId===a.pacoteId&&m.id!==a.id);return o?` com ${esc(o.profNome||'')} às ${o.hora}`:''})()}</span></div>`:''}
     ${a.obs?`<div class="info-l"><span>📝</span><span>${esc(a.obs)}</span></div>`:''}
@@ -1453,6 +1495,8 @@ if(cfg&&cfg.apiKey){
         async procsDe(p){const s=await F.getDocs(F.collection(db,'penteados',p,'procedimentos'));return s.docs.map(d=>d.data()).sort((a,b)=>(a.ord??0)-(b.ord??0))},
         async cfgDe(p){const s=await ler(D('penteados',p,'meta','config'));return s&&s.exists()?s.data():{}},
         async pedido(p,ag,mir){const b=F.writeBatch(db);b.set(D('penteados',p,'agendamentos',ag.id),ag);b.set(D('atelier',at,'agenda',ag.id),mir);await b.commit()},
+        async pacGet(p,id){const d=await F.getDoc(D('penteados',p,'agendamentos',id));return d.exists()?d.data():null},
+        async pacUpd(p,id,upd,mir){await F.updateDoc(D('penteados',p,'agendamentos',id),upd);if(mir){try{await F.setDoc(D('atelier',at,'agenda',id),mir)}catch(e){console.warn('agenda do pacote',e)}}},
         async delPedido(p,id){const b=F.writeBatch(db);b.delete(D('penteados',p,'agendamentos',id));b.delete(D('atelier',at,'agenda',id));await b.commit()},
         async mirrorWrite(ops){for(let i=0;i<ops.length;i+=450){const b=F.writeBatch(db);ops.slice(i,i+450).forEach(([t,id,d])=>{const r=D('atelier',at,'agenda',id);t==='del'?b.delete(r):b.set(r,d)});await b.commit()}},
         fichaPut:(id,d)=>F.setDoc(D('atelier',at,'clientes',id),d,{merge:true}),

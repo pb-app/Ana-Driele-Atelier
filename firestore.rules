@@ -38,6 +38,12 @@ service cloud.firestore {
         allow delete: if mesmoAt(prof)
           && resource.data.status == 'pendente'
           && resource.data.criadoPorUid == request.auth.uid;
+        // Pacote em conjunto: a parceira do pacote vê e altera só os serviços, o horário e o resumo
+        allow read: if mesmoAt(prof) && resource.data.pacoteCom.uid == request.auth.uid;
+        allow update: if mesmoAt(prof) && request.auth.uid != prof
+          && resource.data.pacoteCom.uid == request.auth.uid
+          && resource.data.status != 'cancelado'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['itens', 'hora', 'pacoteCom', 'alt']);
       }
       // Lista de serviços e preços (para poder agendar para ela)
       match /procedimentos/{id} { allow read: if mesmoAt(prof); }
@@ -76,6 +82,9 @@ service cloud.firestore {
           && (request.resource.data.prof == request.auth.uid || request.resource.data.criadoPorUid == request.auth.uid);
         allow delete: if doAtelier(at)
           && (resource.data.prof == request.auth.uid || resource.data.criadoPorUid == request.auth.uid);
+        // a parceira do pacote atualiza o horário/serviço da outra na agenda
+        allow update: if doAtelier(at) && request.resource.data.prof == resource.data.prof
+          && get(/databases/$(database)/documents/penteados/$(resource.data.prof)/agendamentos/$(id)).data.pacoteCom.uid == request.auth.uid;
       }
       // Quem faz parte do atelier
       match /membros/{uid} {
