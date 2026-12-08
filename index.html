@@ -979,7 +979,7 @@ const pacHora=()=>{const P=F.pac;if(!P)return F.hora;return P.modo==='depois'?fi
 const pacTotal=()=>F.pac&&F.pac.on?sum(F.pac.itens||[],x=>(+x.qtd||0)*(+x.preco||0)):0;
 function drawPac(){const el=document.getElementById('f_pacbox');if(!el)return;
   const outras=PROFS().filter(p=>p.uid!==ME());
-  if(F.id||pedidoModo()||!outras.length||isAj(F)){el.innerHTML='';return}
+  if(F.pacoteId||pedidoModo()||!outras.length||isAj(F)){el.innerHTML='';return}
   const P=F.pac;
   if(!P||!P.on){el.innerHTML=`<button type="button" class="btn ghost full" style="margin-top:14px" onclick="pacOn()">💍 Incluir serviço de outra profissional (pacote)</button>`;return}
   const L=PROCS[P.alvo]||[],nm=esc((membro(P.alvo).nome||'').split(' ')[0]);
@@ -1076,7 +1076,7 @@ async function saveForm(){
   {const bq=bloqueioDe(ped?F.alvo:ME(),F.data,F.hora,duracao(F));
    if(bq&&ped)return toast(`🚫 ${nomeDe(F.alvo)} está indisponível ${bq.diaTodo?'neste dia':'neste horário'}. Escolha outra data ou horário.`);
    if(bq&&!ped&&!await ask(`Você bloqueou sua agenda ${bq.diaTodo?'neste dia':'neste horário'} (${bq.cliente||''}). Agendar mesmo assim?`))return}
-  if(!ped&&F.pac&&F.pac.on&&!F.id){const pb=bloqueioDe(F.pac.alvo,F.data,pacHora(),60);if(pb)return toast(`🚫 ${nomeDe(F.pac.alvo)} está indisponível nesse dia/horário do pacote.`)}
+  if(!ped&&F.pac&&F.pac.on&&!F.pacoteId){const pb=bloqueioDe(F.pac.alvo,F.data,pacHora(),60);if(pb)return toast(`🚫 ${nomeDe(F.pac.alvo)} está indisponível nesse dia/horário do pacote.`)}
   const c=ped?conflitoM(F):conflito(F);if(c&&!await ask(`Já existe atendimento de ${c.cliente} das ${c.hora} às ${ped?fimM(c):fim(c)}. Salvar mesmo assim?`))return;
   delete F._itensProp;
   if(ped){const alvo=F.alvo,doc=JSON.parse(JSON.stringify(F));delete doc.alvo;delete doc.pac;delete doc.criadoPorEmail;
@@ -1085,7 +1085,7 @@ async function saveForm(){
     salvarFicha(doc);if(!MIRROR.some(m=>m.id===doc.id))MIRROR.push(espelho(doc,alvo));
     selDay=doc.data;const dd=parseD(doc.data);calM=new Date(dd.getFullYear(),dd.getMonth(),1);
     closeSheet();render();toast('Enviado para a aprovação de '+nomeDe(alvo)+' ✓');setTimeout(()=>openMirror(doc.id),300);return}
-  const pac=F.pac&&F.pac.on&&!F.id&&!isAj(F)?{...F.pac,horaF:pacHora()}:null;delete F.pac;delete F.alvo;
+  const pac=F.pac&&F.pac.on&&!F.pacoteId&&!isAj(F)?{...F.pac,horaF:pacHora()}:null;delete F.pac;delete F.alvo;
   if(pac){const its=(pac.itens||[]).map(x=>{const pr=(PROCS[pac.alvo]||[]).find(o=>o.id===x.procId);return pr?{...itemFrom(pr),qtd:+x.qtd||1,preco:+x.preco||0}:null}).filter(Boolean);
     if(its.length){const pid=uid(),parte=sum(its,x=>x.qtd*x.preco),tmp={itens:its};
       F.pacoteId=pid;F.pacoteCom={uid:pac.alvo,nome:membro(pac.alvo).nome||'',servico:resumoItens(tmp),hora:pac.horaF,valor:parte};
