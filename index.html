@@ -320,7 +320,7 @@ const fichaId=(nome,tel)=>{const t=(tel||'').replace(/\D/g,'');return t.length>=
 const ST={pendente:'Aguardando aprovação',agendado:'Agendado',confirmado:'Confirmado',concluido:'Concluído',cancelado:'Cancelado'};
 
 const DEFAULT={
-  config:{nome:'Driele Penteados',profissional:'Driele',pix:'',meta:5000,sinalPct:30},
+  config:{nome:'Driele Penteados',profissional:'Driele',pix:'',meta:5000,sinalPct:30,comissao:22,comPadrao:true},
   procedimentos:[
     {id:'p1',nome:'Penteado de Noiva',preco:450,duracao:120,cor:'#b5627a'},
     {id:'p2',nome:'Prova de Penteado (Noiva)',preco:200,duracao:90,cor:'#d48a9e'},
@@ -664,7 +664,9 @@ function vFin(){
   const ym=finM,[y,m]=ym.split('-').map(Number),t=today();
   const A=ativos().filter(a=>a.data.startsWith(ym));
   const prev=sum(A,total),rec=recebidoEm(ym),aRecM=sum(A,saldo);
-  const D=S.despesas.filter(d=>d.data.startsWith(ym)),desp=sum(D,d=>d.valor),lucro=rec-desp;
+  const D=S.despesas.filter(d=>d.data.startsWith(ym)),desp=sum(D,d=>d.valor);
+  let comRec=0;S.agendamentos.forEach(a=>{if(a.com&&!isAj(a))(a.pagamentos||[]).forEach(p=>{if(p.data.startsWith(ym))comRec+=(+p.valor)*a.com/100})});
+  const comPrev=sum(A,comV),lucro=rec-desp-comRec;
   const ticket=A.length?prev/A.length:0;
   const porP={};A.forEach(a=>a.itens.forEach(i=>{const k=i.nome;porP[k]=porP[k]||{v:0,q:0,cor:corProc(i.procId)};porP[k].v+=i.qtd*i.preco;porP[k].q+=+i.qtd}));
   const PP=Object.entries(porP).sort((a,b)=>b[1].v-a[1].v);
@@ -680,8 +682,9 @@ function vFin(){
     <div class="card kpi"><div class="l">Recebido</div><div class="v" style="color:var(--green)">${money(rec)}</div><div class="s">entrou no caixa</div></div>
     <div class="card kpi"><div class="l">A receber</div><div class="v" style="color:var(--gold)">${money(aRecM)}</div><div class="s">deste mês</div></div>
     <div class="card kpi"><div class="l">Despesas</div><div class="v" style="color:var(--red)">${money(desp)}</div><div class="s">${D.length} lançamento(s)</div></div>
-    <div class="card kpi"><div class="l">Lucro líquido</div><div class="v" style="color:${lucro>=0?'var(--ink)':'var(--red)'}">${money(lucro)}</div><div class="s">recebido − despesas</div></div>
+    <div class="card kpi"><div class="l">Lucro líquido</div><div class="v" style="color:${lucro>=0?'var(--ink)':'var(--red)'}">${money(lucro)}</div><div class="s">recebido − despesas${comRec?' − comissão':''}</div></div>
   </div>
+  ${comRec||comPrev?`<div class="card" style="margin-top:10px;padding:4px 16px"><div class="lanc"><div>💈 Comissão do salão<br><small>sobre o que já recebeu neste mês</small></div><span class="neg">− ${money(comRec)}</span></div><div class="lanc"><div>Comissão prevista do mês<br><small>sobre o total dos atendimentos marcados com comissão</small></div><span style="color:var(--muted);font-weight:700">${money(comPrev)}</span></div></div>`:''}
   <div class="grid g4" style="margin-top:10px">
     <div class="card kpi"><div class="l">Faturamento previsto</div><div class="v">${money(prev)}</div></div>
     <div class="card kpi"><div class="l">Ticket médio</div><div class="v">${money(ticket)}</div></div>
@@ -772,7 +775,11 @@ function renderCliList(){
 }
 
 /* ===================== AJUSTES ===================== */
-function setCfg(k,v){S.config[k]=['meta','sinalPct'].includes(k)?(+v||0):v;save();render();toast('Salvo ✓')}
+const COMP=()=>S.config.comissao??22;
+const comV=a=>a&&a.com&&!isAj(a)?total(a)*a.com/100:0;
+function togCom(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;if(a.com)delete a.com;else{if(!COMP())return toast('Defina a % da comissão em Ajustes');a.com=COMP()}
+  save();openDetail(id);toast(a.com?'Comissão aplicada ✓':'Comissão removida')}
+function setCfg(k,v){S.config[k]=['meta','sinalPct','comissao'].includes(k)?(+v||0):v;save();render();toast('Salvo ✓')}
 async function addMembro(){const u=val('eq_u').trim().toLowerCase(),n=val('eq_n').trim(),p=val('eq_p');
   if(!n)return toast('Informe o nome');
   if(!/^[a-z0-9._-]{3,20}$/.test(u))return toast('Usuário: 3 a 20 letras minúsculas, números, ponto ou traço, sem espaço');
@@ -830,6 +837,11 @@ function vAj(){const c=S.config;if(SEC())return vAjSec();return `
     <label class="f">Chave Pix (enviada nas cobranças)</label><input value="${esc(c.pix)}" placeholder="CPF, e-mail, celular ou chave aleatória" onchange="setCfg('pix',this.value)">
     <div class="two"><div><label class="f">Meta mensal (R$)</label><input type="number" value="${c.meta||''}" onchange="setCfg('meta',this.value)"></div>
     <div><label class="f">Sinal sugerido (%)</label><input type="number" value="${c.sinalPct||''}" onchange="setCfg('sinalPct',this.value)"></div></div>
+  </div>
+  <h2 class="sec">💈 Comissão do salão</h2><div class="card">
+    <div class="two"><div><label class="f">Comissão (%)</label><input type="number" step="0.1" inputmode="decimal" value="${COMP()}" onchange="setCfg('comissao',this.value)"></div>
+    <div><label class="f">Nos novos agendamentos</label><select onchange="setCfg('comPadrao',this.value==='1')"><option value="1" ${c.comPadrao!==false?'selected':''}>Já vem marcada</option><option value="0" ${c.comPadrao===false?'selected':''}>Desmarcada</option></select></div></div>
+    <p class="hint" style="margin:8px 0 0">Cada agendamento guarda a % do dia em que foi marcado. Mudar aqui vale para os próximos. Nos já criados, abra o agendamento e toque em <b>Aplicar comissão</b>.</p>
   </div>
   <h2 class="sec"><span>Mensagem de lembrete (WhatsApp)</span><button class="btn sm" onclick="msgEditor()">✏️ Editar</button></h2>
   <div class="card"><div class="bolha">${esc(preencher(c.msgLembrete||MSG_LEMBRETE,exemploMsg()))}</div><p class="hint" style="text-align:center">Prévia com ${exemploMsg().id?'o próximo atendimento':'um exemplo'}</p></div>
@@ -897,7 +909,7 @@ let F=null;
 function openForm(id,pre={}){
   const a=id?JSON.parse(JSON.stringify(S.agendamentos.find(x=>x.id===id)))
     :{id:null,cliente:'',telefone:'',data:selDay>=today()?selDay:today(),hora:'09:00',local:'estudio',endereco:'',taxa:0,desconto:0,itens:[],pagamentos:[],status:'agendado',obs:'',...pre};
-  F=a;F.tipo=F.tipo||'proprio';
+  a.com0=a.com;F=a;F.tipo=F.tipo||'proprio';if(!id&&S.config.comPadrao!==false&&COMP()&&pre.com===undefined)F.com=COMP();
   F.alvo=id?ME():(pre.alvo||(SEC()?((PROFS()[0]||{}).uid||null):ME()));
   const ped=pedidoModo();
   if(!a.itens.length&&LP()[0])a.itens.push(itemFrom(LP()[0]));
@@ -936,6 +948,7 @@ function openForm(id,pre={}){
   <div id="f_stbox" style="${ped?'display:none':''}"><label class="f">Status</label><select id="f_st">${Object.keys(ST).map(k=>`<option value="${k}" ${k===a.status?'selected':''}>${ST[k]}</option>`).join('')}</select></div></div>
   <div id="f_sinalbox" style="${ped?'display:none':''}">${!id?`<label class="f">Sinal / pagamento já recebido</label><div class="two"><input id="f_sinal" type="number" step="0.01" inputmode="decimal" placeholder="R$ 0,00"><select id="f_forma">${FORMAS.map(f=>`<option>${f}</option>`).join('')}</select></div>`:`<p class="hint">Pagamentos são registrados na tela de detalhes do agendamento.</p>`}</div>
   <label class="f">Observações</label><textarea id="f_obs" rows="2" placeholder="Ex.: cabelo longo, levar flores, evento às 19h">${esc(a.obs)}</textarea>
+  <label id="f_combox" class="row" style="margin-top:12px;gap:8px;align-items:center;cursor:pointer;${ped||aj?'display:none':''}"><input type="checkbox" id="f_com" style="width:auto" ${F.com?'checked':''} onchange="F.com=this.checked?(F.com0||COMP()):0;upSum()"> <span>💈 Descontar comissão do salão (<span id="f_compct">${F.com||COMP()}</span>%)</span></label>
   <div class="sum" id="f_sum"></div><div id="f_warn"></div>
   <button class="btn p full" style="margin-top:14px;padding:14px" onclick="saveForm()">Salvar agendamento</button>`);
   if(!aj){if(!F.cabelo&&!F.pele)cabDeCliente(F.cliente);F._itensProp=F.itens}else F._itensProp=[itemFrom(LP()[0]||{id:'',nome:'Procedimento',preco:0,duracao:60})];
@@ -1034,6 +1047,7 @@ function upSum(){
     <div class="tot"><span>${aj?'Total a receber':F.pac&&F.pac.on?'Sua parte':'Total a cobrar'}</span><span>${money(tot)}</span></div>
     ${F.pac&&F.pac.on&&!aj?`<div><span>👯 Parte da ${esc((membro(F.pac.alvo).nome||'').split(' ')[0])} (às ${pacHora()})</span><span>${money(pacTotal())}</span></div>
       <div class="tot"><span>Total para a cliente</span><span>${money(tot+pacTotal())}</span></div>`:''}
+    ${comV(F)&&!pedidoModo()?`<div><span>💈 Comissão do salão (${F.com}%)</span><span class="neg">− ${money(comV(F))}</span></div><div><span><b>Você fica com</b></span><b style="color:var(--green)">${money(tot-comV(F))}</b></div>`:''}
     ${pct&&!F.id&&!aj?`<div style="color:var(--muted);font-size:13px"><span>Sinal sugerido (${pct}%)</span><span>${money(tot*pct/100)}</span></div>`:''}`;
   {const hh=document.getElementById('pc_hh');if(hh)hh.textContent=pacHora()}
   const bq=bloqueioDe(pedidoModo()?F.alvo:ME(),F.data,F.hora,duracao(F));
@@ -1053,6 +1067,7 @@ async function saveForm(){
   if(F.cabelo){F.cabelo.extras=F.cabelo.extras||[];if(!cabTxt(F.cabelo)&&!F.cabelo.obs)delete F.cabelo}
   if(F.pele){F.pele.extras=F.pele.extras||[];if(!peleTxt(F.pele)&&!F.pele.obs&&!F.pele.alergias)delete F.pele}
   if(servAlvo()==='maquiagem')delete F.cabelo;else delete F.pele;
+  delete F.com0;if(!F.com||ajs||pedidoModo())delete F.com;
   F.itens=F.itens.filter(i=>i.qtd>0);
   if(!F.cliente)return toast(ajs?'Informe o nome da penteadista':'Informe o nome da cliente');
   if(!F.data||!F.hora)return toast('Informe data e horário');
@@ -1112,6 +1127,8 @@ function openDetail(id){
     ${a.desconto?`<div><span>Desconto</span><span>− ${money(a.desconto)}</span></div>`:''}
     <div class="tot"><span>${isAj(a)?'Valor combinado':`Total (${pessoas(a)} pessoa${pessoas(a)!==1?'s':''})`}</span><span>${money(t)}</span></div>
     <div><span style="color:var(--green)">Pago</span><b style="color:var(--green)">${money(p)}</b></div>
+    ${!isAj(a)?(a.com?`<div><span>💈 Comissão do salão (${a.com}%)</span><span class="neg">− ${money(comV(a))}</span></div><div><span><b>Você fica com</b></span><b>${money(t-comV(a))}</b></div><div style="justify-content:flex-end"><button class="btn sm ghost" onclick="togCom('${a.id}')">Tirar comissão</button></div>`
+      :`<div style="justify-content:flex-end"><button class="btn sm ghost" onclick="togCom('${a.id}')">💈 Aplicar comissão do salão (${COMP()}%)</button></div>`):''}
     ${a.status!=='cancelado'?`<div><span style="color:${s>0?'var(--gold)':'var(--green)'}">Restante</span><b style="color:${s>0?'var(--gold)':'var(--green)'}">${s>0?money(s):'Quitado ✓'}</b></div>`:''}
   </div>
   <div class="acts">
