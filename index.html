@@ -665,7 +665,7 @@ function vFin(){
   const A=ativos().filter(a=>a.data.startsWith(ym));
   const prev=sum(A,total),rec=recebidoEm(ym),aRecM=sum(A,saldo);
   const D=S.despesas.filter(d=>d.data.startsWith(ym)),desp=sum(D,d=>d.valor);
-  let comRec=0;S.agendamentos.forEach(a=>{if(a.com&&!isAj(a))(a.pagamentos||[]).forEach(p=>{if(p.data.startsWith(ym))comRec+=(+p.valor)*a.com/100})});
+  let comRec=0;S.agendamentos.forEach(a=>{if(a.com&&!isAj(a)){const T=total(a),f=T>0?comV(a)/T:0;(a.pagamentos||[]).forEach(p=>{if(p.data.startsWith(ym))comRec+=(+p.valor)*f})}});
   const comPrev=sum(A,comV),lucro=rec-desp-comRec;
   const ticket=A.length?prev/A.length:0;
   const porP={};A.forEach(a=>a.itens.forEach(i=>{const k=i.nome;porP[k]=porP[k]||{v:0,q:0,cor:corProc(i.procId)};porP[k].v+=i.qtd*i.preco;porP[k].q+=+i.qtd}));
@@ -776,7 +776,7 @@ function renderCliList(){
 
 /* ===================== AJUSTES ===================== */
 const COMP=()=>S.config.comissao??22;
-const comV=a=>a&&a.com&&!isAj(a)?total(a)*a.com/100:0;
+const comV=a=>a&&a.com&&!isAj(a)?Math.max(0,subtotal(a)-(+a.desconto||0))*a.com/100:0;
 function togCom(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;if(a.com)delete a.com;else{if(!COMP())return toast('Defina a % da comissão em Ajustes');a.com=COMP()}
   save();openDetail(id);toast(a.com?'Comissão aplicada ✓':'Comissão removida')}
 function setCfg(k,v){S.config[k]=['meta','sinalPct','comissao'].includes(k)?(+v||0):v;save();render();toast('Salvo ✓')}
