@@ -810,11 +810,18 @@ async function addProf(){const n=val('pf_n').trim(),e=val('pf_e').trim().toLower
 async function remConvite(e){if(!await ask('Cancelar o convite de '+e+'?'))return;CLOUD.remConvite(e).then(()=>toast('Convite cancelado')).catch(x=>toast('Erro: '+(x.code||x.message)))}
 async function trocarSenha(){const p=val('ts_p');if(p.length<6)return toast('A senha precisa ter pelo menos 6 caracteres');
   try{await AUTH.trocarSenha(p);document.getElementById('ts_p').value='';toast('Senha alterada ✓')}catch(x){toast(x.code==='auth/requires-recent-login'?'Por segurança, saia e entre de novo antes de trocar a senha':'Erro: '+(x.code||x.message))}}
+async function criarReserva(){const p=val('sr_p'),p2=val('sr_p2');
+  if(p.length<6)return toast('A senha precisa ter pelo menos 6 caracteres');if(p!==p2)return toast('As duas senhas não são iguais');
+  try{await AUTH.criarReserva(p);CLOUD.senha=true;render();
+    sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">Senha reserva criada ✓</h3><button class="x" onclick="closeSheet()">✕</button></div>
+      <p class="hint" style="font-size:14px">Agora você também pode entrar no app sem o Google:<br><br>Em <b>Agendamentos</b>, no campo <b>Usuário ou e-mail</b>, digite <b>${esc(CLOUD.email)}</b> e essa senha. É a mesma conta, com todos os seus dados.<br><br>Se esquecer essa senha, toque em <b>Esqueci minha senha</b> e o link chega nesse e-mail.</p>`)}
+  catch(x){toast(x.code==='auth/provider-already-linked'?'Você já tem uma senha reserva':x.code==='auth/email-already-in-use'||x.code==='auth/credential-already-in-use'?'Esse e-mail já é usado por outra conta do app':x.code==='auth/popup-closed-by-user'?'Confirmação cancelada':'Erro: '+(x.code||x.message))}}
 function vAjSec(){return `<h2 class="sec">Sua conta</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>👩‍💼 ${esc(CLOUD.nome||'')}<br><small>Usuário: ${esc((CLOUD.email||'').replace('@'+EQ_DOM,''))} · secretária de ${esc(S.config.nome||CLOUD.negocio||'')}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
   <h2 class="sec">Trocar minha senha</h2><div class="card"><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>
   <p class="hint" style="margin:10px 4px">Você pode ver a agenda e criar agendamentos. Cada agendamento novo vai para a aprovação de ${esc(S.config.profissional||'Driele')}.</p>`}
 function vAj(){const c=S.config;if(SEC())return vAjSec();return `
-  ${CLOUD&&CLOUD.senha&&!SEC()?`<h2 class="sec">Trocar minha senha</h2><div class="card"><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>`:''}
+  ${CLOUD&&CLOUD.senha&&!SEC()?`<h2 class="sec">Trocar minha senha</h2><div class="card"><p class="hint" style="margin:0 0 8px">Para entrar sem o Google: usuário <b>${esc(CLOUD.email||'')}</b> + sua senha.</p><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>`:''}
+  ${CLOUD&&!CLOUD.senha&&!SEC()&&CLOUD.email?`<h2 class="sec">🔑 Senha reserva do app</h2><div class="card"><p class="hint" style="margin:0 0 8px">Crie uma senha só do app. Se um dia perder o acesso ao Google, você entra com <b>${esc(CLOUD.email)}</b> + essa senha, na mesma conta e com todos os dados.</p><input id="sr_p" type="password" placeholder="Senha (mín. 6)" autocomplete="new-password"><input id="sr_p2" type="password" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px"><button class="btn full" style="margin-top:10px" onclick="criarReserva()">Criar senha reserva</button></div>`:''}
   <h2 class="sec">Seus dados</h2><div class="card">
     ${CLOUD?`<p class="hint" style="margin:0 0 6px">${emoDe(ME())} ${EH_DONA()?'Administradora do atelier':'Profissional do atelier'} · seu financeiro é só seu</p>`:''}
     <label class="f">Seu nome (usado nas mensagens de WhatsApp)</label><input value="${esc(c.profissional)}" onchange="setCfg('profissional',this.value)">
@@ -1345,6 +1352,11 @@ if(cfg&&cfg.apiKey){
     window.AUTH={login:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),signup:(e,p)=>A.createUserWithEmailAndPassword(auth,e,p),
       reset:e=>A.sendPasswordResetEmail(auth,e),logout:()=>A.signOut(auth),
       trocarSenha:p=>A.updatePassword(auth.currentUser,p),
+      criarReserva:async p=>{const u=auth.currentUser,cr=()=>A.EmailAuthProvider.credential(u.email,p);
+        try{return await A.linkWithCredential(u,cr())}catch(e){
+          if(e.code!=='auth/requires-recent-login')throw e;
+          const pv=new A.GoogleAuthProvider();pv.setCustomParameters({login_hint:u.email||''});
+          await A.reauthenticateWithPopup(u,pv);return A.linkWithCredential(u,cr())}},
       google:async()=>{const pv=new A.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
         try{return await A.signInWithPopup(auth,pv)}catch(e){
           if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code))return A.signInWithRedirect(auth,pv);throw e}}};
