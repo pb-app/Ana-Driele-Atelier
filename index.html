@@ -444,7 +444,7 @@ function onCloud(col,data,meta,changed){
   saveLocal();scheduleRender();
 }
 function checkReady(){if(CLOUD&&!CLOUD.ready&&(CLOUD.cols||COLS).every(c=>got.has(c))){CLOUD.ready=true;hideLogin();
-  if(SEC())tab='agenda';if(!SEC()){lastMir=new Map(MIRROR.filter(m=>m.prof===ME()).map(m=>[m.id,canon(m)]));syncMirror()}}}
+  if(SEC())tab='agenda';if(!SEC()&&CLOUD.padrao)CLOUD.padrao((CLOUD.email||'').toLowerCase()===EMAIL_PADRAO&&EH_DONA()).then(a=>{AT_PADRAO=a;if(tab==='ajustes')render()}).catch(e=>console.warn('padrao',e));if(!SEC()){lastMir=new Map(MIRROR.filter(m=>m.prof===ME()).map(m=>[m.id,canon(m)]));syncMirror()}}}
 function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;MIRROR=[];MEMBROS=[];FICHAS={};CONVITES=[];lastMir=new Map();PROCS={};AGF='todas';seenPend=null;seenAlt=null;lastPub=null;lastServ='';document.body.classList.remove('sec');got.clear();setSync('off');showLogin('form')}
 const EQ_DOM='equipe.penteados.app';
 const userEmail=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u+'@'+EQ_DOM};
@@ -847,7 +847,7 @@ async function criarReserva(){const p=val('sr_p'),p2=val('sr_p2');
 function vAjSec(){return `<h2 class="sec">Sua conta</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>👩‍💼 ${esc(CLOUD.nome||'')}<br><small>Usuário: ${esc((CLOUD.email||'').replace('@'+EQ_DOM,''))} · secretária de ${esc(S.config.nome||CLOUD.negocio||'')}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
   <h2 class="sec">Trocar minha senha</h2><div class="card"><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>
   <p class="hint" style="margin:10px 4px">Você pode ver a agenda e criar agendamentos. Cada agendamento novo vai para a aprovação de ${esc(S.config.profissional||'Driele')}.</p>`}
-const AT_PADRAO='5AlEGdQQ4bQwqSFNP3henlvkGrs2';
+const EMAIL_PADRAO='driele.rodrigues@yahoo.com.br';let AT_PADRAO=null;
 const linkOnline=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'agendar'+(CLOUD.at===AT_PADRAO?'':'?a='+encodeURIComponent(CLOUD.at));
 function vOnline(){const c=S.config,oc=c.onOcultos||[],ds=c.onDias||[2,3,4,5,6];return `<h2 class="sec">🌐 Agendamento online</h2><div class="card">
   <p class="hint" style="margin:0 0 8px">Um link só do atelier: a cliente escolhe ${MULTI()?'a profissional (ou as duas), ':''}os serviços, o dia e um horário livre. O pedido chega aqui para você aprovar.</p>
@@ -1459,19 +1459,25 @@ if(cfg&&cfg.apiKey){
       if(!u){cloudLogout();return}
       showLogin('loading');
       const email=(u.email||'').toLowerCase(),ehEquipe=email.endsWith('@equipe.penteados.app');
-      let vin=null,novoProf=null;const vs=await ler(D('vinculo',u.uid));if(vs&&vs.exists())vin=vs.data();
+      let vin=null,novoProf=null;const vs=await ler(D('vinculo',u.uid));
+      // sem conseguir ler o vínculo (internet/erro): não decide nada — nunca cria atelier novo por engano
+      if(!vs){loginSlow('Não foi possível confirmar seu acesso agora (sem conexão). Verifique a internet e tente de novo.');return}
+      if(vs.exists())vin=vs.data();
       if(!vin){
         const cs=await ler(D('convites',u.uid));
-        if(cs&&cs.exists()&&cs.data().owner){vin={at:cs.data().owner,papel:'secretaria',nome:cs.data().nome||u.displayName||''};
-          try{const b=F.writeBatch(db);b.set(D('vinculo',u.uid),vin);b.set(D('atelier',vin.at,'membros',u.uid),{uid:u.uid,nome:vin.nome,papel:'secretaria',usuario:email.split('@')[0]});await b.commit()}catch(e){console.warn('vinculo secretaria',e)}}
+        if(cs&&cs.exists()&&cs.data().owner){const c=cs.data();
+          if(c.papel==='prof'){vin={at:c.owner,papel:'prof',nome:c.nome||u.displayName||'',servico:c.servico||'maquiagem'};
+            try{await F.setDoc(D('vinculo',u.uid),vin);try{await F.setDoc(D('atelier',vin.at,'membros',u.uid),{uid:u.uid,nome:vin.nome,papel:'prof',servico:vin.servico,cor:c.cor||'#a8736a',email})}catch(_){}}catch(e){console.warn('vinculo prof',e)}}
+          else{vin={at:c.owner,papel:'secretaria',nome:c.nome||u.displayName||''};
+          try{const b=F.writeBatch(db);b.set(D('vinculo',u.uid),vin);b.set(D('atelier',vin.at,'membros',u.uid),{uid:u.uid,nome:vin.nome,papel:'secretaria',usuario:email.split('@')[0]});await b.commit()}catch(e){console.warn('vinculo secretaria',e)}}}
         else if(!ehEquipe&&email){const ce=await ler(D('convitesEmail',email));
           if(ce&&ce.exists()&&ce.data().at){const c=ce.data();novoProf=c;vin={at:c.at,papel:'prof',nome:c.nome||u.displayName||'',servico:c.servico||'maquiagem'};
             try{const b=F.writeBatch(db);b.set(D('vinculo',u.uid),vin);b.set(D('atelier',c.at,'membros',u.uid),{uid:u.uid,nome:vin.nome,papel:'prof',servico:vin.servico,cor:c.cor||'#a8736a',email});b.delete(D('convitesEmail',email));await b.commit()}catch(e){console.warn('vinculo prof',e)}}}
         if(!vin&&ehEquipe){await A.signOut(auth);showLogin('form');document.getElementById('lErr').textContent='Este acesso foi removido. Fale com a Driele.';return}
         if(!vin){
-          // (trava de "só por convite" desligada temporariamente)
-          vin={at:u.uid,papel:'dona',nome:u.displayName||''};
-          try{const b=F.writeBatch(db);b.set(D('vinculo',u.uid),vin);b.set(D('atelier',u.uid,'membros',u.uid),{uid:u.uid,nome:S.config.profissional||u.displayName||'',papel:'dona',servico:'penteado',cor:'#b5627a',email});await b.commit()}catch(e){console.warn('vinculo dona',e)}}
+          // Só por convite: conta nova sem convite não entra (nada é apagado — ela só sai e vê o aviso)
+          await A.signOut(auth);showLogin('form');
+          document.getElementById('lErr').textContent='Esta conta ('+(email||'sem e-mail')+') ainda não faz parte do atelier. Peça para a Driele te adicionar em Ajustes → Equipe do atelier e entre de novo.';return}
       }
       if(email&&!ehEquipe&&vin.papel!=='secretaria'){
         const tr=await ler(D('transferencias',email));
@@ -1493,6 +1499,14 @@ if(cfg&&cfg.apiKey){
             b.set(D('atelier',c.at,'membros',u.uid),{uid:u.uid,nome:nv.nome,papel:'prof',servico:nv.servico,cor:c.cor||'#a8736a',email});
             b.delete(D('convitesEmail',email));await b.commit();vin=nv;
           }catch(e){console.warn('aceitar convite',e)}}
+      }
+      if(vin.papel!=='secretaria'){
+        const cs=await ler(D('convites',u.uid));
+        if(cs&&cs.exists()&&cs.data().papel==='prof'&&cs.data().owner&&cs.data().owner!==vin.at){const c=cs.data();
+          try{const nv={at:c.owner,papel:'prof',nome:c.nome||vin.nome||u.displayName||'',servico:c.servico||'maquiagem'};
+            await F.setDoc(D('vinculo',u.uid),nv);vin=nv;
+            try{await F.setDoc(D('atelier',c.owner,'membros',u.uid),{uid:u.uid,nome:nv.nome,papel:'prof',servico:nv.servico,cor:c.cor||'#a8736a',email})}catch(e){}
+          }catch(e){console.warn('aceitar convite (usuário)',e)}}
       }
       const at=vin.at,papel=vin.papel,temEspaco=papel!=='secretaria';
       const base=['penteados',u.uid],cref=temEspaco?D(...base,'meta','config'):D('penteados',at,'meta','config');
@@ -1516,9 +1530,13 @@ if(cfg&&cfg.apiKey){
           catch(e){if(e.code!=='auth/email-already-in-use')throw e;try{cred=await A.signInWithEmailAndPassword(auth2,em,senha)}catch(_){throw e}}
           try{await A.updateProfile(cred.user,{displayName:nome})}catch(e){}
           const nu=cred.user.uid;await A.signOut(auth2);
-          const b=F.writeBatch(db);
-          b.set(D('vinculo',nu),{at,papel:'prof',nome,servico});
-          b.set(D('atelier',at,'membros',nu),{uid:nu,nome,papel:'prof',servico,cor,email:em});await b.commit()},
+          try{const b=F.writeBatch(db);
+            b.set(D('vinculo',nu),{at,papel:'prof',nome,servico});
+            b.set(D('atelier',at,'membros',nu),{uid:nu,nome,papel:'prof',servico,cor,email:em});await b.commit()}
+          catch(e){if(e.code!=='permission-denied')throw e;
+            // ela já tinha um vínculo (ex.: caiu num atelier sozinha): convite por usuário — muda de atelier quando entrar de novo
+            const b=F.writeBatch(db);b.set(D('convites',nu),{owner:at,papel:'prof',nome,servico,cor,email:em});
+            b.set(D('atelier',at,'membros',nu),{uid:nu,nome,papel:'prof',servico,cor,email:em});await b.commit()}},
         addProf:(em,nome,servico,cor)=>F.setDoc(D('convitesEmail',em.trim().toLowerCase()),{at:u.uid,nome,servico,cor,email:em.trim().toLowerCase()}),
         remConvite:em=>F.deleteDoc(D('convitesEmail',em)),
         async remMembro(m){const b=F.writeBatch(db);b.delete(D('atelier',at,'membros',m.uid));b.delete(D('vinculo',m.uid));if(m.papel==='secretaria')b.delete(D('convites',m.uid));await b.commit()},
@@ -1531,6 +1549,8 @@ if(cfg&&cfg.apiKey){
         async pacGet(p,id){const d=await F.getDoc(D('penteados',p,'agendamentos',id));return d.exists()?d.data():null},
         async pacUpd(p,id,upd,mir){await F.updateDoc(D('penteados',p,'agendamentos',id),upd);if(mir){try{await F.setDoc(D('atelier',at,'agenda',id),mir)}catch(e){console.warn('agenda do pacote',e)}}},
         pubServ:d=>F.setDoc(D('publico',at,'servicos',u.uid),d),
+        async padrao(souDona){const r=D('publico','padrao');const g=await ler(r);let v=g&&g.exists()?g.data().at:null;
+          if(souDona&&v!==at){await F.setDoc(r,{at});v=at}return v},
         async pubWrite(ops){const sets=ops.filter(o=>o[0]==='set');for(let i=0;i<sets.length;i+=450){const b=F.writeBatch(db);sets.slice(i,i+450).forEach(([t,id,d])=>b.set(D('publico',at,'ocupado',id),d));await b.commit()}
           for(const [t,id] of ops.filter(o=>o[0]==='del')){try{await F.deleteDoc(D('publico',at,'ocupado',id))}catch(e){}}},
         async delPedido(p,id){const b=F.writeBatch(db);b.delete(D('penteados',p,'agendamentos',id));b.delete(D('atelier',at,'agenda',id));await b.commit()},

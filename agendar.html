@@ -82,17 +82,18 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const TIPO=p=>p.servico==='maquiagem'?'Maquiagem':p.servico==='penteado'?'Penteado':'Beleza';
 const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
-const AT=new URLSearchParams(location.search).get('a')||'5AlEGdQQ4bQwqSFNP3henlvkGrs2'; // atelier padrão (Driele)
+let AT=new URLSearchParams(location.search).get('a'); // sem ?a= usa o atelier padrão (publico/padrao)
 let db,F,PROFS=[],OCUP=[];const ST=window.ST={sel:[],qtd:{},data:null,hora:null};
 
 function hero(){return `<div class="hero"><img src="logo-atelier.jpg" alt="Ana & Driele Beauty Atelier"><h1 class="serif" style="font-size:24px;text-transform:none;letter-spacing:.3px;margin-top:14px">Agende seu horário</h1></div>`}
 function erro(m){$('#app').innerHTML=hero()+`<p class="err">${m}</p>`}
 
 async function init(){
-  const cfg=window.FIREBASE_CONFIG;if(!AT||!cfg||!cfg.apiKey)return erro('Link de agendamento inválido.');
+  const cfg=window.FIREBASE_CONFIG;if(!cfg||!cfg.apiKey)return erro('Link de agendamento inválido.');
   try{
     const [{initializeApp},Fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);
     F=Fs;db=F.getFirestore(initializeApp(cfg));
+    if(!AT){const pd=await F.getDoc(F.doc(db,'publico','padrao'));AT=pd.exists()?pd.data().at:null;if(!AT)return erro('Link de agendamento inválido.')}
     const s=await F.getDocs(F.collection(db,'publico',AT,'servicos'));
     PROFS=s.docs.map(d=>d.data()).filter(p=>p.ativo&&(p.itens||[]).length).sort((a,b)=>(a.ordem??9)-(b.ordem??9));
     if(!PROFS.length)return erro('O agendamento online está desativado no momento. Fale com a gente pelo WhatsApp.');

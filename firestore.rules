@@ -65,8 +65,7 @@ service cloud.firestore {
     // ===== Vínculo de cada pessoa com um atelier
     match /vinculo/{uid} {
       allow read: if signed() && (request.auth.uid == uid || resource.data.at == request.auth.uid || mesmoAt(uid));
-      // a dona cria o próprio atelier — só quem já tinha dados antes (o app é fechado, só por convite)
-      // (trava "só por convite" desligada temporariamente: qualquer conta Google cria o próprio atelier)
+      // a dona cria o próprio atelier (o app só faz isso para contas antigas; conta nova sem convite vê o aviso e sai)
       allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'dona' && request.resource.data.at == uid;
       // a profissional convidada por e-mail Google entra sozinha
       allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'prof' && emailOk()
@@ -74,6 +73,10 @@ service cloud.firestore {
       // a secretária com convite por usuário entra sozinha
       allow create: if signed() && request.auth.uid == uid && request.resource.data.papel == 'secretaria'
         && exists(convUid(uid)) && get(convUid(uid)).data.owner == request.resource.data.at;
+      // profissional com convite por usuário (cadastrada por e-mail e senha) entra ou muda para o atelier que convidou
+      allow create, update: if signed() && request.auth.uid == uid && request.resource.data.papel == 'prof'
+        && exists(convUid(uid)) && get(convUid(uid)).data.owner == request.resource.data.at
+        && get(convUid(uid)).data.papel == 'prof';
       // a dona cadastra a secretária
       allow create: if signed() && request.resource.data.at == request.auth.uid
         && (request.resource.data.papel == 'secretaria' || request.resource.data.papel == 'prof');
@@ -86,6 +89,11 @@ service cloud.firestore {
 
     // ===== Página pública de agendamento (link do atelier): serviços/preços e horários ocupados, sem nomes nem valores
     match /publico/{at} {
+      // Atelier padrão do link curto (/agendar): só a conta da Driele define
+      allow read: if at == 'padrao';
+      allow write: if at == 'padrao' && signed() && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'driele.rodrigues@yahoo.com.br'
+        && temVinc(request.auth.uid) && request.resource.data.at == meuAt();
       match /servicos/{p} {
         allow read: if true;
         allow write: if signed() && request.auth.uid == p && temVinc(p) && meuAt() == at;
