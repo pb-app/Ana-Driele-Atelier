@@ -320,7 +320,7 @@ const fichaId=(nome,tel)=>{const t=(tel||'').replace(/\D/g,'');return t.length>=
 const ST={pendente:'Aguardando aprovação',agendado:'Agendado',confirmado:'Confirmado',concluido:'Concluído',cancelado:'Cancelado'};
 
 const DEFAULT={
-  config:{nome:'Driele Penteados',profissional:'Driele',pix:'',meta:5000,sinalPct:30,comissao:22,comPadrao:true},
+  config:{nome:'Driele Penteados',profissional:'Driele',pix:'',meta:5000,sinalPct:30,comissao:22,comPadrao:true,online:false,onDias:[2,3,4,5,6],onIni:'08:00',onFim:'19:00',onAnt:1,onOcultos:[]},
   procedimentos:[
     {id:'p1',nome:'Penteado de Noiva',preco:450,duracao:120,cor:'#b5627a'},
     {id:'p2',nome:'Prova de Penteado (Noiva)',preco:200,duracao:90,cor:'#d48a9e'},
@@ -362,7 +362,18 @@ function espelho(a,prof){const p=prof||ME();const o={id:a.id,prof:p,profNome:mem
   cliente:isBloq(a)?'Indisponível':a.cliente,data:a.data,hora:a.hora,dur:duracao(a),servico:isBloq(a)?(a.diaTodo?'🚫 Dia todo':'🚫 Indisponível'):isAj(a)?'🤝 Trabalho como ajudante':resumoItens(a),status:a.status,tipo:a.tipo||'proprio'};
   if(a.diaTodo)o.diaTodo=true;
   if(a.pacoteId)o.pacoteId=a.pacoteId;if(a.criadoPorUid)o.criadoPorUid=a.criadoPorUid;if(a.criadoPorNome)o.criadoPorNome=a.criadoPorNome;return o}
-function syncMirror(){if(!CLOUD||!CLOUD.ready||SEC()||!got.has('mirror')||!CLOUD.mirrorWrite)return;
+let lastPub=null,lastServ='';
+function syncPublic(){if(!CLOUD||!CLOUD.ready||SEC()||!CLOUD.pubServ)return;const c=S.config,oc=c.onOcultos||[];
+  const sv={uid:ME(),nome:meuNome(),servico:(membro(ME()).servico)||CLOUD.servico||'',ordem:EH_DONA()?0:1,ativo:!!c.online,whats:c.telefone||'',
+    dias:c.onDias||[2,3,4,5,6],ini:c.onIni||'08:00',fim:c.onFim||'19:00',ant:+c.onAnt||0,
+    itens:S.procedimentos.filter(p=>!oc.includes(p.id)).map(p=>({id:p.id,nome:p.nome,preco:+p.preco||0,duracao:+p.duracao||0}))};
+  const j=canon(sv);if(j!==lastServ){lastServ=j;CLOUD.pubServ(sv).catch(e=>{lastServ='';console.warn('publico',e)})}
+  if(!c.online)return;
+  const hj=today(),cur=new Map(S.agendamentos.filter(a=>a.status!=='cancelado'&&a.data>=hj).map(a=>{const e=espelho(a);const o={prof:ME(),data:a.data,hora:a.hora||'00:00',dur:e.dur||60};if(a.diaTodo)o.diaTodo=true;return[a.id,canon(o)]}));
+  const ops=[];cur.forEach((v,id)=>{if(!lastPub||lastPub.get(id)!==v)ops.push(['set',id,JSON.parse(v)])});
+  if(lastPub)lastPub.forEach((v,id)=>{if(!cur.has(id))ops.push(['del',id])});lastPub=cur;
+  if(ops.length)CLOUD.pubWrite(ops).catch(e=>{lastPub=null;console.warn('publico ocupado',e)})}
+function syncMirror(){syncPublic();if(!CLOUD||!CLOUD.ready||SEC()||!got.has('mirror')||!CLOUD.mirrorWrite)return;
   const cur=new Map(S.agendamentos.filter(a=>a.status!=='cancelado').map(a=>[a.id,canon(espelho(a))]));const ops=[];
   cur.forEach((j,id)=>{if(lastMir.get(id)!==j)ops.push(['set',id,JSON.parse(j)])});
   lastMir.forEach((j,id)=>{if(!cur.has(id))ops.push(['del',id])});lastMir=cur;
@@ -428,7 +439,7 @@ function onCloud(col,data,meta,changed){
 }
 function checkReady(){if(CLOUD&&!CLOUD.ready&&(CLOUD.cols||COLS).every(c=>got.has(c))){CLOUD.ready=true;hideLogin();
   if(SEC())tab='agenda';if(!SEC()){lastMir=new Map(MIRROR.filter(m=>m.prof===ME()).map(m=>[m.id,canon(m)]));syncMirror()}}}
-function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;MIRROR=[];MEMBROS=[];FICHAS={};CONVITES=[];lastMir=new Map();PROCS={};AGF='todas';seenPend=null;seenAlt=null;document.body.classList.remove('sec');got.clear();setSync('off');showLogin('form')}
+function cloudLogout(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];CLOUD=null;MIRROR=[];MEMBROS=[];FICHAS={};CONVITES=[];lastMir=new Map();PROCS={};AGF='todas';seenPend=null;seenAlt=null;lastPub=null;lastServ='';document.body.classList.remove('sec');got.clear();setSync('off');showLogin('form')}
 const EQ_DOM='equipe.penteados.app';
 const userEmail=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u+'@'+EQ_DOM};
 const AERR={'auth/invalid-credential':'Usuário ou senha incorretos','auth/wrong-password':'Usuário ou senha incorretos','auth/user-not-found':'Usuário ou senha incorretos','auth/invalid-email':'Usuário inválido','auth/missing-email':'Informe o e-mail','auth/email-already-in-use':'Este e-mail já tem conta — toque em Entrar','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres','auth/network-request-failed':'Sem internet no momento','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos','auth/operation-not-allowed':'Este tipo de login não está ativado no Firebase','auth/unauthorized-domain':'Domínio não autorizado no Firebase (adicione pb-app.github.io)','auth/account-exists-with-different-credential':'Este e-mail já usa outra forma de login — entre com e-mail e senha','auth/popup-blocked':'O navegador bloqueou a janela do Google — permita pop-ups e tente de novo'};
@@ -783,7 +794,7 @@ const COMP=()=>S.config.comissao??22;
 const comV=a=>a&&a.com&&!isAj(a)?Math.max(0,subtotal(a)-(+a.desconto||0))*a.com/100:0;
 function togCom(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;if(a.com)delete a.com;else{if(!COMP())return toast('Defina a % da comissão em Ajustes');a.com=COMP()}
   save();openDetail(id);toast(a.com?'Comissão aplicada ✓':'Comissão removida')}
-function setCfg(k,v){S.config[k]=['meta','sinalPct','comissao'].includes(k)?(+v||0):v;save();render();toast('Salvo ✓')}
+function setCfg(k,v){S.config[k]=['meta','sinalPct','comissao','onAnt'].includes(k)?(+v||0):v;save();render();toast('Salvo ✓')}
 async function addMembro(){const u=val('eq_u').trim().toLowerCase(),n=val('eq_n').trim(),p=val('eq_p');
   if(!n)return toast('Informe o nome');
   if(!/^[a-z0-9._-]{3,20}$/.test(u))return toast('Usuário: 3 a 20 letras minúsculas, números, ponto ou traço, sem espaço');
@@ -830,6 +841,20 @@ async function criarReserva(){const p=val('sr_p'),p2=val('sr_p2');
 function vAjSec(){return `<h2 class="sec">Sua conta</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>👩‍💼 ${esc(CLOUD.nome||'')}<br><small>Usuário: ${esc((CLOUD.email||'').replace('@'+EQ_DOM,''))} · secretária de ${esc(S.config.nome||CLOUD.negocio||'')}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
   <h2 class="sec">Trocar minha senha</h2><div class="card"><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>
   <p class="hint" style="margin:10px 4px">Você pode ver a agenda e criar agendamentos. Cada agendamento novo vai para a aprovação de ${esc(S.config.profissional||'Driele')}.</p>`}
+const linkOnline=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'agendar.html?a='+encodeURIComponent(CLOUD.at);
+function vOnline(){const c=S.config,oc=c.onOcultos||[],ds=c.onDias||[2,3,4,5,6];return `<h2 class="sec">🌐 Agendamento online</h2><div class="card">
+  <p class="hint" style="margin:0 0 8px">Um link só do atelier: a cliente escolhe ${MULTI()?'a profissional (ou as duas), ':''}os serviços, o dia e um horário livre. O pedido chega aqui para você aprovar.</p>
+  <label class="f">Receber agendamentos pelo link</label><select onchange="setCfg('online',this.value==='1')"><option value="1" ${c.online?'selected':''}>Sim, aparecer no link</option><option value="0" ${!c.online?'selected':''}>Não</option></select>
+  ${c.online?`<label class="f">Dias que você atende</label><div class="chips">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((d,i)=>`<button type="button" class="chip ${ds.includes(i)?'on':''}" onclick="onDia(${i})">${d}</button>`).join('')}</div>
+  <div class="two"><div><label class="f">Das</label><input type="time" value="${c.onIni||'08:00'}" onchange="setCfg('onIni',this.value)"></div><div><label class="f">Até</label><input type="time" value="${c.onFim||'19:00'}" onchange="setCfg('onFim',this.value)"></div></div>
+  <label class="f">Antecedência mínima</label><select onchange="setCfg('onAnt',this.value)">${[[0,'Pode agendar para hoje'],[1,'1 dia antes'],[2,'2 dias antes'],[3,'3 dias antes'],[7,'1 semana antes']].map(([v,l])=>`<option value="${v}" ${(+c.onAnt||0)===v?'selected':''}>${l}</option>`).join('')}</select>
+  <label class="f">Serviços que aparecem no link</label><div class="chips">${S.procedimentos.map(p=>`<button type="button" class="chip ${oc.includes(p.id)?'':'on'}" onclick="onOcult('${p.id}')">${esc(p.nome)}</button>`).join('')}</div>
+  <p class="hint" style="margin:8px 0 0">A cliente vê os preços e só os horários livres (sem nomes). O WhatsApp de "Seus dados" aparece para ela te avisar.</p>`:''}
+  <label class="f">Link do atelier para compartilhar</label><input readonly value="${esc(linkOnline())}" onclick="this.select()">
+  <div class="row" style="margin-top:8px"><button class="btn sm" onclick="copiarLink()">Copiar link</button><button class="btn sm ghost" onclick="window.open(linkOnline(),'_blank')">Abrir</button>${navigator.share?`<button class="btn sm ghost" onclick="navigator.share({title:'Agende seu horário',url:linkOnline()}).catch(()=>{})">Compartilhar</button>`:''}</div></div>`}
+function onDia(i){const d=new Set(S.config.onDias||[2,3,4,5,6]);d.has(i)?d.delete(i):d.add(i);S.config.onDias=[...d].sort();save();render()}
+function onOcult(id){const o=new Set(S.config.onOcultos||[]);o.has(id)?o.delete(id):o.add(id);S.config.onOcultos=[...o];save();render()}
+function copiarLink(){const t=linkOnline();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Link copiado ✓')).catch(()=>{prompt('Copie o link:',t)})}
 function vAj(){const c=S.config;if(SEC())return vAjSec();return `
   ${CLOUD&&CLOUD.senha&&!SEC()?`<h2 class="sec">Trocar minha senha</h2><div class="card"><p class="hint" style="margin:0 0 8px">Para entrar sem o Google: usuário <b>${esc(CLOUD.email||'')}</b> + sua senha.</p><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>`:''}
   ${CLOUD&&!CLOUD.senha&&!SEC()&&CLOUD.email?`<h2 class="sec">🔑 Senha reserva do app</h2><div class="card"><p class="hint" style="margin:0 0 8px">Crie uma senha só do app. Se um dia perder o acesso ao Google, você entra com <b>${esc(CLOUD.email)}</b> + essa senha, na mesma conta e com todos os dados.</p><input id="sr_p" type="password" placeholder="Senha (mín. 6)" autocomplete="new-password"><input id="sr_p2" type="password" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px"><button class="btn full" style="margin-top:10px" onclick="criarReserva()">Criar senha reserva</button></div>`:''}
@@ -842,6 +867,7 @@ function vAj(){const c=S.config;if(SEC())return vAjSec();return `
     <div class="two"><div><label class="f">Meta mensal (R$)</label><input type="number" value="${c.meta||''}" onchange="setCfg('meta',this.value)"></div>
     <div><label class="f">Sinal sugerido (%)</label><input type="number" value="${c.sinalPct||''}" onchange="setCfg('sinalPct',this.value)"></div></div>
   </div>
+  ${CLOUD?vOnline():''}
   <h2 class="sec">💈 Comissão do salão</h2><div class="card">
     <div class="two"><div><label class="f">Comissão (%)</label><input type="number" step="0.1" inputmode="decimal" value="${COMP()}" onchange="setCfg('comissao',this.value)"></div>
     <div><label class="f">Nos novos agendamentos</label><select onchange="setCfg('comPadrao',this.value==='1')"><option value="1" ${c.comPadrao!==false?'selected':''}>Já vem marcada</option><option value="0" ${c.comPadrao===false?'selected':''}>Desmarcada</option></select></div></div>
@@ -1235,7 +1261,7 @@ function verFoto(id,s){const v=document.getElementById('fview');document.getElem
     catch(e){toast('Erro: '+(e.code||e.message))}}}
 async function aprovar(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
   const c=conflito(a);if(c&&!await ask(`Atenção: conflita com ${c.cliente} (${c.hora}–${fim(c)}). Aprovar mesmo assim?`))return;
-  a.status='agendado';a.aprovadoEm=new Date().toISOString();save();render();
+  a.status='agendado';a.aprovadoEm=new Date().toISOString();if(a.origem==='online'&&!a.com&&S.config.comPadrao!==false&&COMP())a.com=COMP();save();render();
   if(document.getElementById('ov').classList.contains('on'))openDetail(id);toast('Agendamento aprovado ✓')}
 async function recusar(id){const a=S.agendamentos.find(x=>x.id===id);if(!a)return;
   if(!await ask(`Recusar o agendamento de ${a.cliente} (${fmtShort(a.data)} às ${a.hora})? A secretária verá como recusado.`))return;
@@ -1497,6 +1523,9 @@ if(cfg&&cfg.apiKey){
         async pedido(p,ag,mir){const b=F.writeBatch(db);b.set(D('penteados',p,'agendamentos',ag.id),ag);b.set(D('atelier',at,'agenda',ag.id),mir);await b.commit()},
         async pacGet(p,id){const d=await F.getDoc(D('penteados',p,'agendamentos',id));return d.exists()?d.data():null},
         async pacUpd(p,id,upd,mir){await F.updateDoc(D('penteados',p,'agendamentos',id),upd);if(mir){try{await F.setDoc(D('atelier',at,'agenda',id),mir)}catch(e){console.warn('agenda do pacote',e)}}},
+        pubServ:d=>F.setDoc(D('publico',at,'servicos',u.uid),d),
+        async pubWrite(ops){const sets=ops.filter(o=>o[0]==='set');for(let i=0;i<sets.length;i+=450){const b=F.writeBatch(db);sets.slice(i,i+450).forEach(([t,id,d])=>b.set(D('publico',at,'ocupado',id),d));await b.commit()}
+          for(const [t,id] of ops.filter(o=>o[0]==='del')){try{await F.deleteDoc(D('publico',at,'ocupado',id))}catch(e){}}},
         async delPedido(p,id){const b=F.writeBatch(db);b.delete(D('penteados',p,'agendamentos',id));b.delete(D('atelier',at,'agenda',id));await b.commit()},
         async mirrorWrite(ops){for(let i=0;i<ops.length;i+=450){const b=F.writeBatch(db);ops.slice(i,i+450).forEach(([t,id,d])=>{const r=D('atelier',at,'agenda',id);t==='del'?b.delete(r):b.set(r,d)});await b.commit()}},
         fichaPut:(id,d)=>F.setDoc(D('atelier',at,'clientes',id),d,{merge:true}),
