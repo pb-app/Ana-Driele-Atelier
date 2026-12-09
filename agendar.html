@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f4f0">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Agende seu horário · Ana & Driele Beauty Atelier</title>
+<meta name="description" content="Penteados e maquiagem para noivas, madrinhas, formaturas e eventos. Escolha a profissional, o serviço, o dia e o horário.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ana &amp; Driele Beauty Atelier">
+<meta property="og:title" content="💕 Agende seu horário · Ana &amp; Driele Beauty Atelier">
+<meta property="og:description" content="Penteados e maquiagem para noivas, madrinhas, formaturas e eventos. Escolha o serviço, o dia e o horário em poucos toques.">
+<meta property="og:url" content="https://pb-app.github.io/Ana-Driele-Atelier/agendar">
+<meta property="og:image" content="https://pb-app.github.io/Ana-Driele-Atelier/og-agendar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#f8f4f0;--card:#fff;--ink:#1f1a1b;--muted:#857772;--rose:#9c6a5f;--rose-d:#6e463d;--rose-s:#f3e9e4;--green:#3d8b67;--green-s:#e4f3ec;--red:#c0485a;--line:#ece2dc;--r:16px;--sh:0 1px 2px rgba(60,20,35,.05),0 4px 16px rgba(60,20,35,.06)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.45 Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+main{max-width:620px;margin:0 auto;padding:20px 16px 60px}
+.hero{text-align:center;padding:10px 0 8px}
+.hero img{width:86px;height:86px;border-radius:22px;object-fit:contain;background:#fff;box-shadow:0 6px 20px rgba(31,26,27,.25)}
+.hero h1{font-size:26px;letter-spacing:.6px;text-transform:uppercase;margin-top:10px;line-height:1.1}
+.hero p{color:var(--muted);font-size:13px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 4px 10px;font-weight:700}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;border:1px solid var(--line)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.opt.on{border-color:var(--rose);background:var(--rose-s)}
+.opt .em{font-size:28px}
+.opt b{display:block;font-size:16px}
+.opt small{color:var(--muted)}
+.svc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.svc:last-child{border-bottom:0}
+.svc small{color:var(--muted)}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;color:var(--rose-d)}
+.step span{min-width:18px;text-align:center;font-weight:700}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.day{flex:0 0 auto;width:60px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 0;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.day small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase}
+.day b{font-size:19px}
+.day.on{border-color:var(--rose);background:var(--rose);color:#fff}.day.on small{color:#fbe9e3}
+.day:disabled{opacity:.35;cursor:default}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.slot{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 0;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.slot.on{border-color:var(--rose);background:var(--rose);color:#fff}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:12px 2px 6px}
+input,textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;background:var(--rose);color:#fff;margin-top:16px;box-shadow:0 8px 24px rgba(156,106,95,.35)}
+.btn:disabled{opacity:.5}
+.btn.wa{background:#25d366;box-shadow:none;margin-top:10px;text-decoration:none;text-align:center}
+.tot{display:flex;justify-content:space-between;font-weight:700;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.hint{color:var(--muted);font-size:13px}
+.ok{text-align:center;padding:30px 10px}
+.ok .big{font-size:54px}
+.resumo div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.err{color:var(--red);text-align:center;padding:30px 10px}
+</style>
+</head>
+<body>
+<main id="app"><div class="hero"><img src="logo-atelier.jpg" alt=""><h1 class="serif">Ana & Driele</h1><p>Beauty Atelier</p></div><p class="hint" style="text-align:center;margin-top:30px">Carregando…</p></main>
+<script src="firebase-config.js"></script>
+<script type="module">
+const B='https://www.gstatic.com/firebasejs/10.12.2/';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const toMin=h=>{const[a,b]=(h||'0:0').split(':').map(Number);return a*60+(b||0)};
+const toH=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const money=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const hm=m=>{m=+m||0;if(m<60)return m+' min';return Math.floor(m/60)+'h'+(m%60?pad(m%60):'')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const EMO={penteado:'💇‍♀️',maquiagem:'💄'};
+const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
+const AT=new URLSearchParams(location.search).get('a')||'5AlEGdQQ4bQwqSFNP3henlvkGrs2'; // atelier padrão (Driele)
+let db,F,PROFS=[],OCUP=[];const ST=window.ST={sel:[],qtd:{},data:null,hora:null};
+
+function hero(){return `<div class="hero"><img src="logo-atelier.jpg" alt=""><h1 class="serif">Ana & Driele</h1><p>Beauty Atelier · Agende seu horário</p></div>`}
+function erro(m){$('#app').innerHTML=hero()+`<p class="err">${m}</p>`}
+
+async function init(){
+  const cfg=window.FIREBASE_CONFIG;if(!AT||!cfg||!cfg.apiKey)return erro('Link de agendamento inválido.');
+  try{
+    const [{initializeApp},Fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);
+    F=Fs;db=F.getFirestore(initializeApp(cfg));
+    const s=await F.getDocs(F.collection(db,'publico',AT,'servicos'));
+    PROFS=s.docs.map(d=>d.data()).filter(p=>p.ativo&&(p.itens||[]).length).sort((a,b)=>(a.ordem??9)-(b.ordem??9));
+    if(!PROFS.length)return erro('O agendamento online está desativado no momento. Fale com a gente pelo WhatsApp. 💕');
+    const o=await F.getDocs(F.query(F.collection(db,'publico',AT,'ocupado'),F.where('data','>=',ymd(new Date()))));
+    OCUP=o.docs.map(d=>d.data());
+    if(PROFS.length===1)ST.sel=[PROFS[0].uid];
+    draw();
+  }catch(e){console.error(e);erro('Não foi possível carregar a agenda agora. Tente de novo em instantes.')}
+}
+const P=u=>PROFS.find(p=>p.uid===u)||{};
+const itensDe=u=>(P(u).itens||[]).filter(i=>ST.qtd[u+'|'+i.id]>0).map(i=>({procId:i.id,nome:i.nome,preco:+i.preco||0,duracao:+i.duracao||0,qtd:ST.qtd[u+'|'+i.id]}));
+const durDe=u=>itensDe(u).reduce((s,i)=>s+i.qtd*i.duracao,0)||60;
+const valDe=u=>itensDe(u).reduce((s,i)=>s+i.qtd*i.preco,0);
+const resumo=its=>its.map(i=>(i.qtd>1?i.qtd+'× ':'')+i.nome).join(', ');
+const prontoServ=()=>ST.sel.length&&ST.sel.every(u=>itensDe(u).length);
+
+function livre(u,data,ini,dur){const p=P(u);
+  if(ini<toMin(p.ini||'08:00')||ini+dur>toMin(p.fim||'19:00'))return false;
+  return !OCUP.some(o=>o.prof===u&&o.data===data&&(o.diaTodo||(ini<toMin(o.hora)+(+o.dur||60)&&toMin(o.hora)<ini+dur)))}
+function diaOk(d){const ds=ymd(d),dw=d.getDay();return ST.sel.every(u=>{const p=P(u);
+  if(!(p.dias||[2,3,4,5,6]).includes(dw))return false;
+  if(ds<ymd(addDays(new Date(),+p.ant||0)))return false;
+  return !OCUP.some(o=>o.prof===u&&o.data===ds&&o.diaTodo)})}
+// Horários possíveis: uma profissional, ou as duas em sequência (a primeira e logo depois a outra)
+function slots(){if(!ST.data)return[];const r=[],ordem=ST.sel.slice(),hoje=ST.data===ymd(new Date()),agora=new Date().getHours()*60+new Date().getMinutes();
+  const iniMin=Math.min(...ordem.map(u=>toMin(P(u).ini||'08:00'))),fimMax=Math.max(...ordem.map(u=>toMin(P(u).fim||'19:00')));
+  for(let t=iniMin;t<fimMax;t+=30){if(hoje&&t<=agora+60)continue;let c=t,ok=true;const partes=[];
+    for(const u of ordem){const d=durDe(u);if(!livre(u,ST.data,c,d)){ok=false;break}partes.push([u,toH(c)]);c+=d}
+    if(ok)r.push({hora:toH(t),partes})}
+  return r}
+
+function draw(){const multi=PROFS.length>1;let h=hero();
+  if(multi){h+=`<h2>1. Com quem você quer agendar?</h2><div class="opts">${PROFS.map(p=>`<button class="opt ${ST.sel.length===1&&ST.sel[0]===p.uid?'on':''}" onclick="selP(['${p.uid}'])"><span class="em">${EMO[p.servico]||'✨'}</span><span><b>${esc(p.nome)}</b><small>${p.servico==='maquiagem'?'Maquiagem':p.servico==='penteado'?'Penteados':'Beleza'}</small></span></button>`).join('')}
+    <button class="opt ${ST.sel.length>1?'on':''}" onclick="selP(${JSON.stringify(PROFS.map(p=>p.uid)).replace(/"/g,"'")})"><span class="em">💍</span><span><b>As duas (pacote)</b><small>${PROFS.map(p=>p.servico==='maquiagem'?'maquiagem':'cabelo').join(' + ')} no mesmo dia</small></span></button></div>`}
+  if(ST.sel.length){const n=multi?2:1;
+    h+=`<h2>${n}. Escolha os serviços</h2>`+ST.sel.map(u=>`<div class="card" style="margin-bottom:10px">${ST.sel.length>1?`<b>${EMO[P(u).servico]||'✨'} ${esc(P(u).nome)}</b>`:''}
+      ${(P(u).itens||[]).map(i=>{const k=u+'|'+i.id,q=ST.qtd[k]||0;return `<div class="svc"><div><b>${esc(i.nome)}</b><br><small>${money(i.preco)} por pessoa${i.duracao?' · '+hm(i.duracao):''}</small></div>
+        <div class="step"><button onclick="qt('${k}',-1)">−</button><span>${q}</span><button onclick="qt('${k}',1)">+</button></div></div>`}).join('')}</div>`).join('')+
+      `<p class="hint" style="margin:0 4px">Use o + para cada pessoa (ex.: noiva + 2 madrinhas = 3).</p>`;
+    if(prontoServ()){const tot=ST.sel.reduce((s,u)=>s+valDe(u),0);
+      h+=`<div class="card" style="margin-top:10px"><div class="tot" style="border:0;margin:0;padding:0"><span>Total estimado</span><span>${money(tot)}</span></div></div>`;
+      h+=`<h2>${n+1}. Escolha o dia</h2><div class="days">${Array.from({length:60},(_,i)=>addDays(new Date(),i)).map(d=>{const ds=ymd(d),ok=diaOk(d);
+        return `<button class="day ${ST.data===ds?'on':''}" ${ok?'':'disabled'} onclick="selD('${ds}')"><small>${SEM[d.getDay()]}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</small></button>`}).join('')}</div>`;
+      if(ST.data){const L=slots();
+        h+=`<h2>${n+2}. Escolha o horário</h2>`+(L.length?`<div class="slots">${L.map(s=>`<button class="slot ${ST.hora===s.hora?'on':''}" onclick="selH('${s.hora}')">${s.hora}</button>`).join('')}</div>`
+          +(ST.sel.length>1&&ST.hora?`<p class="hint" style="margin:8px 4px">${(L.find(s=>s.hora===ST.hora)||{partes:[]}).partes.map(([u,hh])=>`${EMO[P(u).servico]||'✨'} ${esc(P(u).nome.split(' ')[0])} às <b>${hh}</b>`).join(' · ')}</p>`:'')
+          :`<p class="hint card">Sem horários livres nesse dia. Tente outro dia. 💕</p>`);
+        if(ST.hora)h+=`<h2>${n+3}. Seus dados</h2><div class="card">
+          <label>Seu nome</label><input id="nome" autocomplete="name" placeholder="Nome e sobrenome" value="${esc(ST.nome||'')}" oninput="ST.nome=this.value">
+          <label>WhatsApp</label><input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="(19) 99999-9999" value="${esc(ST.tel||'')}" oninput="ST.tel=this.value">
+          <label>Observação (opcional)</label><textarea id="obs" placeholder="Ex.: casamento às 16h, cabelo longo…" oninput="ST.obs=this.value">${esc(ST.obs||'')}</textarea>
+          <button class="btn" id="env" onclick="enviar()">Solicitar agendamento</button>
+          <p class="hint" style="text-align:center;margin-top:10px">O horário é confirmado pela profissional.</p></div>`}}}
+  $('#app').innerHTML=h}
+window.selP=s=>{ST.sel=s;ST.data=null;ST.hora=null;draw()};
+window.qt=(k,d)=>{ST.qtd[k]=Math.max(0,(ST.qtd[k]||0)+d);ST.hora=null;draw()};
+window.selD=d=>{ST.data=d;ST.hora=null;draw();setTimeout(()=>{const e=document.querySelector('.slots,.slots+p,.card.hint');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},50)};
+window.selH=h=>{ST.hora=h;draw();setTimeout(()=>{const e=$('#nome');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},50)};
+
+window.enviar=async()=>{const nome=(ST.nome||'').trim(),tel=(ST.tel||'').replace(/\D/g,'');
+  if(nome.length<3)return alert('Informe seu nome');if(tel.length<10)return alert('Informe seu WhatsApp com DDD');
+  const s=slots().find(x=>x.hora===ST.hora);if(!s)return alert('Esse horário não está mais livre. Escolha outro.');
+  const btn=$('#env');btn.disabled=true;btn.textContent='Enviando…';
+  const pac=ST.sel.length>1?uid():null,criado=new Date().toISOString();
+  const docs=s.partes.map(([u,hora])=>({u,d:{id:uid(),cliente:nome,telefone:ST.tel.trim(),data:ST.data,hora,itens:itensDe(u),status:'pendente',pagamentos:[],
+    origem:'online',criado,criadoPorNome:'Cliente pelo link',obs:(ST.obs||'').trim(),local:'estudio',endereco:'',taxa:0,desconto:0,tipo:'proprio'}}));
+  if(pac)docs.forEach(x=>{const o=docs.find(y=>y!==x);x.d.pacoteId=pac;x.d.pacoteCom={uid:o.u,nome:P(o.u).nome,servico:resumo(o.d.itens),hora:o.d.hora,valor:valDe(o.u)}});
+  try{const b=F.writeBatch(db);docs.forEach(x=>b.set(F.doc(db,'penteados',x.u,'agendamentos',x.d.id),x.d));await b.commit()}
+  catch(e){console.error(e);btn.disabled=false;btn.textContent='Solicitar agendamento';return alert('Não foi possível enviar agora. Tente de novo.')}
+  const dt=new Date(ST.data+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const linhas=docs.map(x=>`${EMO[P(x.u).servico]||'✨'} ${P(x.u).nome}: ${resumo(x.d.itens)} às ${x.d.hora}`).join('\n');
+  const msg=`Olá! Acabei de solicitar um agendamento pelo link 💕\n\n👤 ${nome}\n📅 ${dt}\n${linhas}${ST.obs?'\n📝 '+ST.obs.trim():''}`;
+  $('#app').innerHTML=hero()+`<div class="card ok"><div class="big">💕</div><h2 style="margin:6px 0 4px;font-size:16px;color:var(--ink);text-transform:none;letter-spacing:0">Pedido enviado!</h2>
+    <p class="hint">Você recebe a confirmação pelo WhatsApp.</p>
+    <div class="resumo" style="text-align:left;margin-top:16px"><div><span>📅</span><b>${dt}</b></div>${docs.map(x=>`<div><span>${EMO[P(x.u).servico]||'✨'} ${esc(resumo(x.d.itens))}</span><b>${x.d.hora}</b></div>`).join('')}
+    <div class="tot"><span>Total estimado</span><span>${money(docs.reduce((s,x)=>s+valDe(x.u),0))}</span></div></div>
+    ${docs.map(x=>{const w=(P(x.u).whats||'').replace(/\D/g,'');return w?`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${w.length<=11?'55'+w:w}?text=${encodeURIComponent(msg)}">Avisar ${esc(P(x.u).nome.split(' ')[0])} no WhatsApp</a>`:''}).join('')}</div>`;
+  window.scrollTo({top:0,behavior:'smooth'})};
+init();
+</script>
+</body>
+</html>
