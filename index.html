@@ -14,6 +14,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Ana & Driele Beauty Atelier</title>
+<meta name="description" content="Agenda e financeiro do Ana &amp; Driele Beauty Atelier.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ana &amp; Driele Beauty Atelier">
+<meta property="og:description" content="Agenda, clientes e financeiro do atelier.">
+<meta property="og:url" content="https://pb-app.github.io/Ana-Driele-Atelier/">
+<meta property="og:image" content="https://pb-app.github.io/Ana-Driele-Atelier/og-agendar.jpg">
 <style>
 :root{--bg:#f8f4f0;--card:#fff;--ink:#1f1a1b;--muted:#857772;--rose:#9c6a5f;--rose-d:#6e463d;--rose-s:#f3e9e4;--gold:#a8821f;--gold-s:#f8f0da;--green:#3d8b67;--green-s:#e4f3ec;--red:#c0485a;--red-s:#fbe6ea;--blue:#4a6fa5;--blue-s:#e6eef8;--line:#ece2dc;--r:16px;--sh:0 1px 2px rgba(60,20,35,.05),0 4px 16px rgba(60,20,35,.06)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -841,7 +847,8 @@ async function criarReserva(){const p=val('sr_p'),p2=val('sr_p2');
 function vAjSec(){return `<h2 class="sec">Sua conta</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>👩‍💼 ${esc(CLOUD.nome||'')}<br><small>Usuário: ${esc((CLOUD.email||'').replace('@'+EQ_DOM,''))} · secretária de ${esc(S.config.nome||CLOUD.negocio||'')}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
   <h2 class="sec">Trocar minha senha</h2><div class="card"><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>
   <p class="hint" style="margin:10px 4px">Você pode ver a agenda e criar agendamentos. Cada agendamento novo vai para a aprovação de ${esc(S.config.profissional||'Driele')}.</p>`}
-const linkOnline=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'agendar.html?a='+encodeURIComponent(CLOUD.at);
+const AT_PADRAO='5AlEGdQQ4bQwqSFNP3henlvkGrs2';
+const linkOnline=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'agendar'+(CLOUD.at===AT_PADRAO?'':'?a='+encodeURIComponent(CLOUD.at));
 function vOnline(){const c=S.config,oc=c.onOcultos||[],ds=c.onDias||[2,3,4,5,6];return `<h2 class="sec">🌐 Agendamento online</h2><div class="card">
   <p class="hint" style="margin:0 0 8px">Um link só do atelier: a cliente escolhe ${MULTI()?'a profissional (ou as duas), ':''}os serviços, o dia e um horário livre. O pedido chega aqui para você aprovar.</p>
   <label class="f">Receber agendamentos pelo link</label><select onchange="setCfg('online',this.value==='1')"><option value="1" ${c.online?'selected':''}>Sim, aparecer no link</option><option value="0" ${!c.online?'selected':''}>Não</option></select>

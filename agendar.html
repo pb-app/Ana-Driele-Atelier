@@ -8,7 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Agende seu horário · Ana & Driele Beauty Atelier</title>
-<meta name="description" content="Escolha a profissional, o serviço, o dia e o horário.">
+<meta name="description" content="Penteados e maquiagem para noivas, madrinhas, formaturas e eventos. Escolha a profissional, o serviço, o dia e o horário.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ana &amp; Driele Beauty Atelier">
+<meta property="og:title" content="💕 Agende seu horário · Ana &amp; Driele Beauty Atelier">
+<meta property="og:description" content="Penteados e maquiagem para noivas, madrinhas, formaturas e eventos. Escolha o serviço, o dia e o horário em poucos toques.">
+<meta property="og:url" content="https://pb-app.github.io/Ana-Driele-Atelier/agendar">
+<meta property="og:image" content="https://pb-app.github.io/Ana-Driele-Atelier/og-agendar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#f8f4f0;--card:#fff;--ink:#1f1a1b;--muted:#857772;--rose:#9c6a5f;--rose-d:#6e463d;--rose-s:#f3e9e4;--green:#3d8b67;--green-s:#e4f3ec;--red:#c0485a;--line:#ece2dc;--r:16px;--sh:0 1px 2px rgba(60,20,35,.05),0 4px 16px rgba(60,20,35,.06)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -73,7 +82,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const EMO={penteado:'💇‍♀️',maquiagem:'💄'};
 const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
-const AT=new URLSearchParams(location.search).get('a');
+const AT=new URLSearchParams(location.search).get('a')||'5AlEGdQQ4bQwqSFNP3henlvkGrs2'; // atelier padrão (Driele)
 let db,F,PROFS=[],OCUP=[];const ST=window.ST={sel:[],qtd:{},data:null,hora:null};
 
 function hero(){return `<div class="hero"><img src="logo-atelier.jpg" alt=""><h1 class="serif">Ana & Driele</h1><p>Beauty Atelier · Agende seu horário</p></div>`}
