@@ -41,6 +41,9 @@ nav.tabs button svg{width:22px;height:22px}
 nav.tabs button.on{color:var(--rose)}
 .fab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:31;width:58px;height:58px;border-radius:50%;border:0;background:var(--rose);color:#fff;box-shadow:0 8px 24px rgba(156,106,95,.45);font-size:30px;line-height:1;cursor:pointer}
 @media(min-width:900px){.fab{right:calc(50% - 420px)}}
+
+.ajrow{cursor:pointer}.ajrow b{font-size:15px}.ajgo{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:22px;font-weight:300}.ajgo small{font-size:12px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ajback{background:none;border:0;color:var(--rose);font:inherit;font-weight:700;font-size:15px;padding:6px 2px;cursor:pointer}
 h2.sec{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:24px 4px 10px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;border:1px solid var(--line)}
 .grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
@@ -496,7 +499,7 @@ const pill=(s,a)=>`<span class="pill st-${s}">${a&&a.recusado?'Recusado':ST[s]}<
 /* ===================== navegação ===================== */
 let tab='inicio',agView='cal',calM=new Date(),selDay=today(),finM=today().slice(0,7);
 calM.setDate(1);
-function go(t){tab=t;render();window.scrollTo(0,0)}
+function go(t){if(t==='ajustes')AJ=null;tab=t;render();window.scrollTo(0,0)}
 function render(){
   document.body.classList.toggle('sec',SEC());if(SEC()&&(tab==='inicio'||tab==='financeiro'))tab='agenda';
   const np=SEC()?0:pendentes().length,bi=document.querySelector('nav.tabs button[data-t=inicio]');
@@ -862,28 +865,49 @@ function vOnline(){const c=S.config,oc=c.onOcultos||[],ds=c.onDias||[2,3,4,5,6];
 function onDia(i){const d=new Set(S.config.onDias||[2,3,4,5,6]);d.has(i)?d.delete(i):d.add(i);S.config.onDias=[...d].sort();save();render()}
 function onOcult(id){const o=new Set(S.config.onOcultos||[]);o.has(id)?o.delete(id):o.add(id);S.config.onOcultos=[...o];save();render()}
 function copiarLink(){const t=linkOnline();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Link copiado ✓')).catch(()=>{prompt('Copie o link:',t)})}
-function vAj(){const c=S.config;if(SEC())return vAjSec();return `
-  ${CLOUD&&CLOUD.senha&&!SEC()?`<h2 class="sec">Trocar minha senha</h2><div class="card"><p class="hint" style="margin:0 0 8px">Para entrar sem o Google: usuário <b>${esc(CLOUD.email||'')}</b> + sua senha.</p><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>`:''}
-  ${CLOUD&&!CLOUD.senha&&!SEC()&&CLOUD.email?`<h2 class="sec">🔑 Senha reserva do app</h2><div class="card"><p class="hint" style="margin:0 0 8px">Crie uma senha só do app. Se um dia perder o acesso ao Google, você entra com <b>${esc(CLOUD.email)}</b> + essa senha, na mesma conta e com todos os dados.</p><input id="sr_p" type="password" placeholder="Senha (mín. 6)" autocomplete="new-password"><input id="sr_p2" type="password" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px"><button class="btn full" style="margin-top:10px" onclick="criarReserva()">Criar senha reserva</button></div>`:''}
-  <h2 class="sec">Seus dados</h2><div class="card">
+let AJ=null;
+const AJ_SEC=[
+  ['perfil','Meus dados','Nome, WhatsApp, endereço e Pix',()=>true],
+  ['servicos','Serviços e preços','Lista de procedimentos, valores e duração',()=>true],
+  ['online','Agendamento online','Link para as clientes agendarem',()=>!!CLOUD],
+  ['financeiro','Metas e comissão','Meta do mês, sinal e comissão do salão',()=>true],
+  ['mensagens','Mensagem de lembrete','Texto enviado no WhatsApp',()=>true],
+  ['equipe','Equipe do atelier','Profissionais e secretária',()=>!!(CLOUD&&EH_DONA())],
+  ['conta','Conta e segurança','Senha, sincronização, backup e instalação',()=>true]];
+function ajAbrir(k){AJ=k;render();window.scrollTo(0,0)}
+function ajResumo(k){const c=S.config;return{perfil:c.profissional||'',servicos:S.procedimentos.length+' serviço(s)',online:c.online?'Ativado':'Desativado',
+  financeiro:'Comissão '+COMP()+'%',mensagens:'',equipe:(MEMBROS.filter(m=>m.uid!==ME()).length)+' pessoa(s)',conta:CLOUD?(CLOUD.email||''):'Neste aparelho'}[k]||''}
+function vAj(){const c=S.config;if(SEC())return vAjSec();
+  if(!AJ||!AJ_SEC.some(x=>x[0]===AJ&&x[3]()))return `<div class="card" style="padding:4px 16px;margin-top:6px">${AJ_SEC.filter(x=>x[3]()).map(([k,t,d])=>`<div class="lanc ajrow" onclick="ajAbrir('${k}')"><div><b>${t}</b><br><small>${d}</small></div><span class="ajgo"><small>${esc(ajResumo(k))}</small>›</span></div>`).join('')}</div>
+  ${CLOUD?`<p class="hint" style="text-align:center;margin-top:14px">${esc(meuNome())} · ${EH_DONA()?'Administradora do atelier':'Profissional do atelier'}</p>`:''}`;
+  const t=(AJ_SEC.find(x=>x[0]===AJ)||[])[1];
+  return `<button class="ajback" onclick="ajAbrir(null)">‹ Ajustes</button><div class="serif" style="font-size:24px;margin:2px 4px 4px">${t}</div>`+({
+  perfil:()=>`
+  <div class="card" style="margin-top:10px">
     ${CLOUD?`<p class="hint" style="margin:0 0 6px">${emoDe(ME())} ${EH_DONA()?'Administradora do atelier':'Profissional do atelier'} · seu financeiro é só seu</p>`:''}
     <label class="f">Seu nome (aparece no WhatsApp e no link de agendamento)</label><input value="${esc(c.profissional)}" onchange="setCfg('profissional',this.value)">
     <label class="f">Seu WhatsApp (para te avisarem de novos agendamentos)</label><input type="tel" value="${esc(c.telefone||'')}" placeholder="(19) 99999-9999" onchange="setCfg('telefone',this.value)">
     <label class="f">Endereço do estúdio (vai nos lembretes)</label><input value="${esc(c.endereco||'')}" placeholder="Rua, número, bairro" onchange="setCfg('endereco',this.value)">
     <label class="f">Chave Pix (enviada nas cobranças)</label><input value="${esc(c.pix)}" placeholder="CPF, e-mail, celular ou chave aleatória" onchange="setCfg('pix',this.value)">
+  </div>`,
+  servicos:()=>`
+  <h2 class="sec"><span>Procedimentos e preços</span><button class="btn sm" onclick="procForm()">+ Novo</button></h2>
+  <div class="card" style="padding:4px 16px">${S.procedimentos.map(p=>`<div class="lanc" style="cursor:pointer" onclick="procForm('${p.id}')"><div><i class="dot" style="background:${p.cor}"></i>${esc(p.nome)}<br><small style="margin-left:18px">${hm(p.duracao)} por pessoa</small></div><b>${money(p.preco)}</b></div>`).join('')||'<div class="empty">Nenhum procedimento.</div>'}</div>`,
+  online:()=>vOnline().replace(/^<h2[^>]*>[^<]*<\/h2>/,''),
+  financeiro:()=>`
+<h2 class="sec">Metas</h2><div class="card">
     <div class="two"><div><label class="f">Meta mensal (R$)</label><input type="number" value="${c.meta||''}" onchange="setCfg('meta',this.value)"></div>
     <div><label class="f">Sinal sugerido (%)</label><input type="number" value="${c.sinalPct||''}" onchange="setCfg('sinalPct',this.value)"></div></div>
   </div>
-  ${CLOUD?vOnline():''}
   <h2 class="sec">💈 Comissão do salão</h2><div class="card">
     <div class="two"><div><label class="f">Comissão (%)</label><input type="number" step="0.1" inputmode="decimal" value="${COMP()}" onchange="setCfg('comissao',this.value)"></div>
     <div><label class="f">Nos novos agendamentos</label><select onchange="setCfg('comPadrao',this.value==='1')"><option value="1" ${c.comPadrao!==false?'selected':''}>Já vem marcada</option><option value="0" ${c.comPadrao===false?'selected':''}>Desmarcada</option></select></div></div>
     <p class="hint" style="margin:8px 0 0">Cada agendamento guarda a % do dia em que foi marcado. Mudar aqui vale para os próximos. Nos já criados, abra o agendamento e toque em <b>Aplicar comissão</b>.</p>
-  </div>
+  </div>`,
+  mensagens:()=>`
   <h2 class="sec"><span>Mensagem de lembrete (WhatsApp)</span><button class="btn sm" onclick="msgEditor()">✏️ Editar</button></h2>
-  <div class="card"><div class="bolha">${esc(preencher(c.msgLembrete||MSG_LEMBRETE,exemploMsg()))}</div><p class="hint" style="text-align:center">Prévia com ${exemploMsg().id?'o próximo atendimento':'um exemplo'}</p></div>
-  <h2 class="sec"><span>Procedimentos e preços</span><button class="btn sm" onclick="procForm()">+ Novo</button></h2>
-  <div class="card" style="padding:4px 16px">${S.procedimentos.map(p=>`<div class="lanc" style="cursor:pointer" onclick="procForm('${p.id}')"><div><i class="dot" style="background:${p.cor}"></i>${esc(p.nome)}<br><small style="margin-left:18px">${hm(p.duracao)} por pessoa</small></div><b>${money(p.preco)}</b></div>`).join('')||'<div class="empty">Nenhum procedimento.</div>'}</div>
+  <div class="card"><div class="bolha">${esc(preencher(c.msgLembrete||MSG_LEMBRETE,exemploMsg()))}</div><p class="hint" style="text-align:center">Prévia com ${exemploMsg().id?'o próximo atendimento':'um exemplo'}</p></div>`,
+  equipe:()=>`
   ${CLOUD&&EH_DONA()?`<h2 class="sec">Equipe do atelier</h2><div class="card">
     ${MEMBROS.filter(m=>m.uid!==ME()).map(m=>`<div class="lanc"><div>${m.papel==='secretaria'?'👩‍💼':(EMO[m.servico]||'✨')} ${esc(m.nome)}<br><small>${m.papel==='secretaria'?'Secretária · usuário: '+esc(m.usuario||''):'Profissional · '+esc(m.servico||'')+(m.email?' · '+esc(m.email):'')}</small></div><button class="btn ghost sm" onclick="remMembro('${esc(m.uid)}')">Remover</button></div>`).join('')}
     ${CONVITES.map(cv=>`<div class="lanc"><div>⏳ ${esc(cv.nome)}<br><small>Convite pendente · ${esc(cv.email||'')}</small></div><button class="btn ghost sm" onclick="remConvite('${esc(cv.email||'')}')">Cancelar</button></div>`).join('')}
@@ -903,7 +927,10 @@ function vAj(){const c=S.config;if(SEC())return vAjSec();return `
     <label class="f">Nome</label><input id="eq_n" placeholder="Ex.: Paula">
     <div class="two"><div><label class="f">Usuário</label><input id="eq_u" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ex.: paula"></div><div><label class="f">Senha</label><input id="eq_p" placeholder="mín. 6 caracteres" autocomplete="off"></div></div>
     <button class="btn full" id="eq_btn" style="margin-top:10px" onclick="addMembro()">+ Criar acesso</button>
-  </div>`:''}
+  </div>`:''}`,
+  conta:()=>`
+  ${CLOUD&&CLOUD.senha&&!SEC()?`<h2 class="sec">Trocar minha senha</h2><div class="card"><p class="hint" style="margin:0 0 8px">Para entrar sem o Google: usuário <b>${esc(CLOUD.email||'')}</b> + sua senha.</p><input id="ts_p" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password"><button class="btn full" style="margin-top:10px" onclick="trocarSenha()">Salvar nova senha</button></div>`:''}
+  ${CLOUD&&!CLOUD.senha&&!SEC()&&CLOUD.email?`<h2 class="sec">🔑 Senha reserva do app</h2><div class="card"><p class="hint" style="margin:0 0 8px">Crie uma senha só do app. Se um dia perder o acesso ao Google, você entra com <b>${esc(CLOUD.email)}</b> + essa senha, na mesma conta e com todos os dados.</p><input id="sr_p" type="password" placeholder="Senha (mín. 6)" autocomplete="new-password"><input id="sr_p2" type="password" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px"><button class="btn full" style="margin-top:10px" onclick="criarReserva()">Criar senha reserva</button></div>`:''}
   ${CLOUD?`<h2 class="sec">Conta na nuvem</h2><div class="card" style="padding:4px 16px"><div class="lanc"><div>☁️ ${esc(CLOUD.email)}<br><small>${{ok:'Sincronizado',pend:'Salvando…',off:'Offline — sincroniza quando a internet voltar'}[syncState]}</small></div><button class="btn ghost sm" onclick="sair()">Sair</button></div></div>
   <p class="hint" style="margin:8px 4px 0">Entre com este mesmo e-mail em outros celulares para ver e editar a mesma agenda em tempo real.</p>`:''}
   <h2 class="sec">Backup e dados</h2><div class="card">
@@ -912,7 +939,7 @@ function vAj(){const c=S.config;if(SEC())return vAjSec();return `
     <button class="btn ghost full" style="margin-top:8px" onclick="calExportAll()">📅 Exportar agenda para o celular (.ics)</button>
     <div class="row" style="margin-top:8px"><button class="btn danger sm" onclick="resetAll()">Apagar tudo</button></div>
   </div>
-  ${isStandalone()?'<p class="hint" style="text-align:center;margin-top:22px">✅ App instalado neste aparelho</p>':'<button class="btn ghost full" style="margin-top:22px" onclick="abrirInstalar()">📲 Instalar o app no celular</button>'}`}
+  ${isStandalone()?'<p class="hint" style="text-align:center;margin-top:22px">✅ App instalado neste aparelho</p>':'<button class="btn ghost full" style="margin-top:22px" onclick="abrirInstalar()">📲 Instalar o app no celular</button>'}`}[AJ])()}
 function procForm(id){
   const p=id?S.procedimentos.find(x=>x.id===id):{nome:'',preco:'',duracao:60,cor:'#b5627a'};
   sheet(`<div class="grab"></div><div class="shead"><h3 class="serif">${id?'Editar':'Novo'} procedimento</h3><button class="x" onclick="closeSheet()">✕</button></div>
